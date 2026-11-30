@@ -1,0 +1,94 @@
+package org.polyfrost.gradle.smoke;
+
+import java.util.concurrent.TimeUnit;
+import javax.annotation.processing.Generated;
+import net.fabricmc.api.ClientModInitializer;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+
+@Generated("polyfrost-gradle")
+public final class PolyfrostSmoke implements ClientModInitializer {
+    private static final String PREFIX = "[polyfrost-smoke] ";
+    private static final String HOOKS = "net.fabricmc.loader.impl.game.minecraft.Hooks";
+    private static final long POLL_MILLIS = 250L;
+    private static final long HALT_AFTER_SECONDS = 30L;
+
+    @Override
+    public void onInitializeClient() {
+        Thread game = Thread.currentThread();
+        StackTraceElement initializer = initializer(game.getStackTrace());
+        Thread watcher = new Thread(() -> watch(game, initializer), "Polyfrost Smoke Test");
+        watcher.setDaemon(true);
+        watcher.start();
+    }
+
+    private static StackTraceElement initializer(StackTraceElement[] stack) {
+        StackTraceElement found = null;
+        for (int i = 0; i < stack.length - 1; i++) {
+            if (HOOKS.equals(stack[i].getClassName()) && !HOOKS.equals(stack[i + 1].getClassName())) {
+                found = stack[i + 1];
+            }
+        }
+        return found;
+    }
+
+    private static void watch(Thread game, StackTraceElement initializer) {
+        long timeout = TimeUnit.SECONDS.toNanos(Long.getLong("polyfrost.smoke.timeoutSeconds", 600L));
+        long settle = TimeUnit.SECONDS.toMillis(Long.getLong("polyfrost.smoke.settleSeconds", 10L));
+        long deadline = System.nanoTime() + timeout;
+        try {
+            while (stillInitializing(game, initializer)) {
+                if (System.nanoTime() > deadline) {
+                    finish(1, "Minecraft did not finish starting within " + TimeUnit.NANOSECONDS.toSeconds(timeout)
+                            + " seconds. Raise -Dpolyfrost.smoke.timeoutSeconds if the machine is slow.");
+                    return;
+                }
+                Thread.sleep(POLL_MILLIS);
+            }
+            Thread.sleep(settle);
+            if (!game.isAlive()) {
+                finish(1, "Minecraft stopped before the smoke test could audit the mixins. Read the crash report above.");
+                return;
+            }
+            MixinEnvironment.getCurrentEnvironment().audit();
+            finish(0, "Minecraft started and every mixin applied.");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            finish(1, "The smoke test was interrupted before it finished.");
+        } catch (Throwable t) {
+            t.printStackTrace(System.err);
+            finish(1, "The mixin audit failed: " + t + ". Fix the mixin named in the stack trace above.");
+        }
+    }
+
+    private static boolean stillInitializing(Thread game, StackTraceElement initializer) {
+        if (!game.isAlive() || initializer == null) {
+            return false;
+        }
+        for (StackTraceElement frame : game.getStackTrace()) {
+            if (initializer.getClassName().equals(frame.getClassName())
+                    && initializer.getMethodName().equals(frame.getMethodName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void finish(int code, String message) {
+        if (code == 0) {
+            System.out.println(PREFIX + message);
+        } else {
+            System.err.println(PREFIX + message);
+        }
+        Thread halt = new Thread(() -> {
+            try {
+                Thread.sleep(TimeUnit.SECONDS.toMillis(HALT_AFTER_SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            Runtime.getRuntime().halt(code);
+        }, "Polyfrost Smoke Test Halt");
+        halt.setDaemon(true);
+        halt.start();
+        Runtime.getRuntime().exit(code);
+    }
+}

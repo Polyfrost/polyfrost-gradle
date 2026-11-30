@@ -1,0 +1,113 @@
+package org.polyfrost.gradle.features.format
+
+import com.diffplug.gradle.spotless.SpotlessExtension
+import com.diffplug.spotless.FormatterFunc
+import java.io.Serializable
+
+object JavaFormat {
+    const val GLOB = "src/**/*.java"
+    const val OFF_TAG = "@polyfrost-stonecutter-off"
+    const val ON_TAG = "@polyfrost-stonecutter-on"
+    private const val PREFIX = "org.eclipse.jdt.core.formatter."
+    private const val OFF_LINE = "// $OFF_TAG"
+    private const val ON_LINE = "// $ON_TAG"
+    private const val INDENT = 4
+
+    private val stonecutterMarker = Regex("""(//[?$~]|/\*[?$~])""")
+
+    val eclipse: Map<String, String> = linkedMapOf(
+        "tabulation.char" to "space",
+        "tabulation.size" to "$INDENT",
+        "indentation.size" to "$INDENT",
+        "continuation_indentation" to "2",
+        "continuation_indentation_for_array_initializer" to "2",
+        "lineSplit" to "1000",
+        "comment.line_length" to "1000",
+        "join_wrapped_lines" to "false",
+        "join_lines_in_comments" to "false",
+        "join_line_comments" to "false",
+        "alignment_for_arguments_in_annotation" to "16",
+        "comment.format_line_comments" to "false",
+        "comment.format_block_comments" to "false",
+        "comment.format_javadoc_comments" to "false",
+        "comment.format_header" to "false",
+        "format_line_comment_starting_on_first_column" to "false",
+        "comment.preserve_white_space_between_code_and_line_comments" to "true",
+        "never_indent_line_comments_on_first_column" to "true",
+        "never_indent_block_comments_on_first_column" to "true",
+        "indent_empty_lines" to "false",
+        "number_of_empty_lines_to_preserve" to "1",
+        "keep_simple_if_on_one_line" to "true",
+        "keep_then_statement_on_same_line" to "true",
+        "keep_simple_for_body_on_same_line" to "true",
+        "keep_simple_while_body_on_same_line" to "true",
+        "keep_simple_do_while_body_on_same_line" to "true",
+        "use_on_off_tags" to "true",
+        "disabling_tag" to OFF_TAG,
+        "enabling_tag" to ON_TAG,
+    )
+
+    fun eclipseProperties(): String = eclipse.entries.joinToString("\n") { (key, value) -> "$PREFIX$key=$value" }
+
+    fun configure(spotless: SpotlessExtension, target: Any) {
+        spotless.java {
+            target(target)
+            custom("stonecutterProtect", Protect())
+            eclipse().configProperties(eclipseProperties())
+            custom("stonecutterUnprotect", Unprotect())
+            custom("stonecutterCommentIndent", CommentIndent())
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
+
+    fun protect(text: String): String {
+        val lines = text.split('\n')
+        val out = ArrayList<String>(lines.size + 16)
+        var i = 0
+        while (i < lines.size) {
+            val line = lines[i]
+            if (!stonecutterMarker.containsMatchIn(line) || line.trimEnd().endsWith("{")) {
+                out += line
+                i++
+                continue
+            }
+            var end = i + 1
+            while (end < lines.size && lines[end].isBlank()) end++
+            val last = minOf(end, lines.size - 1)
+            out += OFF_LINE
+            for (j in i..last) out += lines[j]
+            out += ON_LINE
+            i = last + 1
+        }
+        return out.joinToString("\n")
+    }
+
+    fun unprotect(text: String): String =
+        text.split('\n').filterNot { it.trim() == OFF_LINE || it.trim() == ON_LINE }.joinToString("\n")
+
+    fun alignComments(text: String): String {
+        val lines = text.split('\n').toMutableList()
+        for (i in lines.indices) {
+            val line = lines[i]
+            val body = line.trimStart()
+            val indent = line.length - body.length
+            if (!body.startsWith("//") || indent % INDENT == 0) continue
+            val next = lines.subList(i + 1, lines.size).firstOrNull { it.isNotBlank() } ?: continue
+            lines[i] = " ".repeat(next.length - next.trimStart().length) + body
+        }
+        return lines.joinToString("\n")
+    }
+
+    class Protect : FormatterFunc, Serializable {
+        override fun apply(input: String): String = protect(input)
+    }
+
+    class Unprotect : FormatterFunc, Serializable {
+        override fun apply(input: String): String = unprotect(input)
+    }
+
+    class CommentIndent : FormatterFunc, Serializable {
+        override fun apply(input: String): String = alignComments(input)
+    }
+}

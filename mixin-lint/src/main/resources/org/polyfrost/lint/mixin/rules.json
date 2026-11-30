@@ -1,0 +1,62 @@
+[
+  {
+    "id": "NoRedirect",
+    "severity": "ERROR",
+    "summary": "@Redirect breaks other mods' injections into the same call, and only one mod can redirect it.",
+    "fix": "Use @WrapOperation instead, take an Operation<...> original parameter, and call original.call(...) where the original call should run."
+  },
+  {
+    "id": "NoOverwrite",
+    "severity": "ERROR",
+    "summary": "@Overwrite replaces the whole target method, so every other mod's injection into it fails or is lost.",
+    "fix": "Use @WrapMethod and call original.call(...) to keep the original body, or inject at the exact point you need to change."
+  },
+  {
+    "id": "NoModifyConstant",
+    "severity": "ERROR",
+    "summary": "@ModifyConstant does not chain with other mods that change the same value.",
+    "fix": "Use @ModifyExpressionValue with @At(value = \"CONSTANT\", args = \"intValue=5\") and move the constant's ordinal and slice onto the @At. Error Prone can rewrite the simple cases for you."
+  },
+  {
+    "id": "CancellableInject",
+    "severity": "ERROR",
+    "summary": "Cancelling an injection skips every later injection in the method. An error when it cancels at HEAD on every call, a warning otherwise. Covers cancellable = true and @Cancellable.",
+    "fix": "To replace a method, use @WrapMethod. To skip or change a call or a result, use @WrapOperation, @WrapWithCondition or @ModifyReturnValue. Only cancel to stop the method at a point in the middle."
+  },
+  {
+    "id": "ModifyArgs",
+    "severity": "WARNING",
+    "summary": "@ModifyArgs allocates an Args array on every call and loses the argument types.",
+    "fix": "Use one @ModifyArg per argument you change, with index = <argument position>."
+  },
+  {
+    "id": "MixinMemberPrefix",
+    "severity": "ERROR",
+    "summary": "Fields and methods a mixin adds need @Unique and a <modid>$ prefix. Injector handlers and methods that implement an interface the mixin adds need the prefix only. Accessors and invokers without the prefix are a warning. Runs only when -XepOpt:Polyfrost:ModId is set.",
+    "fix": "Add @Unique where it is missing and rename the member to <modid>$name. For accessors and invokers, rename them and name the target in the annotation, e.g. @Accessor(\"fieldName\")."
+  },
+  {
+    "id": "OriginalCall",
+    "severity": "ERROR",
+    "summary": "@WrapOperation and @WrapMethod handlers must call original.call(...) on at least one path and at most once on each path. A call inside a loop is a warning.",
+    "fix": "Call original.call(...) once, store the result in a local and reuse it. To skip a void call on purpose, use @WrapWithCondition."
+  },
+  {
+    "id": "NamedLocalOnObfuscated",
+    "severity": "ERROR",
+    "summary": "@Local(name = ...) and @ModifyVariable(name = ...) work in a dev run but silently fail in production on obfuscated Minecraft versions (below 26.1). Runs only when -XepOpt:Polyfrost:McVersion is set.",
+    "fix": "Use ordinal = <n> (the n-th local of that type) instead, or argsOnly = true for a method parameter."
+  },
+  {
+    "id": "MixinOverride",
+    "severity": "WARNING",
+    "summary": "A mixin method that overrides a superclass method adds a new override to the target, and two mods that do the same clash.",
+    "fix": "Mix into the parent class's method instead and check `this instanceof Target` there."
+  },
+  {
+    "id": "AllowInjectorReason",
+    "severity": "ERROR",
+    "summary": "@AllowInjector needs a reason. @AllowInjector turns off every other mixin-lint check on the class, method or field it marks; @SuppressWarnings does not.",
+    "fix": "Write why the safer injector does not work here, e.g. @AllowInjector(reason = \"Other mods must not see this call, so it cannot be wrapped\")."
+  }
+]

@@ -1,0 +1,114 @@
+package org.polyfrost.gradle.lifecycle
+
+import java.io.File
+import org.gradle.testkit.runner.GradleRunner
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+
+class LifecycleFunctionalTest {
+    @TempDir
+    lateinit var dir: File
+
+    private fun project() {
+        dir.resolve("gradle.properties").writeText("org.gradle.jvmargs=-Xmx1g\n")
+        dir.resolve("settings.gradle.kts").writeText(
+            """
+            plugins { id("org.polyfrost.mod.settings") }
+            polyfrost { versions("1.21.11-fabric", "26.1-fabric", "26.3-fabric") }
+            """.trimIndent(),
+        )
+        dir.resolve("stonecutter.properties.toml").writeText(
+            """
+            mod.id = "example"
+            mod.name = "Example"
+            mod.version = "1.0.0"
+            """.trimIndent(),
+        )
+        dir.resolve("stonecutter.gradle.kts").writeText(
+            """
+            plugins {
+                id("dev.kikugie.stonecutter")
+                id("org.polyfrost.mod.root")
+            }
+            stonecutter active "26.1-fabric"
+            """.trimIndent(),
+        )
+        dir.resolve("build.gradle.kts").writeText(
+            """
+            tasks.register("polyCheckNode")
+            tasks.register("polyFixNode")
+            """.trimIndent(),
+        )
+    }
+
+    private fun dryRun(task: String, vararg args: String, env: Map<String, String> = emptyMap()): List<String> {
+        val environment = System.getenv().filterKeys { it != "CI" } + env
+        return GradleRunner.create()
+            .withProjectDir(dir)
+            .withPluginClasspath()
+            .withEnvironment(environment)
+            .withArguments(task, "-m", "--stacktrace", *args)
+            .build()
+            .output
+            .lines()
+            .filter { it.endsWith(" SKIPPED") }
+            .map { it.removeSuffix(" SKIPPED") }
+    }
+
+    private fun nodeChecks(tasks: List<String>, name: String) = tasks.filter { it.endsWith(":$name") && it.count { c -> c == ':' } == 2 }
+
+    @Test
+    fun `polyCheck covers the active node and the source tier by default`() {
+        project()
+        val tasks = dryRun("polyCheck")
+        assertEquals(listOf(":26.1-fabric:polyCheckNode"), nodeChecks(tasks, "polyCheckNode"))
+        assertTrue(":polyCheckSource" in tasks, tasks.toString())
+        assertTrue(":spotlessKotlinCheck" in tasks, tasks.toString())
+        assertTrue(":editorconfigCheck" in tasks, tasks.toString())
+        assertTrue(":polyCheckReport" in tasks, tasks.toString())
+        assertTrue(":polyCheck" in tasks, tasks.toString())
+    }
+
+    @Test
+    fun `polyFix covers the active node and the source fixes by default`() {
+        project()
+        val tasks = dryRun("polyFix")
+        assertEquals(listOf(":26.1-fabric:polyFixNode"), nodeChecks(tasks, "polyFixNode"))
+        assertTrue(":spotlessKotlinApply" in tasks, tasks.toString())
+        assertTrue(":syncEditorconfig" in tasks, tasks.toString())
+        assertFalse(":spotlessKotlinCheck" in tasks, tasks.toString())
+    }
+
+    @Test
+    fun `the allNodes property covers every node`() {
+        project()
+        val tasks = dryRun("polyCheck", "-Ppolyfrost.allNodes=true")
+        assertEquals(
+            listOf(":1.21.11-fabric:polyCheckNode", ":26.1-fabric:polyCheckNode", ":26.3-fabric:polyCheckNode"),
+            nodeChecks(tasks, "polyCheckNode").sorted(),
+        )
+        assertTrue(":polyCheckSource" in tasks, tasks.toString())
+    }
+
+    @Test
+    fun `CI covers every node`() {
+        project()
+        val tasks = dryRun("polyCheck", env = mapOf("CI" to "true"))
+        assertEquals(
+            listOf(":1.21.11-fabric:polyCheckNode", ":26.1-fabric:polyCheckNode", ":26.3-fabric:polyCheckNode"),
+            nodeChecks(tasks, "polyCheckNode").sorted(),
+        )
+        val fixes = dryRun("polyFix", env = mapOf("CI" to "true"))
+        assertEquals(3, nodeChecks(fixes, "polyFixNode").size, fixes.toString())
+    }
+
+    @Test
+    fun `allNodes false keeps the active node only`() {
+        project()
+        val tasks = dryRun("polyCheck", "-Ppolyfrost.allNodes=false")
+        assertEquals(listOf(":26.1-fabric:polyCheckNode"), nodeChecks(tasks, "polyCheckNode"))
+    }
+}

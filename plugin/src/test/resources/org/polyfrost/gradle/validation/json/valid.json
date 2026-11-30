@@ -1,0 +1,5 @@
+{
+  "parent": "item/generated",
+  "textures": { "layer0": "example:item/icon" },
+  "scale": [1.0, -2.5e3, 0]
+}

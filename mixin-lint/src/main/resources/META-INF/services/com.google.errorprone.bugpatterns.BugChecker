@@ -1,0 +1,10 @@
+org.polyfrost.lint.mixin.NoRedirect
+org.polyfrost.lint.mixin.NoOverwrite
+org.polyfrost.lint.mixin.NoModifyConstant
+org.polyfrost.lint.mixin.CancellableInject
+org.polyfrost.lint.mixin.ModifyArgs
+org.polyfrost.lint.mixin.MixinMemberPrefix
+org.polyfrost.lint.mixin.OriginalCall
+org.polyfrost.lint.mixin.NamedLocalOnObfuscated
+org.polyfrost.lint.mixin.MixinOverride
+org.polyfrost.lint.mixin.AllowInjectorReason

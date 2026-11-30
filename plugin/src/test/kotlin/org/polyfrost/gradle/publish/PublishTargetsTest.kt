@@ -1,0 +1,164 @@
+package org.polyfrost.gradle.publish
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.polyfrost.gradle.ModLoader
+import org.polyfrost.gradle.features.publish.PublishDependencies
+import org.polyfrost.gradle.features.publish.PublishTargets
+
+class PublishTargetsTest {
+    private val tokens = mapOf("modrinth.token" to "mr", "curseforge.token" to "cf")
+
+    private fun resolve(toml: Map<String, String>, gradle: Map<String, String> = tokens, force: Boolean = false) =
+        PublishTargets.resolve(toml::get, gradle::get, force)
+
+    @Test
+    fun `ids and tokens present means a real publish`() {
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"))
+        assertFalse(targets.dryRun, targets.reasons.joinToString())
+        assertEquals("abc", targets.modrinth.projectId)
+        assertEquals("mr", targets.modrinth.token)
+        assertEquals("123", targets.curseforge.projectId)
+        assertEquals("cf", targets.curseforge.token)
+    }
+
+    @Test
+    fun `legacy id suffixed keys are accepted`() {
+        val targets = resolve(mapOf("publish.modrinth.id" to "abc", "publish.curseforge.id" to "123"))
+        assertFalse(targets.dryRun)
+        assertEquals("abc", targets.modrinth.projectId)
+        assertEquals("123", targets.curseforge.projectId)
+    }
+
+    @Test
+    fun `a missing id makes a dry run that still lists the platform`() {
+        val targets = resolve(mapOf("publish.curseforge" to "123"))
+        assertTrue(targets.dryRun)
+        assertTrue(targets.modrinth.enabled)
+        assertNull(targets.modrinth.projectId)
+        assertTrue(targets.reasons.any { it.contains("publish.modrinth") }, targets.reasons.joinToString())
+    }
+
+    @Test
+    fun `a missing token makes a dry run`() {
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), mapOf("modrinth.token" to "mr"))
+        assertTrue(targets.dryRun)
+        assertTrue(targets.reasons.any { it.contains("curseforge.token") }, targets.reasons.joinToString())
+    }
+
+    @Test
+    fun `an empty id disables that platform without a dry run`() {
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to ""))
+        assertFalse(targets.dryRun, targets.reasons.joinToString())
+        assertFalse(targets.curseforge.enabled)
+        assertTrue(targets.modrinth.enabled)
+    }
+
+    @Test
+    fun `the token for a disabled platform is not needed`() {
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to ""), mapOf("modrinth.token" to "mr"))
+        assertFalse(targets.dryRun, targets.reasons.joinToString())
+    }
+
+    @Test
+    fun `the dry run flag forces a dry run`() {
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), force = true)
+        assertTrue(targets.dryRun)
+        assertTrue(targets.reasons.any { it.contains("polyfrost.publish.dryRun") }, targets.reasons.joinToString())
+    }
+
+    @Test
+    fun `fabric nodes require oneconfig and fabric-api before the dsl slugs`() {
+        val slugs = PublishDependencies.modrinth(
+            loader = ModLoader.FABRIC,
+            oneconfig = true,
+            fabricApi = true,
+            composeBundle = null,
+            requires = listOf("fabric-language-kotlin"),
+            optional = listOf("modmenu"),
+        )
+        assertEquals(listOf("oneconfig", "fabric-api", "fabric-language-kotlin"), slugs.requires)
+        assertEquals(listOf("modmenu"), slugs.optional)
+    }
+
+    @Test
+    fun `ornithe nodes require osl on modrinth instead of fabric-api`() {
+        val slugs = PublishDependencies.modrinth(
+            loader = ModLoader.ORNITHE,
+            oneconfig = true,
+            fabricApi = true,
+            composeBundle = null,
+            requires = listOf("fabric-language-kotlin"),
+            optional = emptyList(),
+        )
+        assertEquals(listOf("oneconfig", "osl", "fabric-language-kotlin"), slugs.requires)
+    }
+
+    @Test
+    fun `kotlin mods on fabric and ornithe require fabric language kotlin`() {
+        for (loader in listOf(ModLoader.FABRIC, ModLoader.ORNITHE)) {
+            val slugs = PublishDependencies.modrinth(loader, oneconfig = false, fabricApi = false, composeBundle = null, requires = emptyList(), optional = emptyList(), kotlin = true)
+            assertEquals(listOf("osl", "fabric-language-kotlin").filter { loader == ModLoader.ORNITHE || it != "osl" }, slugs.requires)
+        }
+        val curseforge = PublishDependencies.curseforge(ModLoader.FABRIC, oneconfig = true, fabricApi = true, composeBundle = null, requires = emptyList(), optional = emptyList(), kotlin = true)
+        assertEquals(listOf("oneconfig", "fabric-api", "fabric-language-kotlin"), curseforge.requires)
+    }
+
+    @Test
+    fun `fabric-api can be turned off and oneconfig is only added when used`() {
+        val slugs = PublishDependencies.modrinth(
+            loader = ModLoader.FABRIC,
+            oneconfig = false,
+            fabricApi = false,
+            composeBundle = null,
+            requires = emptyList(),
+            optional = emptyList(),
+        )
+        assertEquals(emptyList<String>(), slugs.requires)
+    }
+
+    @Test
+    fun `the compose bundle is required last and duplicates collapse`() {
+        val slugs = PublishDependencies.curseforge(
+            loader = ModLoader.FABRIC,
+            oneconfig = true,
+            fabricApi = true,
+            composeBundle = "compose-multiplatform",
+            requires = listOf("fabric-language-kotlin", "oneconfig"),
+            optional = listOf("fabric-language-kotlin", "modmenu"),
+        )
+        assertEquals(listOf("oneconfig", "fabric-api", "fabric-language-kotlin", "compose-multiplatform"), slugs.requires)
+        assertEquals(listOf("modmenu"), slugs.optional)
+    }
+
+    @Test
+    fun `forge-like nodes require kotlin for forge and drop fabric-only slugs`() {
+        val slugs = PublishDependencies.modrinth(
+            loader = ModLoader.NEOFORGE,
+            oneconfig = true,
+            fabricApi = true,
+            composeBundle = null,
+            requires = listOf("fabric-language-kotlin", "polycompose"),
+            optional = listOf("modmenu", "controlify"),
+            kotlin = true,
+        )
+        assertEquals(listOf("oneconfig", "kotlin-for-forge", "polycompose"), slugs.requires)
+        assertEquals(listOf("controlify"), slugs.optional)
+    }
+
+    @Test
+    fun `a java mod on forge needs no kotlin for forge`() {
+        val slugs = PublishDependencies.curseforge(
+            loader = ModLoader.FORGE,
+            oneconfig = false,
+            fabricApi = true,
+            composeBundle = null,
+            requires = emptyList(),
+            optional = emptyList(),
+        )
+        assertEquals(emptyList<String>(), slugs.requires)
+    }
+}

@@ -1,0 +1,26 @@
+package org.polyfrost.gradle.test;
+
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+
+import javax.annotation.processing.Generated;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.MixinEnvironment.Option;
+import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
+
+@Generated("polyfrost-gradle")
+class MixinTest {
+    @BeforeAll
+    static void setupEnvironment() {
+        TestBootstrap.run();
+    }
+
+    @Test
+    void mixinsLoadSuccessfully() {
+        MixinEnvironment environment = MixinEnvironment.getCurrentEnvironment();
+        assertInstanceOf(IMixinTransformer.class, environment.getActiveTransformer());
+        environment.setOption(Option.REFMAP_REMAP, false);
+        environment.audit();
+    }
+}

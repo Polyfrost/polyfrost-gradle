@@ -1,0 +1,25 @@
+# API and integrations
+
+`api()` must be called directly inside `polyfrost { }` while `build.gradle.kts` is evaluated (rule `api.late-api-call`). Setting `apiEnabled` directly instead fails the build (rule `api.direct-flag`).
+
+- It creates the `api` source set (`src/api/java`, `src/api/kotlin`). `main` and `test` compile against it, and its classes and sources go into the mod jar and the sources jar.
+- On Fabric and Ornithe below 26.1, Loom remap configurations are created for it and `remapApiJar` builds the API jar. On 26.x, NeoForge and Forge the plain `apiJar` is used.
+- It publishes `<mod.group>:<modid>-api-<mc>-<loader>:<mod.version>` with sources, through the same Maven target as `publishing { maven = true }`. On a beta build the version has the beta suffix. This publication exists whenever `api()` is called, even with `maven = false`.
+- With Kotlin, the Kotlin ABI validation checks the API against `abi/<node>.api` (rule `api.abi-changed`). Update the dump with `./gradlew :<node>:updateKotlinAbi` and commit it. Without Kotlin there is no ABI check, and the build warns (rule `api.abi-needs-kotlin`).
+
+`integration("<modid>", optional = false)` compiles against another Polyfrost mod's API.
+
+- It adds `org.polyfrost:<modid>-api-<mc>-<loader>:<v>` as a compile-only dependency and the full mod `org.polyfrost:<modid>-<mc>-<loader>:<v>` as a dev runtime dependency. On Fabric and Ornithe they go into `modCompileOnly` and `modLocalRuntime`, on NeoForge into `compileOnly` and `localRuntime`, and on Forge into `modCompileOnly` and `modRuntimeOnly`. Integrations always look under `org.polyfrost`, so a provider with its own `mod.group` cannot be integrated yet.
+- The version comes from `integration.<modid>` in `stonecutter.properties.toml`, at the top or under a Minecraft version table (rule `api.integration-version`).
+- `checkIntegrations` requires a required integration under `depends` in `fabric.mod.json`, and keeps an optional one out of `depends` (rule `api.integration-depends`).
+- The provider calls integrating mods through the Fabric entrypoint `"<modid>:integration"`, where `<modid>` is the provider (rule `api.integration-entrypoint`). The integrating mod lists its class under that entrypoint and keeps every reference to the provider's API inside it. The provider reads it with `FabricLoader.getInstance().getEntrypointContainers("<modid>:integration", <ApiType>.class)`. On NeoForge and Forge the entrypoint lands in the integrating mod's own `[modproperties.<its modid>]` table of the generated `neoforge.mods.toml` or `mods.toml`, and the provider reads it from there.
+
+| Rule | Severity |
+|---|---|
+| `api.late-api-call` | ERROR |
+| `api.direct-flag` | ERROR |
+| `api.abi-changed` | ERROR |
+| `api.abi-needs-kotlin` | WARNING |
+| `api.integration-version` | ERROR |
+| `api.integration-depends` | ERROR |
+| `api.integration-entrypoint` | ERROR |

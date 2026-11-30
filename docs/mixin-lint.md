@@ -1,0 +1,40 @@
+# mixin-lint
+
+The checks run inside Error Prone on every Java compile. Each check's default severity is set in its `@BugPattern` in `mixin-lint/src/main/java/org/polyfrost/lint/mixin/`. The summaries and fixes that `polyfrostRules` prints come from `mixin-lint/src/main/resources/org/polyfrost/lint/mixin/rules.json`.
+
+| Check | Default | Why | Fix |
+|---|---|---|---|
+| `NoRedirect` | ERROR | `@Redirect` breaks other mods' injections into the same call, and only one mod can redirect it. | Use `@WrapOperation`, take an `Operation<...> original` parameter, and call `original.call(...)` where the original call should run. |
+| `NoOverwrite` | ERROR | `@Overwrite` replaces the whole target method, so every other mod's injection into it fails or is lost. | Use `@WrapMethod` and call `original.call(...)`, or inject at the exact point you need to change. |
+| `NoModifyConstant` | ERROR | `@ModifyConstant` does not chain with other mods that change the same value. | Use `@ModifyExpressionValue` with `@At(value = "CONSTANT", args = "intValue=5")`, moving ordinal and slice onto the `@At`. Error Prone suggests the rewrite for simple cases. |
+| `CancellableInject` | ERROR / WARNING | Cancelling skips every later injection in the method. ERROR when it cancels at HEAD on every call, WARNING otherwise. Covers `cancellable = true` and `@Cancellable`. | Use `@WrapMethod` to replace a method; `@WrapOperation`, `@WrapWithCondition` or `@ModifyReturnValue` to skip or change a call or result. Only cancel to stop mid-method. |
+| `ModifyArgs` | WARNING | `@ModifyArgs` allocates an `Args` array on every call and loses the argument types. | Use one `@ModifyArg` per argument, with `index = <position>`. |
+| `MixinMemberPrefix` | ERROR | Added fields and methods need `@Unique` and a `<modid>$` prefix. Injector handlers and methods implementing an added interface need the prefix only. Accessors and invokers without the prefix are a WARNING. `@Shadow`, `@Overwrite`, `@Intrinsic` and constructors are skipped. Runs only with `-XepOpt:Polyfrost:ModId`. | Add `@Unique` (suggested fix) and rename to `<modid>$name`. For accessors and invokers, rename and name the target, e.g. `@Accessor("fieldName")`. |
+| `OriginalCall` | ERROR | `@WrapOperation` and `@WrapMethod` handlers must call `original.call(...)` on at least one path and at most once per path. A call inside a loop is a WARNING. | Call it once, store the result and reuse it. To skip a void call on purpose, use `@WrapWithCondition`. |
+| `NamedLocalOnObfuscated` | ERROR | `@Local(name = ...)` and `@ModifyVariable(name = ...)` work in dev but fail silently in production below 26.1. Runs only with `-XepOpt:Polyfrost:McVersion`. | Use `ordinal = <n>`, or `argsOnly = true` for a parameter. |
+| `MixinOverride` | WARNING | A mixin method that overrides a superclass method adds an override to the target, and two mods doing the same clash. | Mix into the parent's method and check `this instanceof Target` there. |
+| `AllowInjectorReason` | ERROR | `@AllowInjector` needs a reason. | Write why the safer injector does not work here. |
+
+The WARNING cases inside `CancellableInject`, `MixinMemberPrefix` and `OriginalCall` stay warnings even when the check is set to ERROR with `lint { error(...) }`.
+
+The `<modid>$` prefix is the mod ID with every character that is not valid in a Java name replaced by `_`. The prefix match ignores case.
+
+The mod plugin always passes both options, so `MixinMemberPrefix` and `NamedLocalOnObfuscated` always run in mods. Change a default with `polyfrost { lint { warn("ModifyArgs") } }`, or turn a check off with `disable(...)`.
+
+## Suppressing with @AllowInjector
+
+`@SuppressWarnings` does not suppress mixin-lint checks. Use `@AllowInjector` from `org.polyfrost.gradle:annotations`, which the plugin adds as `compileOnly`.
+
+```java
+import org.polyfrost.lint.annotations.AllowInjector;
+
+@AllowInjector(reason = "Other mods must not see this call, so it cannot be wrapped")
+@Redirect(method = "tick", at = @At(value = "INVOKE", target = "..."))
+private void polysprint$skipTick(Foo foo) {
+}
+```
+
+- It goes on a class, method, field or constructor, and has SOURCE retention.
+- It suppresses every mixin-lint check on that element, except `AllowInjectorReason`.
+- A blank `reason` fails with `AllowInjectorReason`, which nothing suppresses.
+- It does not suppress the standard Error Prone checks. Use `@SuppressWarnings("<Check>")` for those.

@@ -1,0 +1,101 @@
+package org.polyfrost.gradle.quality
+
+import org.gradle.api.GradleException
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.polyfrost.gradle.features.quality.ErrorProneSettings
+
+class ErrorProneSettingsTest {
+    private fun args(
+        errors: Set<String> = emptySet(),
+        warnings: Set<String> = emptySet(),
+        disabled: Set<String> = emptySet(),
+        modId: String? = "polysprint",
+        warnOnly: Boolean = false,
+    ): List<String> = ErrorProneSettings.args(modId, "1.21.11", errors, warnings, disabled, warnOnly)
+
+    private fun severityFlags(args: List<String>): List<String> = args.filter { it.startsWith("-Xep:") }
+
+    @Test
+    fun `defaults turn the extra checks on as errors`() {
+        assertEquals(
+            listOf(
+                "-Xep:UnnecessarilyFullyQualified:ERROR",
+                "-Xep:MissingOverride:ERROR",
+                "-Xep:UnusedVariable:ERROR",
+                "-Xep:UnusedMethod:ERROR",
+                "-Xep:ReferenceEquality:ERROR",
+                "-Xep:DefaultCharset:ERROR",
+                "-Xep:StringCaseLocaleUsage:ERROR",
+            ),
+            severityFlags(args()),
+        )
+    }
+
+    @Test
+    fun `defaults never disable all checks`() {
+        assertFalse(args().any { it == "-XepDisableAllChecks" })
+    }
+
+    @Test
+    fun `dsl error warn and disable map to Xep severities`() {
+        val flags = severityFlags(
+            args(
+                errors = setOf("MixinOverride"),
+                warnings = setOf("NoRedirect"),
+                disabled = setOf("ModifyArgs"),
+            ),
+        )
+        assertTrue("-Xep:MixinOverride:ERROR" in flags)
+        assertTrue("-Xep:NoRedirect:WARN" in flags)
+        assertTrue("-Xep:ModifyArgs:OFF" in flags)
+    }
+
+    @Test
+    fun `dsl severities replace the default for the same check`() {
+        val flags = severityFlags(args(warnings = setOf("UnusedMethod"), disabled = setOf("ReferenceEquality")))
+        assertEquals(1, flags.count { it.startsWith("-Xep:UnusedMethod:") })
+        assertTrue("-Xep:UnusedMethod:WARN" in flags)
+        assertEquals(listOf("-Xep:ReferenceEquality:OFF"), flags.filter { it.startsWith("-Xep:ReferenceEquality:") })
+    }
+
+    @Test
+    fun `a check in two dsl lists fails with both lists named`() {
+        val error = assertThrows<GradleException> { args(errors = setOf("NoRedirect"), disabled = setOf("NoRedirect")) }
+        assertEquals(
+            "polyfrost { lint { ... } } lists NoRedirect under both error(...) and disable(...). " +
+                "Keep it in only one of them.",
+            error.message,
+        )
+    }
+
+    @Test
+    fun `mixin handlers and their parameters are exempt from the unused checks`() {
+        val all = args()
+        val methods = all.single { it.startsWith("-XepOpt:UnusedMethod:ExemptingMethodAnnotations=") }
+        val params = all.single { it.startsWith("-XepOpt:Unused:methodAnnotationsExemptingParameters=") }
+        for (flag in listOf(methods, params)) {
+            assertTrue("org.spongepowered.asm.mixin.injection.Inject" in flag)
+            assertTrue("com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation" in flag)
+            assertTrue("com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod" in flag)
+            assertTrue("com.llamalad7.mixinextras.injector.ModifyExpressionValue" in flag)
+        }
+    }
+
+    @Test
+    fun `mod id and minecraft version go to mixin lint`() {
+        val all = args()
+        assertTrue("-XepOpt:Polyfrost:ModId=polysprint" in all)
+        assertTrue("-XepOpt:Polyfrost:McVersion=1.21.11" in all)
+        assertFalse(args(modId = null).any { it.startsWith("-XepOpt:Polyfrost:ModId") })
+    }
+
+    @Test
+    fun `warn only turns every error into a warning`() {
+        assertTrue("-XepAllErrorsAsWarnings" in args(warnOnly = true))
+        assertFalse("-XepAllErrorsAsWarnings" in args())
+    }
+}

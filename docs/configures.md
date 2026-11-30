@@ -1,0 +1,24 @@
+# What the plugin configures
+
+On each node, `org.polyfrost.mod` sets up:
+
+- ModDevGradle on NeoForge nodes and its `legacyforge` plugin on Forge 1.20.1 nodes (see [NeoForge and Forge nodes](loaders.md#neoforge-and-forge-nodes)). Everything about Loom, mappings and run configs below is for Fabric and Ornithe only.
+- Loom on Fabric nodes, through loom-back-compat with Mojang mappings. Ornithe nodes apply `net.fabricmc.fabric-loom-remap` and `ploceus`, set intermediary generation 2, and exclude `org.lwjgl.lwjgl` from every configuration.
+- Feather gen2 mappings on Ornithe, at `deps.feather_build`. When `mappings/feather-overrides.tiny` exists, it is layered on top.
+- Minecraft and Fabric Loader, plus OneConfig when `oneconfig()` is called. Fabric nodes also get Fabric API unless `fabricApi` is off.
+- Java source, target, `release` and Kotlin `jvmTarget` for the Minecraft version, an Adoptium toolchain and `withSourcesJar()`. Java compiles with the JDK Gradle runs on when it is at least that level and at least 21. Otherwise it uses an Adoptium 25 compiler.
+
+  | Minecraft | Java |
+  |---|---|
+  | 26.1 and newer | 25 |
+  | 1.20.5 to 26.0 | 21 |
+  | 1.18 to 1.20.4 | 17 |
+  | 1.17 | 16 |
+  | older (1.8.9) | 25 |
+
+- Loom's `fabricModJsonPath`, which is the root `src/main/resources/fabric.mod.json`. When `src/main/resources/<modid>.ct` exists, Stonecutter processes it into `build/processed.ct` and Loom uses it as the access widener. Vineflower gets `mark-corresponding-synthetics=1`.
+- Run configs with `preferGradleTask`, generated IDE run configs, the root `run/` directory (`run/ornithe` on Ornithe, so 1.8.9 options and worlds stay apart), `-Dmixin.debug.export=true`, and no server run. `-PautoWorld=<world>` adds `--quickPlaySingleplayer <world>`. Ornithe on macOS adds `-XstartOnFirstThread`.
+- Bloom, replacing `@MOD_ID@`, `@MOD_NAME@` and `@MOD_VERSION@` in sources.
+- `processResources` expanding `fabric.mod.json` on every loader, with `mod_id`, `mod_name`, `mod_version`, `mod_description`, `java_version`, `oneconfig_version`, `minecraft_version_range` and `loader_version`, plus `modJson { property(...) }`. In every mixin config that `fabric.mod.json` or `modJson { onlyOn(...) }` lists, `${java}` becomes `JAVA_<n>`.
+- The jar, with `version = "<mod.version>+<mc>"` (`"<mod.version>+<mc>-<loader>"` on NeoForge and Forge), `archivesName = <mod.id>`, and the root `LICENSE`, `LICENSE.md` or `LICENSE.txt` (the first one found) packed as `<file>_<modid>`.
+- Repositories for Polyfrost (with `mavenLocal`, filtered to `org.polyfrost`), FabricMC, OrnitheMC, Deftu, TerraformersMC, CloverClient, Hypixel, Bawnorton, ParchmentMC, Gegy, TauMC (`dev.rdh`), CurseMaven, Modrinth, Kotlin for Forge (`thedarkcolour`), Google (`androidx`), Sonatype snapshots (`net.kyori`), Compose dev (`org.jetbrains.skiko`), and the Maven Central mirror. Each one is filtered to its groups where the groups are known. ModDevGradle adds its own repositories on NeoForge and Forge nodes, and the NeoForged repo is also used for Mixin (`org.spongepowered`) and MCPConfig (`de.oceanlabs.mcp`).

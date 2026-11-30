@@ -1,0 +1,154 @@
+# Setting up a mod
+
+A migrated mod has four build files: `settings.gradle.kts`, `stonecutter.gradle.kts`, `build.gradle.kts` and `stonecutter.properties.toml`.
+
+## settings.gradle.kts
+
+A typical block:
+
+```kotlin
+pluginManagement {
+    repositories {
+        val local = mavenLocal()
+        val polyfrostReleases = maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" }
+        val polyfrostSnapshots = maven("https://repo.polyfrost.org/snapshots") { name = "PolyfrostSnapshots" }
+        exclusiveContent {
+            forRepositories(local, polyfrostReleases, polyfrostSnapshots)
+            filter { includeGroupAndSubgroups("org.polyfrost") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.fabricmc.net/") { name = "FabricMC" } }
+            filter { includeGroupAndSubgroups("net.fabricmc") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.ornithemc.net/releases") { name = "OrnitheMC" } }
+            filter {
+                includeGroupAndSubgroups("net.ornithemc")
+                includeGroup("io.github.gaming32")
+            }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.neoforged.net/releases") { name = "NeoForged" } }
+            filter { includeGroupAndSubgroups("net.neoforged") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.kikugie.dev/releases") { name = "KikuGie" } }
+            filter { includeGroupAndSubgroups("dev.kikugie") }
+        }
+        val deftuReleases = maven("https://maven.deftu.dev/releases") { name = "DeftuReleases" }
+        val deftuSnapshots = maven("https://maven.deftu.dev/snapshots") { name = "DeftuSnapshots" }
+        exclusiveContent {
+            forRepositories(deftuReleases, deftuSnapshots)
+            filter { includeGroup("dev.deftu") }
+        }
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter {
+                includeGroup("me.modmuss50")
+                includeGroup("net.ltgt.gradle")
+                includeGroup("org.jetbrains.intellij.plugins")
+                includeGroup("org.gradle.toolchains")
+                includeGroup("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext")
+            }
+        }
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentral" }
+    }
+}
+
+plugins {
+    id("org.polyfrost.mod.settings") version "0.1.0-SNAPSHOT"
+}
+```
+
+- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin and Deftu's releases repo.
+- The NeoForged repo is needed even for a Fabric-only mod, because ModDevGradle is on the plugin's classpath.
+- Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
+- Do not add `mavenCentral()`. Use the Google mirror above.
+- `mavenLocal()` is only used for the `org.polyfrost` groups, and it comes first. To test a local plugin build, run the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Delete the local copies afterwards, or they shadow the published snapshot. Never add an unfiltered `mavenLocal()`.
+- The settings plugin applies Stonecutter, `dev.kikugie.loom-back-compat` and the foojay toolchain resolver itself, at the versions on its classpath. Remove those from the mod's `plugins {}` block.
+- The node list defaults to the standard set (see [Nodes and loaders](loaders.md)). Change it with `polyfrost { loaders(...) }`, `minecraft(...)`, `exclude(...)` or `versions(...)` here.
+- `rootProject.name` is set from `mod.name` in `stonecutter.properties.toml`. Do not set it by hand.
+- Each node project gets its repositories from the plugin. Do not set a `repositoriesMode` that rejects project repositories.
+
+## stonecutter.gradle.kts
+
+```kotlin
+plugins {
+    id("dev.kikugie.stonecutter")
+    id("org.polyfrost.mod.root")
+}
+
+stonecutter active "26.3-fabric" /* [SC] DO NOT EDIT */
+
+polyfrost {
+    replacements {
+        legacyNames()
+        classTweakerNamed()
+    }
+    release { push = true }
+    format { ratchetFrom = "origin/main" }
+}
+```
+
+- `org.polyfrost.mod.root` applies Stonecutter on the root itself, so `id("dev.kikugie.stonecutter")` is optional.
+- The plugin registers the `publishModrinth` and `publishCurseforge` task ordering itself. Remove any `stonecutter { tasks { order(...) } }` block.
+- Replace the hand-written replacement blocks with the opt-in sets under `replacements { }`. `forgePackages()` is on by default. Turn it off with `forgePackages(false)` (see [Nodes and loaders](loaders.md)).
+- `release { push = true }` is the default. `format { ratchetFrom = ... }` limits Spotless to files changed since that ref.
+
+## build.gradle.kts
+
+```kotlin
+plugins {
+    id("org.polyfrost.mod")
+    kotlin("jvm")
+}
+
+polyfrost {
+    oneconfig()
+}
+```
+
+- `oneconfig()` with no arguments adds only the OneConfig bundle `org.polyfrost.oneconfig:<mc>-<loader>`. List modules to add them too, e.g. `oneconfig("config", "config-impl", "hud")`.
+- Apply Kotlin and the Compose compiler plugin without a version. The plugin's classpath pins them (Kotlin `2.4.21`).
+- Loom, Ploceus, ModDevGradle, Bloom, mod-publish-plugin, Error Prone, Detekt and Spotless are applied by the plugin. Remove them from `plugins {}`.
+- With Kotlin applied, Fabric and Ornithe uploads require `fabric-language-kotlin` on Modrinth and CurseForge, and NeoForge and Forge uploads require `kotlin-for-forge`. You don't list them under `publishing { }`.
+- Mod-specific dependencies go in `dependencies {}`.
+
+## stonecutter.properties.toml
+
+Keep `mod.*` and `publish.*`, plus any per-mod overrides. Everything else has a default in the plugin's catalog.
+
+```toml
+mod.id = "polysprint"
+mod.name = "PolySprint"
+mod.version = "1.3.5"
+
+publish.modrinth = "i9xRThb3"
+publish.curseforge = "1147262"
+```
+
+## gradle.properties
+
+```properties
+org.gradle.jvmargs=-Xmx4G -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED
+org.gradle.parallel=true
+org.gradle.caching=true
+detekt.use.worker.api=true
+```
+
+- The `--add-*` flags let Error Prone run inside the daemon. Without them every Java compile forks its own javac, and Gradle keeps one alive per node until the daemon stops.
+- The G1 flags run a full GC once the daemon has been idle for a minute, so it hands its heap back after a build. The plugin gives the Kotlin daemon the same G1 flags, on top of `kotlin.daemon.jvmargs` when set, or else the `-Xmx` above.
+- `detekt.use.worker.api=true` runs Detekt in its own process. Inside the daemon it keeps its memory and holds jars open, so `clean` fails on Windows.
+- `org.gradle.caching=true` lets a clean build, or another worktree of the same mod, reuse compile and test outputs.
+- `org.polyfrost.mod.root` warns (rule `core.daemon-args`) when the flags or the Detekt line are missing, and prints the lines to add. Run `./gradlew --stop` once after changing `org.gradle.jvmargs`.
+- Each node's `test` boots Minecraft in its own JVM. At most two test JVMs run at once, so a full build doesn't start one per node.
+
+## Migration checklist
+
+- Rename nodes to `<mc>-<loader>`, in `stonecutter active` and in any `versions/<node>/` files.
+- Remove `loomx.loom_version`. The settings plugin fails the build when it is set.
+- Remove catalog keys whose value matches the catalog, and keep the ones that differ.
+- Delete the mod's own `MixinTest` and test `log4j2.xml`. The plugin generates `MixinTest` on Fabric and Ornithe, and the test `log4j2.xml` on Ornithe.
+- Run `./gradlew syncEditorconfig` and commit `.editorconfig`.
+- Replace `gradle.properties` with the block above, keeping any extra lines the mod needs.
+- Run `./gradlew polyCheck` and fix what it reports.

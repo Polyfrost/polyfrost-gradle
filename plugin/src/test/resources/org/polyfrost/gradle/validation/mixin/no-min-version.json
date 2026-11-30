@@ -1,0 +1,9 @@
+{
+    "required": true,
+    "package": "org.example.mod.mixins",
+    "compatibilityLevel": "JAVA_21",
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "mixins": []
+}

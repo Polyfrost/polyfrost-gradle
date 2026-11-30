@@ -1,0 +1,122 @@
+# Tasks and Gradle properties
+
+## Tasks
+
+Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks run per node, e.g. `./gradlew :26.3-fabric:build`.
+
+### Everyday
+
+| Task | Project | What it does |
+|---|---|---|
+| `polyCheck` | root | Runs `polyCheckSource` and `polyCheckNode` for the active node, or for every node on CI or with `-Ppolyfrost.allNodes=true`. Then prints the report. |
+| `polyFix` | root | Runs `polyFixSource` and `polyFixNode` for the same nodes. |
+| `polyCheckSource` | root | Source-tier checks. See [Check tiers](checks.md#check-tiers). |
+| `polyFixSource` | root | `spotlessKotlinApply`, `spotlessJavaApply`, `syncEditorconfig`, `syncGitattributes`. |
+| `polyCheckNode` | node | Node-tier checks for that node. |
+| `polyFixNode` | node | Node-tier fixes. A mod node has none. |
+| `polyCheckReport` | root | Prints one line per problem, writes the summary and the merged SARIF. Runs automatically after every check task. |
+| `polyfrostRules` | root | Prints every rule with its ID, tool, severity, why and fix, including mixin-lint's. |
+| `printVersions` | root | Prints every node as a JSON array, for CI matrices. |
+| `generateBuildInfo` | node | Writes `<modid>-build.properties`, which says whether this is a beta build. |
+| `buildAndCollect` | node | Builds the mod and sources jars and copies them to root `build/libs/<mod.version>/`. |
+| `generateModsToml` | node | NeoForge and Forge only. Writes `META-INF/neoforge.mods.toml` or `META-INF/mods.toml` from `fabric.mod.json`. Not registered when `src/main/resources` has a hand-written one. |
+| `generateAccessTransformer` | node | NeoForge and Forge only. Writes the access transformer made from `<modid>.ct`, when it has entries to convert. |
+| `generateSrgAccessTransformer` | node | Forge 1.20.1 only. Turns that access transformer into SRG names. |
+
+### Formatting and hooks
+
+| Task | Project | What it does |
+|---|---|---|
+| `spotlessKotlinCheck` / `spotlessKotlinApply` | root | ktlint over `src/**/*.kt`. |
+| `spotlessJavaCheck` / `spotlessJavaApply` | root | The Eclipse formatter over `src/**/*.java`, with Stonecutter comment lines left alone. |
+| `syncEditorconfig` | root | Writes the `.editorconfig` the plugin owns. |
+| `editorconfigCheck` | root | Fails when `.editorconfig` is missing or stale. |
+| `syncGitattributes` | root | Writes `.gitattributes` when that changes no tracked file's line endings. |
+| `installGitHooks` | root | Adds `polyPreCommit` to the git `pre-commit` hook and keeps any hook already there. Opt-in, once per clone. |
+| `polyPreCommit` | root | `spotlessKotlinCheck` and `spotlessJavaCheck` on staged Kotlin and Java files, plus `changelogLint`. |
+| `writeProblemMatcher` | root | Writes `build/polyfrost/problem-matcher.json`. On GitHub Actions it also prints `::add-matcher::`. |
+
+### Quality
+
+| Task | Project | What it does |
+|---|---|---|
+| `polyfrostWildcardImports` | root | Fails on wildcard imports in `src/`, including commented-out ones. Every node's `check` depends on it. |
+| `polyfrostForgePackages` | root | Fails on `net.minecraftforge.` names and `MinecraftForge.EVENT_BUS` in `src/` while `forgePackages()` is on and the mod has Forge nodes. Finds nothing while a Forge node is active. Every node's `check` depends on it. |
+| `polyfrostUnusedImports` | root | Fails on imports unused on every node. Depends on every node's report. |
+| `polyfrostUnusedImportReport` | node | Writes the imports unused on that node from its Stonecutter-processed sources. |
+| `polyfrostDetektConfig` | node | Writes the curated Detekt config. Kotlin only. |
+| `detekt` | node | Runs the type-resolved Detekt tasks on the active node only. Kotlin only. |
+
+### Validation
+
+| Task | Project | What it does |
+|---|---|---|
+| `validateJsonResources` | node | Every processed `.json` and `.mcmeta` is strict JSON. |
+| `validateMixinConfigs` | node | Settings of every mixin config `fabric.mod.json` loads. |
+| `validateMixins` | node | Every `@Mixin` class is listed, and every listed class exists. |
+| `validateModJson` | node | `fabric.mod.json` fields, entrypoints, referenced files and dependency bounds. NeoForge and Forge skip the entrypoint check. |
+| `validateModEntry` | node | NeoForge and Forge only. A class is annotated `@Mod("<modid>")`. |
+| `validateLang` | node | Lang keys against the keys the code uses. |
+| `validateAccessWidener` | node | Loom's task, wired into `check` and `polyCheckNode` when Loom registers it. |
+| `checkIntegrations` | node | `fabric.mod.json` `depends` matches `integration(...)`. |
+
+### Tests
+
+| Task | Project | What it does |
+|---|---|---|
+| `test` | node | Unit tests, plus the generated `MixinTest` on Fabric and Ornithe. |
+| `generatePolyfrostTests` | node | Writes `MixinTest` and the test bootstrap. |
+| `prodSmokeTest` | node | Launches the production jar with a smoke mod that audits every mixin. Fabric, Ornithe and Forge 1.20.1. On NeoForge it fails with a message. Not part of `check`. |
+| `generatePolyfrostSmokeMod` / `polyfrostSmokeJar` | node | Build the smoke mod. |
+
+### API
+
+| Task | Project | What it does |
+|---|---|---|
+| `apiJar` / `apiSourcesJar` | node | API-only jars from `src/api`. |
+| `remapApiJar` / `remapApiSourcesJar` | node | Remapped API jars, on Fabric and Ornithe below 26.1 only. |
+| `checkKotlinAbi` / `updateKotlinAbi` | node | Kotlin ABI check and dump update, when `api()` and Kotlin are both used. |
+
+### Changelog and release
+
+| Task | Project | What it does |
+|---|---|---|
+| `changelogLint` | root | Checks `CHANGELOG.md` against Keep a Changelog. |
+| `changelogRequireEntry` | root | On pull requests, fails when `src/` changed but `[Unreleased]` did not. |
+| `validateChangelog` | root | Checks for a dated, non-empty section for `mod.version`. |
+| `patchChangelog` | root | Moves `[Unreleased]` into `## [<mod.version>] - <today>`. |
+| `releasePreflight` | root | Git and changelog checks before any upload. Every publish task depends on it. |
+| `publishMods` | node | Uploads to Modrinth and CurseForge. Running it from the root runs it on every node. |
+| `publishModrinth` / `publishCurseforge` | node | One platform. A node that does not publish to a platform gets an empty task of the same name. |
+| `publish` | node | Maven publishing, when `publishing { maven = true }` or `api()` is used. |
+| `tagRelease` | root | Creates and pushes the annotated tag `v<mod.version>`. Skips the tag on a dry run. |
+
+## Gradle properties
+
+Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
+
+| Property | Default | Effect |
+|---|---|---|
+| `polyfrost.beta` | `false` | `true` makes a [beta build](releasing.md#beta-builds). `POLYFROST_BETA=true` does the same. |
+| `polyfrost.allNodes` | `false` | `true` makes `polyCheck` and `polyFix` cover every node. |
+| `polyfrost.lint.warnOnly` | `false` | `true` turns failures into warnings: no `-Werror`, no Kotlin `allWarningsAsErrors`, `-XepAllErrorsAsWarnings`, Detekt `ignoreFailures`, and import checks that only warn. For migration only. |
+| `polyfrost.format.files` | unset | Comma- or newline-separated list of `.kt` and `.java` files under `src/` for Spotless to check. The pre-commit hook sets it. |
+| `polyfrost.baseRef` | `GITHUB_BASE_REF` | Base ref for `changelogRequireEntry`. Unset and no env var means the check is skipped. |
+| `polyfrost.skipChangelog` | unset | Skips `changelogRequireEntry`. |
+| `polyfrost.publish.dryRun` | unset | Forces a dry run for Modrinth, CurseForge and Maven. |
+| `polyfrost.release.branch` | `origin/HEAD` | Default branch for `releasePreflight`. It wins over `origin/HEAD`. Without either, the plugin asks `git ls-remote --symref origin HEAD`. |
+| `polyfrost.release.noPush` | unset | `tagRelease` creates the tag but does not push it. |
+| `polyfrost.maven.url` | `https://repo.polyfrost.org/releases` | Maven target. A `file:` URL publishes there without credentials and is never a dry run. |
+| `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
+| `autoWorld` | unset | Dev runs join this singleplayer world. |
+| `modrinth.token` / `curseforge.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. |
+| `polyfrostRepoUsername` / `polyfrostRepoToken` | unset | repo.polyfrost.org credentials. |
+| `publish.modrinth.compose-bundle` / `publish.curseforge.compose-bundle.slug` | unset | Compose bundle slug to require, when the Compose compiler plugin is applied. |
+| `kotlin.daemon.jvmargs` | the Gradle daemon's `-Xmx`, or `-Xmx4G` | JVM arguments for the Kotlin daemon. The plugin swaps any garbage collector flag in it for its own G1 flags. |
+| `detekt.use.worker.api` | unset | Anything but `true` makes the root print a `core.daemon-args` warning, because Detekt then runs inside the Gradle daemon. |
+
+`polyfrost.skipChangelog`, `polyfrost.publish.dryRun` and `polyfrost.release.noPush` count as on for any value except `false`. `-Ppolyfrost.publish.dryRun` alone turns it on. The other boolean properties need `true`.
+
+The `core.daemon-args` warning also lists any G1, `--add-exports` and `--add-opens` flags missing from `org.gradle.jvmargs`, with the line to paste.
+
+Environment variables the plugin reads: `POLYFROST_BETA` (see [Beta builds](releasing.md#beta-builds)), `CI` (`true` makes `polyCheck` cover every node and skips the running-client guard of `prodSmokeTest`), `GITHUB_ACTIONS` (prints GitHub annotations and registers the problem matcher), `GITHUB_BASE_REF`, and `DISPLAY` (on Linux, the Forge `prodSmokeTest` runs under `xvfb-run` when it is empty).

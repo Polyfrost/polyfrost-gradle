@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "id": "example",
+    "version": "1.0.0",
+    "name": "Example",
+    "environment": "*",
+    "depends": {
+        "fabricloader": ">=0.19.3",
+        "minecraft": "1.21.11"
+    }
+}

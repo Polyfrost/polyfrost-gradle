@@ -1,0 +1,33 @@
+package org.polyfrost.gradle.test;
+
+import javax.annotation.processing.Generated;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.Bootstrap;
+import net.ornithemc.osl.entrypoints.api.ModInitializer;
+
+@Generated("polyfrost-gradle")
+public final class TestBootstrap {
+    private static final String OSL_ENTRYPOINTS = "osl-entrypoints";
+    private static boolean done;
+
+    private TestBootstrap() {
+    }
+
+    public static synchronized void run() {
+        if (done) {
+            return;
+        }
+        done = true;
+        if (FabricLoader.getInstance().isModLoaded(OSL_ENTRYPOINTS)) {
+            invokeOslEntrypoints();
+        }
+        Bootstrap.init();
+    }
+
+    private static void invokeOslEntrypoints() {
+        FabricLoader.getInstance().invokeEntrypoints(
+                ModInitializer.ENTRYPOINT_KEY,
+                ModInitializer.class,
+                ModInitializer::init);
+    }
+}

@@ -1,0 +1,96 @@
+package org.polyfrost.gradle.smoke;
+
+import java.util.concurrent.TimeUnit;
+import javax.annotation.processing.Generated;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+
+@Generated("polyfrost-gradle")
+@Mod("polyfrost_smoke")
+public final class PolyfrostSmoke {
+    private static final String PREFIX = "[polyfrost-smoke] ";
+    private static final String TITLE_SCREEN = "net.minecraft.client.gui.screens.TitleScreen";
+    private static final String LOADING_ERROR_SCREEN = "net.minecraftforge.client.gui.LoadingErrorScreen";
+    private static final long HALT_AFTER_SECONDS = 30L;
+
+    private volatile boolean finished;
+    private boolean exiting;
+
+    public PolyfrostSmoke() {
+        MinecraftForge.EVENT_BUS.addListener(this::onScreen);
+        Thread watchdog = new Thread(this::watch, "Polyfrost Smoke Test");
+        watchdog.setDaemon(true);
+        watchdog.start();
+    }
+
+    private void onScreen(ScreenEvent.Init.Post event) {
+        if (finished) {
+            return;
+        }
+        String screen = event.getScreen().getClass().getName();
+        if (LOADING_ERROR_SCREEN.equals(screen)) {
+            finished = true;
+            new Thread(() -> finish(1, "Forge could not load every mod. Read the mod loading errors above."), "Polyfrost Smoke Test Check").start();
+            return;
+        }
+        if (!TITLE_SCREEN.equals(screen)) {
+            return;
+        }
+        finished = true;
+        Thread check = new Thread(this::check, "Polyfrost Smoke Test Check");
+        check.start();
+    }
+
+    private void check() {
+        String modId = System.getProperty("polyfrost.smoke.modId", "");
+        if (!modId.isEmpty() && !ModList.get().isLoaded(modId)) {
+            finish(1, "Minecraft reached the title screen, but " + modId + " is not loaded.");
+            return;
+        }
+        try {
+            MixinEnvironment.getCurrentEnvironment().audit();
+            finish(0, "Minecraft started and every mixin applied.");
+        } catch (Throwable t) {
+            t.printStackTrace(System.err);
+            finish(1, "The mixin audit failed: " + t + ". Fix the mixin named in the stack trace above.");
+        }
+    }
+
+    private void watch() {
+        long timeout = Long.getLong("polyfrost.smoke.timeoutSeconds", 600L);
+        try {
+            Thread.sleep(TimeUnit.SECONDS.toMillis(timeout));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        finish(1, "Minecraft did not reach the title screen within " + timeout
+                + " seconds. Raise -Dpolyfrost.smoke.timeoutSeconds if the machine is slow.");
+    }
+
+    private synchronized void finish(int code, String message) {
+        if (exiting) {
+            return;
+        }
+        exiting = true;
+        if (code == 0) {
+            System.out.println(PREFIX + message);
+        } else {
+            System.err.println(PREFIX + message);
+        }
+        Thread halt = new Thread(() -> {
+            try {
+                Thread.sleep(TimeUnit.SECONDS.toMillis(HALT_AFTER_SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            Runtime.getRuntime().halt(code);
+        }, "Polyfrost Smoke Test Halt");
+        halt.setDaemon(true);
+        halt.start();
+        Runtime.getRuntime().exit(code);
+    }
+}

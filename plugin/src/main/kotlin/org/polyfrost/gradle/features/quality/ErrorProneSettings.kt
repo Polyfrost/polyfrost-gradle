@@ -1,0 +1,72 @@
+package org.polyfrost.gradle.features.quality
+
+import org.gradle.api.GradleException
+
+object ErrorProneSettings {
+    val extraChecks: List<String> = listOf(
+        "UnnecessarilyFullyQualified",
+        "MissingOverride",
+        "UnusedVariable",
+        "UnusedMethod",
+        "ReferenceEquality",
+        "DefaultCharset",
+        "StringCaseLocaleUsage",
+    )
+
+    val mixinHandlerAnnotations: List<String> = listOf(
+        "org.spongepowered.asm.mixin.Overwrite",
+        "org.spongepowered.asm.mixin.injection.Inject",
+        "org.spongepowered.asm.mixin.injection.ModifyArg",
+        "org.spongepowered.asm.mixin.injection.ModifyArgs",
+        "org.spongepowered.asm.mixin.injection.ModifyConstant",
+        "org.spongepowered.asm.mixin.injection.ModifyVariable",
+        "org.spongepowered.asm.mixin.injection.Redirect",
+        "com.llamalad7.mixinextras.injector.ModifyExpressionValue",
+        "com.llamalad7.mixinextras.injector.ModifyReceiver",
+        "com.llamalad7.mixinextras.injector.ModifyReturnValue",
+        "com.llamalad7.mixinextras.injector.WrapWithCondition",
+        "com.llamalad7.mixinextras.injector.v2.WrapWithCondition",
+        "com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod",
+        "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
+    )
+
+    const val ERROR = "ERROR"
+    const val WARN = "WARN"
+    const val OFF = "OFF"
+
+    fun severities(errors: Set<String>, warnings: Set<String>, disabled: Set<String>): Map<String, String> {
+        val lists = listOf("error" to errors, "warn" to warnings, "disable" to disabled)
+        for ((i, first) in lists.withIndex()) {
+            for (second in lists.drop(i + 1)) {
+                val clash = first.second.intersect(second.second).sorted().firstOrNull() ?: continue
+                throw GradleException(
+                    "polyfrost { lint { ... } } lists $clash under both ${first.first}(...) and ${second.first}(...). " +
+                        "Keep it in only one of them.",
+                )
+            }
+        }
+        val result = linkedMapOf<String, String>()
+        extraChecks.forEach { result[it] = ERROR }
+        errors.forEach { result[it] = ERROR }
+        warnings.forEach { result[it] = WARN }
+        disabled.forEach { result[it] = OFF }
+        return result
+    }
+
+    fun args(
+        modId: String?,
+        mcVersion: String?,
+        errors: Set<String>,
+        warnings: Set<String>,
+        disabled: Set<String>,
+        warnOnly: Boolean,
+    ): List<String> = buildList {
+        severities(errors, warnings, disabled).forEach { (check, severity) -> add("-Xep:$check:$severity") }
+        val handlers = mixinHandlerAnnotations.joinToString(",")
+        add("-XepOpt:UnusedMethod:ExemptingMethodAnnotations=$handlers")
+        add("-XepOpt:Unused:methodAnnotationsExemptingParameters=$handlers")
+        if (modId != null) add("-XepOpt:Polyfrost:ModId=$modId")
+        if (mcVersion != null) add("-XepOpt:Polyfrost:McVersion=$mcVersion")
+        if (warnOnly) add("-XepAllErrorsAsWarnings")
+    }
+}

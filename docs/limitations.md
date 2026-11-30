@@ -1,0 +1,20 @@
+# Known limitations
+
+- Java formatting never touches imports, comment text or line breaks, and never touches a line that follows a single-line Stonecutter condition. Those parts stay as written.
+- Spotless is not part of `check`. It runs through `polyCheck`, `polyCheckSource`, `polyFix` and the pre-commit hook.
+- The pre-commit hook checks working-tree files. It passes the staged file names to Spotless, but Spotless reads the files on disk, so unstaged edits to a staged file are checked too.
+- Detekt runs on the active node only, and only with Kotlin. Code that only compiles on other nodes is not checked by Detekt.
+- Compiler errors (javac, Error Prone, kotlinc) do not reach the summary and SARIF. They show in the build output, and on GitHub Actions through the problem matcher. The `loader.*` rules on NeoForge and Forge nodes also show only in the build output.
+- Unused imports are never removed automatically. Kotlin convention imports are always treated as used.
+- The generated `MixinTest` supports Fabric 1.14.4+ and Ornithe 1.8.9 only. Other nodes, including NeoForge and Forge, skip it.
+- `prodSmokeTest` runs on Fabric, Ornithe and Forge 1.20.1. On NeoForge nodes it fails with a message that it is not supported.
+- NeoForge and Forge skip interface injection entries in `<modid>.ct`. Use a mixin that implements the interface instead.
+- Stonecutter prints "should not be a buildable project" for the root, because Spotless applies the `base` plugin there. The build is not affected.
+- `api()` must run during evaluation, and the ABI check needs Kotlin.
+- The API publication ignores `publishing { maven }`. With `api()`, `publish` always includes the API artifact.
+- The release preflight looks at Modrinth and CurseForge only. When those are a dry run, preflight only warns, even if Maven publishes for real.
+- `validateChangelog` is standalone. Publish tasks depend on `releasePreflight`, which runs the same section check.
+- `polyfrostRules` resolves the mixin-lint jar to print a separate mixin-lint group. If it cannot be resolved, the task warns. The mixin-lint rules still show in the quality group, from the copy inside the plugin.
+- `.gitattributes` is skipped when adding it would renormalise tracked files. Run `git add --renormalize .` in its own commit first.
+- On Forge 1.20.1, mixins written in Kotlin get no refmap entries, so they fail in production. Write mixins in Java.
+- On Forge 1.20.1, the `api()` jar is not reobfuscated.

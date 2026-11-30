@@ -1,0 +1,100 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
+plugins {
+    `kotlin-dsl`
+    `maven-publish`
+}
+
+group = "org.polyfrost.gradle"
+version = rootDir.resolve("../VERSION").readText().trim()
+
+val loomVersion = "1.19.6"
+val kotlinVersion = "2.4.21"
+
+java {
+    withSourcesJar()
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+dependencies {
+    implementation("dev.kikugie:stonecutter:0.10")
+    implementation("dev.kikugie:loom-back-compat:0.4.2")
+    implementation("net.fabricmc:fabric-loom:$loomVersion")
+    implementation("net.ornithemc:ploceus:1.19.2")
+    implementation("net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:2.0.149")
+    implementation("dev.deftu:Bloom:0.2.0")
+    implementation("me.modmuss50:mod-publish-plugin:2.2.0")
+    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+    implementation("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")
+    implementation("dev.detekt:detekt-gradle-plugin:2.0.0-alpha.6")
+    implementation("net.ltgt.gradle:gradle-errorprone-plugin:5.2.0")
+    implementation("com.diffplug.spotless:spotless-plugin-gradle:8.11.0")
+    implementation("org.jetbrains.intellij.plugins:gradle-changelog-plugin:2.5.0")
+    implementation("org.gradle.toolchains:foojay-resolver:1.0.0")
+    implementation("org.ow2.asm:asm:9.11.1")
+    implementation("org.ow2.asm:asm-tree:9.11.1")
+    implementation("com.google.code.gson:gson:2.14.0")
+
+    testImplementation(gradleTestKit())
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+gradlePlugin {
+    plugins {
+        create("settings") {
+            id = "org.polyfrost.mod.settings"
+            implementationClass = "org.polyfrost.gradle.PolyfrostSettingsPlugin"
+        }
+        create("root") {
+            id = "org.polyfrost.mod.root"
+            implementationClass = "org.polyfrost.gradle.PolyfrostRootPlugin"
+        }
+        create("mod") {
+            id = "org.polyfrost.mod"
+            implementationClass = "org.polyfrost.gradle.PolyfrostModPlugin"
+        }
+        create("quality") {
+            id = "org.polyfrost.quality"
+            implementationClass = "org.polyfrost.gradle.PolyfrostQualityPlugin"
+        }
+        create("release") {
+            id = "org.polyfrost.release"
+            implementationClass = "org.polyfrost.gradle.PolyfrostReleasePlugin"
+        }
+    }
+}
+
+tasks.processResources {
+    val info = mapOf(
+        "version" to project.version.toString(),
+        "loomVersion" to loomVersion,
+        "kotlinVersion" to kotlinVersion,
+    )
+    inputs.properties(info)
+    filesMatching("org/polyfrost/gradle/plugin.properties") { expand(info) }
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        showStackTraces = true
+        showStandardStreams = true
+        exceptionFormat = TestExceptionFormat.FULL
+    }
+}
+
+publishing {
+    repositories {
+        listOf("releases", "snapshots").forEach { type ->
+            maven("https://repo.polyfrost.org/$type") {
+                name = "polyfrost${type.replaceFirstChar(Char::uppercase)}"
+                credentials {
+                    username = providers.gradleProperty("polyfrostRepoUsername").orNull
+                    password = providers.gradleProperty("polyfrostRepoToken").orNull
+                }
+            }
+        }
+    }
+}

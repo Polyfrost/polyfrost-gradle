@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "polyfrost-smoke",
+  "version": "1.0.0",
+  "name": "Polyfrost Smoke Test",
+  "description": "Audits every mixin once Minecraft has started, then closes the game with exit code 0 on success or 1 on failure.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "org.polyfrost.gradle.smoke.PolyfrostSmoke"
+    ]
+  },
+  "depends": {
+    "fabricloader": "*"
+  }
+}

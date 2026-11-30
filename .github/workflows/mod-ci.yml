@@ -1,0 +1,212 @@
+name: Polyfrost mod CI
+
+on:
+  workflow_call:
+    inputs:
+      smoke-test:
+        description: Run prodSmokeTest on every Fabric, Ornithe and Forge node under xvfb.
+        type: boolean
+        required: false
+        default: false
+      upload-sarif:
+        description: Upload the polyCheck SARIF report to GitHub code scanning.
+        type: boolean
+        required: false
+        default: true
+      beta:
+        description: Build beta jars for testers. They get a -beta version and can never be released.
+        type: boolean
+        required: false
+        default: false
+      all-branches:
+        description: Build pushes to every branch, not only the default branch. Pull requests are always built.
+        type: boolean
+        required: false
+        default: false
+      timeout-minutes:
+        description: Time limit for each node build, in minutes.
+        type: number
+        required: false
+        default: 60
+
+env:
+  POLYFROST_BETA: ${{ inputs.beta && 'true' || 'false' }}
+
+jobs:
+  versions:
+    name: Versions
+    if: >-
+      github.event_name != 'push' || inputs.all-branches ||
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      nodes: ${{ steps.versions.outputs.nodes }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: chmod +x ./gradlew
+
+      - name: List nodes
+        id: versions
+        run: |
+          nodes="$(./gradlew printVersions -q --console=plain | tail -n 1)"
+          if ! echo "$nodes" | jq -e 'type == "array" and length > 0' > /dev/null; then
+            echo "::error::printVersions did not print a JSON array of nodes. It printed: $nodes"
+            exit 1
+          fi
+          echo "nodes=$nodes" >> "$GITHUB_OUTPUT"
+
+  node:
+    name: Node ${{ matrix.node }}
+    needs: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(needs.versions.outputs.nodes) }}
+    env:
+      NODE: ${{ matrix.node }}
+      SMOKE: ${{ inputs.smoke-test && (endsWith(matrix.node, '-fabric') || endsWith(matrix.node, '-ornithe') || endsWith(matrix.node, '-forge')) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: chmod +x ./gradlew
+
+      - name: Register problem matcher
+        run: ./gradlew writeProblemMatcher --console=plain
+
+      - name: Check and build
+        run: ./gradlew --continue ":$NODE:polyCheckNode" ":$NODE:build"
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.beta && 'beta-jars' || 'jars' }}-${{ matrix.node }}
+          path: |
+            versions/${{ matrix.node }}/build/libs/*.jar
+            !versions/${{ matrix.node }}/build/libs/*-sources.jar
+            !versions/${{ matrix.node }}/build/libs/*-dev.jar
+          if-no-files-found: error
+
+      - name: Install xvfb
+        if: env.SMOKE == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
+      - name: Production smoke test
+        if: env.SMOKE == 'true'
+        run: ./gradlew ":$NODE:prodSmokeTest"
+
+      - name: Upload smoke test logs
+        if: failure() && env.SMOKE == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-logs-${{ matrix.node }}
+          path: versions/${{ matrix.node }}/build/polyfrost/prodSmokeTest/run/logs/
+          if-no-files-found: ignore
+
+      - name: Upload SARIF
+        if: always() && inputs.upload-sarif && hashFiles('build/polyfrost/polyfrost.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: build/polyfrost/polyfrost.sarif
+          category: polyfrost-${{ matrix.node }}
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: polyfrost-report-${{ matrix.node }}
+          path: |
+            build/polyfrost/summary.txt
+            build/polyfrost/polyfrost.sarif
+          if-no-files-found: ignore
+
+  bundle:
+    name: Bundle jars
+    needs: node
+    if: ${{ !cancelled() && needs.node.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ inputs.beta && 'beta-jars' || 'jars' }}-*
+          path: jars
+          merge-multiple: true
+
+      - name: Upload every jar together
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event.repository.name }}${{ inputs.beta && '-beta' || '' }}
+          path: jars/*.jar
+          if-no-files-found: error
+
+  source:
+    name: Source checks
+    needs: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: chmod +x ./gradlew
+
+      - name: Register problem matcher
+        run: ./gradlew writeProblemMatcher --console=plain
+
+      - name: Source checks
+        run: ./gradlew --continue polyCheckSource
+
+      - name: Upload SARIF
+        if: always() && inputs.upload-sarif && hashFiles('build/polyfrost/polyfrost.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: build/polyfrost/polyfrost.sarif
+          category: polyfrost-source
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: polyfrost-report-source
+          path: |
+            build/polyfrost/summary.txt
+            build/polyfrost/polyfrost.sarif
+            build/polyfrost/wildcard-imports.txt
+            build/polyfrost/unused-imports.txt
+          if-no-files-found: ignore

@@ -1,0 +1,107 @@
+complexity:
+  active: true
+  ComplexCondition:
+    allowedConditions: 5
+  CyclomaticComplexMethod:
+    allowedComplexity: 25
+    ignoreSimpleWhenEntries: true
+  LargeClass:
+    allowedLines: 1000
+  LongMethod:
+    allowedLines: 120
+  LongParameterList:
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+    ignoreDefaultParameters: true
+  NestedBlockDepth:
+    allowedDepth: 6
+  TooManyFunctions:
+    active: false
+
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunInFinallySection:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+
+naming:
+  active: true
+  FunctionNaming:
+    functionPattern: '[a-z][a-zA-Z0-9]*|`[a-z][a-zA-Z0-9]*\$[a-zA-Z][a-zA-Z0-9]*`'
+
+exceptions:
+  active: true
+  NotImplementedDeclaration:
+    active: true
+  ObjectExtendsThrowable:
+    active: true
+
+performance:
+  active: true
+  UnnecessaryPartOfBinaryExpression:
+    active: true
+  UnnecessaryTypeCasting:
+    active: true
+
+potential-bugs:
+  active: true
+  CharArrayToStringCall:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  ExitOutsideMain:
+    active: true
+  NullableToStringCall:
+    active: true
+  PropertyUsedBeforeDeclaration:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+  UnnecessaryNotNullCheck:
+    active: true
+  UnreachableCode:
+    active: false
+
+style:
+  active: true
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'println writes to stdout, outside the game log. Log through a logger instead, e.g. LoggerFactory.getLogger("<modid>").info(...).'
+        value: 'kotlin.io.println'
+      - reason: 'print writes to stdout, outside the game log. Log through a logger instead, e.g. LoggerFactory.getLogger("<modid>").info(...).'
+        value: 'kotlin.io.print'
+      - reason: 'printStackTrace writes to stderr, outside the game log. Pass the exception to a logger instead, e.g. logger.error("...", e).'
+        value: 'kotlin.printStackTrace'
+      - reason: 'printStackTrace writes to stderr, outside the game log. Pass the exception to a logger instead, e.g. logger.error("...", e).'
+        value: 'java.lang.Throwable.printStackTrace'
+  UnnecessaryFullyQualifiedName:
+    active: true
+    ignoredFullyQualifiedNames:
+      - 'java.lang.Boolean'
+      - 'java.lang.Byte'
+      - 'java.lang.CharSequence'
+      - 'java.lang.Cloneable'
+      - 'java.lang.Comparable'
+      - 'java.lang.Double'
+      - 'java.lang.Enum'
+      - 'java.lang.Float'
+      - 'java.lang.Iterable'
+      - 'java.lang.Long'
+      - 'java.lang.Number'
+      - 'java.lang.Short'
+      - 'java.lang.String'
+      - 'java.lang.Throwable'
+      - 'java.lang.annotation.Annotation'
+      - 'java.util.Collection'
+      - 'java.util.Iterator'
+      - 'java.util.List'
+      - 'java.util.ListIterator'
+      - 'java.util.Map'
+      - 'java.util.Map.Entry'
+      - 'java.util.Set'
+  WildcardImport:
+    active: false
