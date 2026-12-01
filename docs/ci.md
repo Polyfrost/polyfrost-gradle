@@ -57,6 +57,7 @@ All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions
 
 - `lint` runs actionlint (with shellcheck) over every workflow, the reusable one included.
 - `build` builds and tests `annotations`, `mixin-lint` and `plugin` with JDK 21 and 25 installed, publishing the first two to `mavenLocal` on the way. When it fails, it uploads the test reports as `test-reports`.
-- `publish` runs on pushes to `main` once both pass. It publishes all three to `polyfrostSnapshots` with the `POLYFROST_REPO_USERNAME` and `POLYFROST_REPO_TOKEN` secrets, but only while `VERSION` ends in `-SNAPSHOT`.
+
+Nothing is published from CI. Publish by hand, as in [Building this repo](README.md#building-this-repo).
 
 `.github/dependabot.yml` opens one grouped pull request a week for the actions and one for the Gradle dependencies and wrappers of all four builds. The versions in `catalog.toml` are not covered, because Dependabot cannot read them.
