@@ -34,9 +34,10 @@ class GitHooksFunctionalTest {
         mod.resolve("stonecutter.properties.toml").writeText(
             "mod.id = \"example\"\nmod.name = \"Example\"\nmod.group = \"org.polyfrost\"\nmod.version = \"1.0.0\"\n",
         )
-        mod.resolve("gradlew").writeText(
-            "#!/bin/sh\nprintf '%s\\n' \"\$@\" > gradle-args\n[ -f gradle-fails ] && exit 3\nexit 0\n",
-        )
+        mod.resolve("gradlew").apply {
+            writeText("#!/bin/sh\nprintf '%s\\n' \"\$@\" > gradle-args\n[ -f gradle-fails ] && exit 3\nexit 0\n")
+            setExecutable(true)
+        }
         git("init", "-q")
     }
 

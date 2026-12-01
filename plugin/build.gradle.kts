@@ -87,9 +87,12 @@ tasks.test {
 
 publishing {
     repositories {
-        listOf("releases", "snapshots").forEach { type ->
-            maven("https://repo.polyfrost.org/$type") {
-                name = "polyfrost${type.replaceFirstChar(Char::uppercase)}"
+        mapOf(
+            "polyfrostReleases" to "https://repo.polyfrost.org/releases",
+            "polyfrostSnapshots" to "https://repo.polyfrost.org/snapshots",
+        ).forEach { (repoName, repoUrl) ->
+            maven(repoUrl) {
+                name = repoName
                 credentials {
                     username = providers.gradleProperty("polyfrostRepoUsername").orNull
                     password = providers.gradleProperty("polyfrostRepoToken").orNull
