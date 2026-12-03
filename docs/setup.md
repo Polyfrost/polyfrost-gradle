@@ -51,7 +51,7 @@ pluginManagement {
                 includeGroup("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext")
             }
         }
-        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentral" }
+        mavenCentral()
     }
 }
 
@@ -63,7 +63,6 @@ plugins {
 - The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin and Deftu's releases repo.
 - The NeoForged repo is needed even for a Fabric-only mod, because ModDevGradle is on the plugin's classpath.
 - Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
-- Do not add `mavenCentral()`. Use the Google mirror above.
 - `mavenLocal()` is only used for the `org.polyfrost` groups, and it comes first. To test a local plugin build, run the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Delete the local copies afterwards, or they shadow the published snapshot. Never add an unfiltered `mavenLocal()`.
 - The settings plugin applies Stonecutter, `dev.kikugie.loom-back-compat` and the foojay toolchain resolver itself, at the versions on its classpath. Remove those from the mod's `plugins {}` block.
 - The node list defaults to the standard set (see [Nodes and loaders](loaders.md)). Change it with `polyfrost { loaders(...) }`, `minecraft(...)`, `exclude(...)` or `versions(...)` here.

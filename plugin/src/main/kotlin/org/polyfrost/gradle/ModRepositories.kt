@@ -5,8 +5,6 @@ import org.gradle.api.artifacts.repositories.InclusiveRepositoryContentDescripto
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 
 object ModRepositories {
-    const val MAVEN_CENTRAL = "https://maven-central.storage-download.googleapis.com/maven2/"
-
     fun configure(repositories: RepositoryHandler) = with(repositories) {
         val local = mavenLocal { name = "MavenLocal" }
         val releases = maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostReleases")
@@ -40,7 +38,7 @@ object ModRepositories {
             .content { includeGroup("net.kyori") }
         maven(url = "https://redirector.kotlinlang.org/maven/compose-dev", name = "ComposeDev")
             .content { includeGroup("org.jetbrains.skiko") }
-        maven(url = MAVEN_CENTRAL, name = "MavenCentral")
+        mavenCentral()
     }
 
     private fun RepositoryHandler.maven(url: String, name: String): MavenArtifactRepository = maven {

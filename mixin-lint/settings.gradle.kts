@@ -18,7 +18,7 @@ dependencyResolutionManagement {
             forRepository { mavenLocal() }
             filter { includeGroup("org.polyfrost.gradle") }
         }
-        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentral" }
+        mavenCentral()
     }
 }
 

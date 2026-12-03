@@ -51,6 +51,8 @@ jobs:
           java-version: |
             21
             25
+          mvn-mirrors: |
+            central-mirror:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -87,6 +89,8 @@ jobs:
           java-version: |
             21
             25
+          mvn-mirrors: |
+            central-mirror:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -180,6 +184,8 @@ jobs:
           java-version: |
             21
             25
+          mvn-mirrors: |
+            central-mirror:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - uses: gradle/actions/setup-gradle@v6
 

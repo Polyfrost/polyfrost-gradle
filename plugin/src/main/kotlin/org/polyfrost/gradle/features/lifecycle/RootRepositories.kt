@@ -24,9 +24,8 @@ object RootRepositories {
             forRepositories(local, releases, snapshots)
             filter { includeGroupAndSubgroups("org.polyfrost") }
         }
-        maven {
+        mavenCentral() {
             name = CENTRAL
-            setUrl(ModRepositories.MAVEN_CENTRAL)
         }
     }
 }

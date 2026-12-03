@@ -4,7 +4,7 @@ pluginManagement {
             forRepository { gradlePluginPortal() }
             filter { includeGroupAndSubgroups("org.gradle.kotlin") }
         }
-        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentral" }
+        mavenCentral()
     }
 }
 
@@ -43,7 +43,7 @@ dependencyResolutionManagement {
                 includeGroup("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext")
             }
         }
-        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentral" }
+        mavenCentral()
     }
 }
 
