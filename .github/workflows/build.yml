@@ -44,7 +44,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - run: chmod +x ./gradlew
+      - run: |
+          chmod +x ./gradlew
+          echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
 
       - name: Build annotations
         run: ./gradlew -p annotations build publishToMavenLocal

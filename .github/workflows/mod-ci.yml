@@ -56,7 +56,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - run: chmod +x ./gradlew
+      - run: |
+          chmod +x ./gradlew
+          echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
 
       - name: List nodes
         id: versions
@@ -94,7 +96,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - run: chmod +x ./gradlew
+      - run: |
+          chmod +x ./gradlew
+          echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
 
       - name: Register problem matcher
         run: ./gradlew writeProblemMatcher --console=plain
@@ -189,7 +193,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - run: chmod +x ./gradlew
+      - run: |
+          chmod +x ./gradlew
+          echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
 
       - name: Register problem matcher
         run: ./gradlew writeProblemMatcher --console=plain
