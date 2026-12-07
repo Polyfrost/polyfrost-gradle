@@ -9,7 +9,7 @@ group = "org.polyfrost.gradle"
 version = rootDir.resolve("../VERSION").readText().trim()
 
 val loomVersion = "1.19.6"
-val kotlinVersion = "2.4.21"
+val kotlinVersion = "2.5.0"
 
 java {
     withSourcesJar()
@@ -17,23 +17,23 @@ java {
 }
 
 dependencies {
-    implementation("dev.kikugie:stonecutter:0.10")
+    implementation("dev.kikugie:stonecutter:0.10.1")
     implementation("dev.kikugie:loom-back-compat:0.4.2")
     implementation("net.fabricmc:fabric-loom:$loomVersion")
     implementation("net.ornithemc:ploceus:1.19.2")
     implementation("net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:2.0.149")
     implementation("dev.deftu:Bloom:0.2.0")
-    implementation("me.modmuss50:mod-publish-plugin:2.2.0")
+    implementation("me.modmuss50:mod-publish-plugin:2.2.1")
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     implementation("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")
-    implementation("dev.detekt:detekt-gradle-plugin:2.0.0-alpha.6")
+    implementation("dev.detekt:detekt-gradle-plugin:2.0.0-alpha.7")
     implementation("net.ltgt.gradle:gradle-errorprone-plugin:5.2.0")
-    implementation("com.diffplug.spotless:spotless-plugin-gradle:8.11.0")
+    implementation("com.diffplug.spotless:spotless-plugin-gradle:8.12.0")
     implementation("org.jetbrains.intellij.plugins:gradle-changelog-plugin:2.5.0")
     implementation("org.gradle.toolchains:foojay-resolver:1.0.0")
     implementation("org.ow2.asm:asm:9.11.1")
     implementation("org.ow2.asm:asm-tree:9.11.1")
-    implementation("com.google.code.gson:gson:2.14.0")
+    implementation("com.google.code.gson:gson:2.15.0")
 
     testImplementation(gradleTestKit())
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
