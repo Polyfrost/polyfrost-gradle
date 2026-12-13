@@ -3,6 +3,7 @@ package org.polyfrost.gradle.features
 import com.diffplug.gradle.spotless.SpotlessExtension
 import com.diffplug.gradle.spotless.SpotlessPlugin
 import org.gradle.api.Project
+import org.gradle.api.provider.Provider
 import org.polyfrost.gradle.CheckTier
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.PolyCheck
@@ -22,6 +23,7 @@ object FormatFeature : Feature {
     override val name: String = "format"
 
     const val KOTLIN_GLOB = "src/**/*.kt"
+    const val KOTLIN_SCRIPT_GLOB = "*.kts"
     const val FILES_PROPERTY = "polyfrost.format.files"
     const val SPOTLESS_CHECK = "spotlessKotlinCheck"
     const val SPOTLESS_APPLY = "spotlessKotlinApply"
@@ -38,15 +40,17 @@ object FormatFeature : Feature {
             "spotless",
             Severity.ERROR,
             "Kotlin files in src/ do not match the ktlint ${KtlintSettings.VERSION} style that polyfrost-gradle checks. " +
-                "Import order, unused imports and every comment are left alone so Stonecutter comments survive.",
+                "In Stonecutter builds, import order, unused imports and every comment are left alone so Stonecutter comments survive. " +
+                "Outside Stonecutter, org.polyfrost.quality also sorts imports, removes unused ones and checks the project's .kts scripts.",
             "Run ./gradlew spotlessApply (or ./gradlew polyFix) and commit the result.",
         ),
         Rule(
             JAVA_RULE,
             "spotless",
             Severity.ERROR,
-            "Java files in src/ do not match the Eclipse formatter settings that polyfrost-gradle checks. Imports, comments, " +
-                "line breaks and every line next to a single-line Stonecutter condition are left alone so Stonecutter keeps working.",
+            "Java files in src/ do not match the Eclipse formatter settings that polyfrost-gradle checks. In Stonecutter builds, imports, " +
+                "comments, line breaks and every line next to a single-line Stonecutter condition are left alone so Stonecutter keeps working. " +
+                "Outside Stonecutter, org.polyfrost.quality also sorts imports and removes unused ones.",
             "Run ./gradlew spotlessApply (or ./gradlew polyFix) and commit the result.",
         ),
         Rule(
@@ -109,15 +113,19 @@ object FormatFeature : Feature {
         .filter { it.startsWith("src/") && it.endsWith(extension) }
         .distinct()
 
-    fun configureProjectSpotless(project: Project, tier: CheckTier) {
+    fun configureProjectSpotless(project: Project, tier: CheckTier, ratchetFrom: Provider<String>, imports: Boolean) {
+        project.afterEvaluate {
+            val ratchet = ratchetFrom.orNull
+            if (!ratchet.isNullOrBlank()) extensions.getByType(SpotlessExtension::class.java).ratchetFrom(ratchet)
+        }
         project.pluginManager.apply(SpotlessPlugin::class.java)
         val spotless = project.extensions.getByType(SpotlessExtension::class.java)
         spotless.isEnforceCheck = false
         spotless.kotlin {
-            target(KOTLIN_GLOB)
-            ktlint(KtlintSettings.VERSION).editorConfigOverride(KtlintSettings.overrides)
+            if (imports) target(KOTLIN_GLOB, KOTLIN_SCRIPT_GLOB) else target(KOTLIN_GLOB)
+            ktlint(KtlintSettings.VERSION).editorConfigOverride(if (imports) KtlintSettings.importOverrides else KtlintSettings.overrides)
         }
-        JavaFormat.configure(spotless, JavaFormat.GLOB)
+        JavaFormat.configure(spotless, JavaFormat.GLOB, imports)
         wireSpotless(project, tier)
     }
 

@@ -1,6 +1,7 @@
 package org.polyfrost.gradle
 
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import javax.inject.Inject
 import org.gradle.api.Action
 import org.gradle.api.GradleException
@@ -8,6 +9,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.polyfrost.gradle.features.CheckLifecycleFeature
 import org.polyfrost.gradle.features.FormatFeature
 import org.polyfrost.gradle.features.QualityFeature
@@ -18,10 +20,13 @@ abstract class PolyfrostStandaloneExtension @Inject constructor(objects: ObjectF
     val modId: Property<String> = objects.property(String::class.java)
     val lint: LintSpec = objects.newInstance(LintSpec::class.java)
     val release: ReleaseSpec = objects.newInstance(ReleaseSpec::class.java)
+    val format: FormatSpec = objects.newInstance(FormatSpec::class.java)
 
     fun lint(action: Action<LintSpec>) = action.execute(lint)
 
     fun release(action: Action<ReleaseSpec>) = action.execute(release)
+
+    fun format(action: Action<FormatSpec>) = action.execute(format)
 }
 
 class PolyfrostQualityPlugin : Plugin<Project> {
@@ -48,11 +53,22 @@ class PolyfrostQualityPlugin : Plugin<Project> {
             QualityFeature.configure(project, target) { detekt -> PolyCheck.check(project, detekt, tier) }
         }
         if (sc == null) {
-            FormatFeature.configureProjectSpotless(project, tier)
+            val controller = project.extensions.findByType(StonecutterControllerExtension::class.java)
+            FormatFeature.configureProjectSpotless(project, tier, ratchetFrom(project, ext), imports = controller == null)
             val sources = project.fileTree("src") { include("**/*.java", "**/*.kt") }
             PolyCheck.check(project, QualityFeature.registerWildcardImports(project, sources), tier)
         }
         if (root) FormatFeature.configureEditorconfig(project)
+    }
+
+    private fun ratchetFrom(project: Project, ext: PolyfrostStandaloneExtension): Provider<String> {
+        val root = project.rootProject
+        return ext.format.ratchetFrom.orElse(
+            project.provider {
+                root.extensions.findByType(PolyfrostRootExtension::class.java)?.format?.ratchetFrom?.orNull
+                    ?: root.takeIf { it != project }?.extensions?.findByType(PolyfrostStandaloneExtension::class.java)?.format?.ratchetFrom?.orNull
+            },
+        )
     }
 
     private fun catalogValue(key: String): String = Catalog.default.string(key)

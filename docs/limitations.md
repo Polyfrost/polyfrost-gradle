@@ -1,11 +1,11 @@
 # Known limitations
 
-- Java formatting never touches imports, comment text or line breaks, and never touches a line that follows a single-line Stonecutter condition. Those parts stay as written.
+- In Stonecutter builds, Java formatting never touches imports, comment text or line breaks, and never touches a line that follows a single-line Stonecutter condition. Those parts stay as written.
 - Spotless is not part of `check`. It runs through `polyCheck`, `polyCheckSource`, `polyFix` and the pre-commit hook.
 - The pre-commit hook checks working-tree files. It passes the staged file names to Spotless, but Spotless reads the files on disk, so unstaged edits to a staged file are checked too.
 - Detekt runs on the active node only, and only with Kotlin. Code that only compiles on other nodes is not checked by Detekt.
 - Compiler errors (javac, Error Prone, kotlinc) do not reach the summary and SARIF. They show in the build output, and on GitHub Actions through the problem matcher. The `loader.*` rules on NeoForge and Forge nodes also show only in the build output.
-- Unused imports are never removed automatically. Kotlin convention imports are always treated as used.
+- In Stonecutter builds, unused imports are never removed automatically. `org.polyfrost.quality` removes them only on projects outside Stonecutter. Kotlin convention imports are always treated as used.
 - The generated `MixinTest` supports Fabric 1.14.4+ and Ornithe 1.8.9 only. Other nodes, including NeoForge and Forge, skip it.
 - `prodSmokeTest` runs on Fabric, Ornithe and Forge 1.20.1. On NeoForge nodes it fails with a message that it is not supported.
 - NeoForge and Forge skip interface injection entries in `<modid>.ct`. Use a mixin that implements the interface instead.

@@ -27,8 +27,8 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 
 | Task | Project | What it does |
 |---|---|---|
-| `spotlessKotlinCheck` / `spotlessKotlinApply` | root | ktlint over `src/**/*.kt`. |
-| `spotlessJavaCheck` / `spotlessJavaApply` | root | The Eclipse formatter over `src/**/*.java`, with Stonecutter comment lines left alone. |
+| `spotlessKotlinCheck` / `spotlessKotlinApply` | root | ktlint over `src/**/*.kt`. With `org.polyfrost.quality` outside Stonecutter, also over the project's `*.kts` files, with import ordering and unused-import removal on. |
+| `spotlessJavaCheck` / `spotlessJavaApply` | root | The Eclipse formatter over `src/**/*.java`, with Stonecutter comment lines left alone. With `org.polyfrost.quality` outside Stonecutter, unused imports are removed and imports sorted first. |
 | `syncEditorconfig` | root | Writes the `.editorconfig` the plugin owns. |
 | `editorconfigCheck` | root | Fails when `.editorconfig` is missing or stale. |
 | `syncGitattributes` | root | Writes `.gitattributes` when that changes no tracked file's line endings. |

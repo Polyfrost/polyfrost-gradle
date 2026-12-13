@@ -44,4 +44,8 @@ object KtlintSettings {
         "indent_size" to "4",
         "max_line_length" to "off",
     ) + disabledRules.associate { "ktlint_standard_$it" to "disabled" }
+
+    val importRules: List<String> = listOf("import-ordering", "no-unused-imports")
+
+    val importOverrides: Map<String, String> = overrides + importRules.associate { "ktlint_standard_$it" to "enabled" }
 }

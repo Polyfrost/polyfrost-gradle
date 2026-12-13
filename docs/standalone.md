@@ -31,10 +31,10 @@ On a project with the `java` plugin it adds:
 
 On any project it also adds:
 
-- Spotless on the project's own `src/` for Kotlin and Java, and the wildcard import check.
+- Spotless on the project's own `src/` for Kotlin and Java, and the wildcard import check. On a project outside Stonecutter, Spotless also removes unused imports and sorts the rest, and ktlint checks the project's own `*.kts` files. Java imports go in this order: other imports, then `java` and `javax`, then static imports. Kotlin imports follow ktlint's `intellij_idea` layout, `*,java.**,javax.**,kotlin.**,^`. On a Stonecutter controller (a project with `stonecutter.gradle.kts`), imports are left alone, as in a mod root, because import lines can sit inside Stonecutter conditions. The plugin looks for Stonecutter when it is applied, so list `id("dev.kikugie.stonecutter")` before `id("org.polyfrost.quality")` there. `format { ratchetFrom = ... }` limits Spotless to files changed since that ref. Without it, the project uses the root project's `ratchetFrom`, from `org.polyfrost.mod.root` or `org.polyfrost.quality`.
 - On the root project, `.editorconfig` syncing and checking.
 
-The Error Prone and Compose rules versions come from the plugin's own catalog. The unused import check is not part of this plugin.
+The Error Prone and Compose rules versions come from the plugin's own catalog. The cross-node unused import check, `polyfrostUnusedImports`, is not part of this plugin.
 
 On a Stonecutter node, the sources live in the Stonecutter root, so Spotless and the wildcard import check are skipped there. Apply the plugin to the Stonecutter root as well to check them. Detekt runs only on the active node (every node on CI or with `-Ppolyfrost.allNodes=true`), and the version exemptions in [Checks](checks.md#quality) follow the node's Minecraft version.
 

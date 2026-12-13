@@ -78,9 +78,15 @@ object JavaFormat {
 
     fun eclipseProperties(): String = eclipse.entries.joinToString("\n") { (key, value) -> "$PREFIX$key=$value" }
 
-    fun configure(spotless: SpotlessExtension, target: Any) {
+    val importGroups: List<String> = listOf("", "javax|java", "\\#")
+
+    fun configure(spotless: SpotlessExtension, target: Any, imports: Boolean = false) {
         spotless.java {
             target(target)
+            if (imports) {
+                removeUnusedImports()
+                importOrder(*importGroups.toTypedArray())
+            }
             custom("stonecutterProtect", Protect())
             eclipse().configProperties(eclipseProperties())
             custom("stonecutterUnprotect", Unprotect())

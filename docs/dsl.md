@@ -52,7 +52,7 @@ These fail with a message that says how to fix them:
 | `lint { }` | see below | Error Prone severities and warnings-as-errors switches. |
 | `tests { }` | see below | Generated tests. |
 
-Projects with `org.polyfrost.quality` or `org.polyfrost.release` instead get a smaller `polyfrost { modId; lint { }; release { push } }` block. See [Quality and release without the mod plugin](standalone.md).
+Projects with `org.polyfrost.quality` or `org.polyfrost.release` instead get a smaller `polyfrost { modId; lint { }; release { push }; format { ratchetFrom } }` block. See [Quality and release without the mod plugin](standalone.md).
 
 Plain properties (`oneconfigEnabled`, `oneconfigModules`, `apiEnabled`, `integrations`) are public too, but use the functions. Setting `apiEnabled` directly fails with rule `api.direct-flag`.
 
