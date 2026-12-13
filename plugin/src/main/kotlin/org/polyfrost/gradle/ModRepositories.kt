@@ -1,39 +1,37 @@
 package org.polyfrost.gradle
 
 import org.gradle.api.artifacts.dsl.RepositoryHandler
+import org.gradle.api.artifacts.repositories.ArtifactRepository
 import org.gradle.api.artifacts.repositories.InclusiveRepositoryContentDescriptor
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 
 object ModRepositories {
-    fun configure(repositories: RepositoryHandler) = with(repositories) {
+    fun configure(
+        repositories: RepositoryHandler,
+        exclusive: Boolean = true,
+    ) = with(repositories) {
         val local = mavenLocal { name = "MavenLocal" }
         val releases = maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostReleases")
         val snapshots = maven(url = "https://repo.polyfrost.org/snapshots", name = "PolyfrostSnapshots")
-        exclusiveContent {
-            forRepositories(local, releases, snapshots)
-            filter { includeGroupAndSubgroups("org.polyfrost") }
-        }
-        strict("https://maven.fabricmc.net/", "FabricMC") { includeGroupAndSubgroups("net.fabricmc") }
-        strict("https://maven.ornithemc.net/releases", "OrnitheMC") { includeGroupAndSubgroups("net.ornithemc") }
-        strict("https://thedarkcolour.github.io/KotlinForForge/", "KotlinForForge") { includeGroup("thedarkcolour") }
-        strict("https://maven.neoforged.net/releases", "NeoForgedMixin") {
+        scoped(exclusive, listOf(local, releases, snapshots)) { includeGroupAndSubgroups("org.polyfrost") }
+        strict(exclusive, "https://maven.fabricmc.net/", "FabricMC") { includeGroupAndSubgroups("net.fabricmc") }
+        strict(exclusive, "https://maven.ornithemc.net/releases", "OrnitheMC") { includeGroupAndSubgroups("net.ornithemc") }
+        strict(exclusive, "https://thedarkcolour.github.io/KotlinForForge/", "KotlinForForge") { includeGroup("thedarkcolour") }
+        strict(exclusive, "https://maven.neoforged.net/releases", "NeoForgedMixin") {
             includeGroup("org.spongepowered")
             includeGroup("de.oceanlabs.mcp")
         }
-        strict("https://maven.taumc.org/releases", "TauMC") { includeGroup("dev.rdh") }
-        strict("https://maven.deftu.dev/releases", "Deftu") { includeGroupAndSubgroups("dev.deftu") }
-        strict("https://maven.terraformersmc.com/", "TerraformersMC") { includeGroup("com.terraformersmc") }
-        strict("https://maven.cloverclient.com/releases", "CloverClient") { includeGroup("pl.tomgirl") }
-        strict("https://repo.hypixel.net/repository/Hypixel/", "Hypixel") { includeGroup("net.hypixel") }
-        strict("https://maven.bawnorton.com/releases", "Bawnorton") { includeGroupAndSubgroups("com.github.bawnorton") }
-        strict("https://maven.parchmentmc.org", "ParchmentMC") { includeGroup("org.parchmentmc.data") }
-        strict("https://maven.gegy.dev/releases", "Gegy") { includeGroup("dev.lambdaurora") }
-        strict("https://www.cursemaven.com", "CurseForge") { includeGroup("curse.maven") }
-        strict("https://api.modrinth.com/maven", "Modrinth") { includeGroup("maven.modrinth") }
-        exclusiveContent {
-            forRepository { google() }
-            filter { includeGroupAndSubgroups("androidx") }
-        }
+        strict(exclusive, "https://maven.taumc.org/releases", "TauMC") { includeGroup("dev.rdh") }
+        strict(exclusive, "https://maven.deftu.dev/releases", "Deftu") { includeGroupAndSubgroups("dev.deftu") }
+        strict(exclusive, "https://maven.terraformersmc.com/", "TerraformersMC") { includeGroup("com.terraformersmc") }
+        strict(exclusive, "https://maven.cloverclient.com/releases", "CloverClient") { includeGroup("pl.tomgirl") }
+        strict(exclusive, "https://repo.hypixel.net/repository/Hypixel/", "Hypixel") { includeGroup("net.hypixel") }
+        strict(exclusive, "https://maven.bawnorton.com/releases", "Bawnorton") { includeGroupAndSubgroups("com.github.bawnorton") }
+        strict(exclusive, "https://maven.parchmentmc.org", "ParchmentMC") { includeGroup("org.parchmentmc.data") }
+        strict(exclusive, "https://maven.gegy.dev/releases", "Gegy") { includeGroup("dev.lambdaurora") }
+        strict(exclusive, "https://www.cursemaven.com", "CurseForge") { includeGroup("curse.maven") }
+        strict(exclusive, "https://api.modrinth.com/maven", "Modrinth") { includeGroup("maven.modrinth") }
+        scoped(exclusive, listOf(google())) { includeGroupAndSubgroups("androidx") }
         maven(url = "https://central.sonatype.com/repository/maven-snapshots", name = "SonatypeSnapshots")
             .content { includeGroup("net.kyori") }
         maven(url = "https://redirector.kotlinlang.org/maven/compose-dev", name = "ComposeDev")
@@ -46,9 +44,25 @@ object ModRepositories {
         setUrl(url)
     }
 
-    private fun RepositoryHandler.strict(url: String, name: String, groups: InclusiveRepositoryContentDescriptor.() -> Unit) =
+    private fun RepositoryHandler.strict(
+        exclusive: Boolean,
+        url: String,
+        name: String,
+        groups: InclusiveRepositoryContentDescriptor.() -> Unit,
+    ) = scoped(exclusive, listOf(maven(url, name)), groups)
+
+    private fun RepositoryHandler.scoped(
+        exclusive: Boolean,
+        repos: List<ArtifactRepository>,
+        groups: InclusiveRepositoryContentDescriptor.() -> Unit,
+    ) {
+        if (!exclusive) {
+            repos.forEach { repo -> repo.content { groups() } }
+            return
+        }
         exclusiveContent {
-            forRepository { maven(url, name) }
+            forRepositories(*repos.toTypedArray())
             filter { groups() }
         }
+    }
 }
