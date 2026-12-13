@@ -51,6 +51,7 @@ object QualityFeature : Feature {
     const val DETEKT_CONFIG = "polyfrostDetektConfig"
 
     private const val ERRORPRONE_PLUGIN = "net.ltgt.errorprone"
+    private val DIAGNOSTIC_LIMITS = listOf("-Xmaxerrs", "100000", "-Xmaxwarns", "100000")
     private const val DETEKT_PLUGIN = "dev.detekt"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
     private const val COMPOSE_COMPILER = "org.jetbrains.kotlin.plugin.compose"
@@ -159,7 +160,7 @@ object QualityFeature : Feature {
     }
 
     private fun configureJavac(project: Project, target: QualityTarget, warnOnly: Provider<Boolean>) {
-        val javaLint = VersionExemptions.javacArgs(target.eval)
+        val javaLint = VersionExemptions.javacArgs(target.eval) + DIAGNOSTIC_LIMITS
         val werror = target.lint.javaWarningsAsErrors.zip(warnOnly) { enabled, relaxed -> enabled && !relaxed }
         project.tasks.withType(JavaCompile::class.java).configureEach {
             options.compilerArgumentProviders.add(

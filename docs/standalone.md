@@ -26,8 +26,8 @@ polyfrost {
 On a project with the `java` plugin it adds:
 
 - Error Prone with mixin-lint, the `annotations` jar and the same check list as mod nodes. `lint { error(...); warn(...); disable(...) }`, `javaWarningsAsErrors` and `kotlinWarningsAsErrors` work as in [the DSL reference](dsl.md). `modId` is optional. Without it, mixin-lint skips the prefix check. `NamedLocalOnObfuscated` runs only on a Stonecutter node, where the plugin knows the Minecraft version.
-- `-Xlint:all` and `-Werror` for javac.
-- With Kotlin: warnings as errors, extra warnings and progressive mode for kotlinc, and Detekt with the curated config, `config/detekt/detekt.yml` and `config/detekt/baseline.xml` from the root project.
+- For javac: `-Xlint:all` with `classfile` and `processing` turned off, `-Xmaxerrs 100000` and `-Xmaxwarns 100000`, and `-Werror` unless `lint { javaWarningsAsErrors = false }` or `-Ppolyfrost.lint.warnOnly=true` turns it off.
+- With Kotlin: warnings as errors (unless `kotlinWarningsAsErrors = false` or `warnOnly`), extra warnings, progressive mode and `-Xrender-internal-diagnostic-names` for kotlinc, and Detekt with the curated config, `config/detekt/detekt.yml` and `config/detekt/baseline.xml` from the root project.
 
 On any project it also adds:
 

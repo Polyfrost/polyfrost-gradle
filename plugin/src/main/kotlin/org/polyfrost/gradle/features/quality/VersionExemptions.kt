@@ -3,13 +3,9 @@ package org.polyfrost.gradle.features.quality
 data class VersionExemption(val predicate: String, val name: String, val reason: String)
 
 object VersionExemptions {
-    val javacLint: List<VersionExemption> = listOf(
-        VersionExemption(
-            "= 1.8.9",
-            "classfile",
-            "The remapped 1.8.9 Minecraft jar has Java 6 class files with MethodParameters attributes, so javac warns once per referenced class.",
-        ),
-    )
+    val javacLint: List<VersionExemption> = emptyList()
+
+    val alwaysOffJavacLint: List<String> = listOf("classfile", "processing")
 
     val kotlinWarnings: List<VersionExemption> = listOf(
         VersionExemption(
@@ -25,7 +21,8 @@ object VersionExemptions {
     )
 
     fun javacArgs(eval: (String) -> Boolean): List<String> =
-        listOf("-Xlint:all") + javacLint.filter { eval(it.predicate) }.map { "-Xlint:-${it.name}" }
+        listOf("-Xlint:all") + alwaysOffJavacLint.map { "-Xlint:-$it" } +
+            javacLint.filter { eval(it.predicate) }.map { "-Xlint:-${it.name}" }
 
     fun kotlinArgs(eval: (String) -> Boolean): List<String> =
         kotlinWarnings.filter { eval(it.predicate) }.map { "-Xwarning-level=${it.name}:disabled" }

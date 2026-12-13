@@ -53,13 +53,12 @@ Error Prone runs on every `JavaCompile`. Each node compiles with `--release <nod
 - `lint { error/warn/disable }` become `-Xep:<check>:<ERROR|WARN|OFF>`. A check listed under two of them fails the build.
 - `-Ppolyfrost.lint.warnOnly=true` adds `-XepAllErrorsAsWarnings`, drops `-Werror` and Kotlin warnings-as-errors, and lets Detekt and the import checks pass with findings.
 
-javac gets `-Xlint:all` and, unless turned off, `-Werror` (rule `quality.javac-werror`). This also makes Mixin annotation processor warnings errors. Version-dependent exemptions:
+javac gets `-Xlint:all`, `-Xmaxerrs 100000` and `-Xmaxwarns 100000` (so one compile reports every finding instead of the first 100), and, unless turned off, `-Werror` (rule `quality.javac-werror`). This also makes Mixin annotation processor warnings errors. Two lint categories are off everywhere:
 
-| Nodes | Flag | Why |
-|---|---|---|
-| `= 1.8.9` | `-Xlint:-classfile` | The remapped 1.8.9 jar has Java 6 class files with `MethodParameters` attributes, so javac warns once per referenced class. |
-
-Test sources and the smoke mod also get `-Xlint:-processing`.
+| Flag | Why |
+|---|---|
+| `-Xlint:-classfile` | It only reports problems in other people's class files: the remapped 1.8.9 jar's Java 6 classes with `MethodParameters` attributes, and log4j and JOML jars on modern nodes. Nothing in the mod can fix them. |
+| `-Xlint:-processing` | javac's note that no processor claimed some annotations. Mixin's processor never claims annotations it doesn't use. Mixin's own warnings still go through `-Werror`. |
 
 kotlinc gets `allWarningsAsErrors` (unless turned off, rule `quality.kotlinc-werror`), `extraWarnings`, `progressiveMode` and `-Xrender-internal-diagnostic-names`. Version-dependent exemptions:
 

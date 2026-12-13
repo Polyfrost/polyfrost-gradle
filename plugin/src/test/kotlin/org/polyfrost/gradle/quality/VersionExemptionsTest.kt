@@ -9,9 +9,10 @@ class VersionExemptionsTest {
     private val modern: (String) -> Boolean = { it == "> 1.8.9" }
 
     @Test
-    fun `classfile lint is off only on 1_8_9`() {
-        assertEquals(listOf("-Xlint:all", "-Xlint:-classfile"), VersionExemptions.javacArgs(legacy))
-        assertEquals(listOf("-Xlint:all"), VersionExemptions.javacArgs(modern))
+    fun `classfile and processing lint are off on every node`() {
+        val expected = listOf("-Xlint:all", "-Xlint:-classfile", "-Xlint:-processing")
+        assertEquals(expected, VersionExemptions.javacArgs(legacy))
+        assertEquals(expected, VersionExemptions.javacArgs(modern))
     }
 
     @Test
