@@ -94,11 +94,15 @@ polyfrost {
 | `modrinth { requires(vararg); optional(vararg) }` | none | Extra Modrinth dependency slugs. |
 | `curseforge { requires(vararg); optional(vararg) }` | none | Extra CurseForge dependency slugs. |
 | `maven` | `false` | Publishes `<mod.group>:<artifact ID>:<version>` (mod jar plus sources jar) to repo.polyfrost.org, or to `-Ppolyfrost.maven.url`. `mod.group` defaults to `org.polyfrost`. |
+| `mavenRepositories(vararg names)` | none | Publishes to `https://repo.polyfrost.org/<name>` for each name, as a repository with that name that sends the credentials with basic authentication, instead of the one `polyfrost` repository at `/releases`. `mavenRepositories("releases", "snapshots")` publishes every release to both. A dry run writes each one to root `build/polyfrost-maven-dry-run/<name>/`. |
+| `mavenPublication` | `mod` | Name of the Maven publication, which names the tasks too, like `publishModPublicationToPolyfrostRepository`. |
 | `mavenArtifactId` | `{id}-{mc}-{loaderId}` | Maven artifact ID. PolyPlus, for example, publishes as plain `{id}`. |
 | `mavenVersion` | `{version}` | Maven version. `{version}` here is the build version, so beta builds keep their `-beta` suffix. |
 | `mavenDependencies` | `false` | Publishes the `java` component instead of the two jars, so the POM lists the mod's `api` and `implementation` dependencies. A library that other mods build against needs this. |
 | `displayName` | `{name} {version} ({loader} {minecraft})` | Name of each upload on Modrinth and CurseForge. |
 | `versionNumber` | `{version}+{mc}-{loaderId}` | Modrinth version number of each upload. |
+| `releaseType` | unset | `stable`, `beta` or `alpha` for every upload. Unset, the type comes from `mod.version`, see [Releasing](releasing.md). |
+| `rawChangelog` | `false` | Uploads the changelog section as written: every line between the `## <mod.version>` heading (with or without brackets and a leading `v`) and the next `## ` heading, trimmed. Off, the section is rendered as Keep a Changelog Markdown. |
 
 `displayName`, `versionNumber`, `mavenArtifactId`, `mavenVersion`, `jarName` and `jarVersion` are templates. `{id}` is `mod.id`, `{name}` is `mod.name`, `{version}` is `mod.version`, `{loader}` is the loader's name (`Fabric`, `NeoForge`), `{loaderId}` is its ID (`fabric`), `{mc}` is the node's Minecraft version and `{minecraft}` is `mod.mc_releases` as a range like `26.1-26.1.2`. An unknown token fails with rule `publish.release-name`.
 

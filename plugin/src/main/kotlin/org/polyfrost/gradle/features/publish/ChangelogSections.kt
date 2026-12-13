@@ -32,4 +32,16 @@ object ChangelogSections {
             .trim()
             .ifBlank { null }
     }
+
+    fun raw(project: Project, version: String): String? {
+        val file = project.file(KeepAChangelog.FILE)
+        if (!file.isFile) return null
+        val heading = Regex("^##\\s+\\[?v?" + Regex.escape(version) + "]?(\\s.*)?$")
+        val lines = file.readLines(Charsets.UTF_8)
+        val scanned = KeepAChangelog.scan(lines)
+        val start = scanned.indexOfFirst { (_, line, inFence) -> !inFence && heading.matches(line.trimEnd()) }
+        if (start < 0) return null
+        val end = (start + 1 until lines.size).firstOrNull { !scanned[it].third && lines[it].startsWith("## ") } ?: lines.size
+        return lines.subList(start + 1, end).joinToString("\n").trim().ifEmpty { null }
+    }
 }

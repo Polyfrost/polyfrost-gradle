@@ -22,6 +22,7 @@ import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyCheck
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
+import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
 import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.Release
@@ -132,8 +133,6 @@ object ApiSetup {
         sources: TaskProvider<out AbstractArchiveTask>,
     ) {
         project.pluginManager.apply(MavenPublishPlugin::class.java)
-        val target = PolyfrostMaven.target(project, Release.flag(project, PublishTargets.DRY_RUN_PROPERTY))
-        PolyfrostMaven.repository(project, target)
         val publishing = project.extensions.getByType(PublishingExtension::class.java)
         val publication = publishing.publications.register(ApiCoordinates.PUBLICATION, MavenPublication::class.java) {
             groupId = ctx.modGroup
@@ -142,15 +141,16 @@ object ApiSetup {
             artifact(classes) { classifier = null }
             artifact(sources) { classifier = "sources" }
         }
-        project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
-            val task = this
-            if (target.dryRun && task.name.startsWith("publish${publication.name.replaceFirstChar(Char::uppercase)}Publication")) {
-                doFirst {
-                    if (!ext.publishing.maven.get()) {
-                        task.logger.lifecycle(
-                            "Maven dry run (${target.reason}): ${task.path} publishes to ${target.url} instead of ${PolyfrostMaven.RELEASES}.",
-                        )
-                    }
+        project.afterEvaluate {
+            val targets = PublishFeature.configureMavenRepositories(project, ext, Release.flag(project, PublishTargets.DRY_RUN_PROPERTY))
+            val target = targets.first().second
+            if (!target.dryRun || ext.publishing.maven.get()) return@afterEvaluate
+            val localUrls = targets.joinToString { it.second.url.toString() }
+            val realUrls = targets.joinToString { (name, _) -> if (name == PolyfrostMaven.REPOSITORY) PolyfrostMaven.RELEASES else "${PolyfrostMaven.BASE}/$name" }
+            project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
+                val task = this
+                if (task.name.startsWith("publish${publication.name.replaceFirstChar(Char::uppercase)}Publication")) {
+                    doFirst { task.logger.lifecycle("Maven dry run (${target.reason}): ${task.path} publishes to $localUrls instead of $realUrls.") }
                 }
             }
         }

@@ -119,12 +119,20 @@ object PublishFeature : Feature {
         val nameTokens = project.provider { ReleaseNames.values(ctx) }
         mpp.displayName.set(ext.publishing.displayName.zip(nameTokens) { template, values -> ReleaseNames.render(template, values, "displayName") })
         mpp.version.set(ext.publishing.versionNumber.zip(nameTokens) { template, values -> ReleaseNames.render(template, values, "versionNumber") })
-        mpp.changelog.set(project.provider { ChangelogSections.render(project.rootProject, version) ?: NO_CHANGELOG })
+        val rawChangelog = ext.publishing.rawChangelog
+        mpp.changelog.set(
+            project.provider {
+                val root = project.rootProject
+                (if (rawChangelog.get()) ChangelogSections.raw(root, version) else ChangelogSections.render(root, version)) ?: NO_CHANGELOG
+            },
+        )
         mpp.type.set(
-            when (ReleaseTypes.of(version)) {
-                ReleaseType.STABLE -> mpp.STABLE
-                ReleaseType.BETA -> mpp.BETA
-                ReleaseType.ALPHA -> mpp.ALPHA
+            ext.publishing.releaseType.map(ReleaseTypes::parse).orElse(ReleaseTypes.of(version)).map {
+                when (it) {
+                    ReleaseType.STABLE -> mpp.STABLE
+                    ReleaseType.BETA -> mpp.BETA
+                    ReleaseType.ALPHA -> mpp.ALPHA
+                }
             },
         )
         mpp.modLoaders.add(ctx.loader.id)
@@ -240,12 +248,11 @@ object PublishFeature : Feature {
 
     private fun configureMaven(project: Project, ext: PolyfrostExtension, ctx: ModContext, platform: LoaderPlatform, forceDryRun: Boolean) {
         project.pluginManager.apply(MavenPublishPlugin::class.java)
-        val target = PolyfrostMaven.target(project, forceDryRun)
-        PolyfrostMaven.repository(project, target)
         val spec = ext.publishing
+        val targets = configureMavenRepositories(project, ext, forceDryRun)
         val tokens = ReleaseNames.values(ctx, ctx.buildVersion)
         project.extensions.getByType(PublishingExtension::class.java).publications.register(
-            MAVEN_PUBLICATION,
+            spec.mavenPublication.get(),
             MavenPublication::class.java,
         ) {
             groupId = ctx.modGroup
@@ -258,16 +265,12 @@ object PublishFeature : Feature {
                 artifact(platform.modSourcesJar(project)) { classifier = "sources" }
             }
         }
-        project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
-            if (target.dryRun) {
-                doFirst {
-                    logger.lifecycle("Maven dry run (${target.reason}): ${path} publishes to ${target.url} instead of ${PolyfrostMaven.RELEASES}.")
-                }
-            }
-        }
+        PolyfrostMaven.logDryRuns(project, targets)
     }
 
     fun reportDryRun(task: PublishModTask, targets: PublishTargets) = reportDryRun(task, targets.reasons)
+    fun configureMavenRepositories(project: Project, ext: PolyfrostExtension, forceDryRun: Boolean): List<Pair<String, PolyfrostMaven.Target>> =
+        PolyfrostMaven.configureRepositories(project, ext.publishing.mavenRepositories.get(), forceDryRun)
 
     fun reportDryRun(task: PublishModTask, reasons: List<String>) {
         if (!task.dryRun.get()) return

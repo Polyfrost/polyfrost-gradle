@@ -10,6 +10,7 @@ import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.SetProperty
+import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.publish.ReleaseNames
 import org.polyfrost.gradle.features.validation.ModJsonEntrypoint
 
@@ -128,6 +129,14 @@ abstract class PublishingSpec @Inject constructor(objects: ObjectFactory) {
     val mavenArtifactId: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_ARTIFACT_ID)
     val mavenVersion: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_MAVEN_VERSION)
     val mavenDependencies: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
+    val mavenPublication: Property<String> = objects.property(String::class.java).convention(PublishFeature.MAVEN_PUBLICATION)
+    val mavenRepositories: ListProperty<String> = objects.listProperty(String::class.java)
+    val releaseType: Property<String> = objects.property(String::class.java)
+    val rawChangelog: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
+
+    fun mavenRepositories(vararg names: String) {
+        mavenRepositories.addAll(*names)
+    }
 
     fun modrinth(action: Action<PlatformSpec>) = action.execute(modrinth)
 

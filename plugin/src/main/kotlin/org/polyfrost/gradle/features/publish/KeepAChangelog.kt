@@ -99,7 +99,7 @@ object KeepAChangelog {
         return ChangelogSection(line, heading, if (unreleased) null else label, null, false, unreleased, body)
     }
 
-    private fun scan(lines: List<String>): List<Triple<Int, String, Boolean>> {
+    internal fun scan(lines: List<String>): List<Triple<Int, String, Boolean>> {
         var fence = false
         return lines.mapIndexed { index, line ->
             val trimmed = line.trimStart()
