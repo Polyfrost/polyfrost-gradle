@@ -93,7 +93,7 @@ object ChangelogFeature : Feature {
             ChangelogRequireEntry.RULE,
             TOOL,
             Severity.ERROR,
-            "With -P${ChangelogRequireEntry.BASE_REF_PROPERTY} or ${ChangelogRequireEntry.BASE_REF_ENV} set, a change under src/ needs a new [Unreleased] entry.",
+            "With -P${ChangelogRequireEntry.BASE_REF_PROPERTY} or ${ChangelogRequireEntry.BASE_REF_ENV} set, a change in any src/ directory outside buildSrc needs a new [Unreleased] entry.",
             "Add an entry under ## [Unreleased], or pass -P${ChangelogRequireEntry.SKIP_PROPERTY} when the change needs none.",
         ),
     )
@@ -134,7 +134,7 @@ object ChangelogFeature : Feature {
         val entryProblems = PolyCheck.problemsFile(project, REQUIRE_ENTRY_TASK)
         val requireEntry = project.tasks.register(REQUIRE_ENTRY_TASK) {
             group = GROUP
-            description = "On pull requests, fails when src/ changed but CHANGELOG.md [Unreleased] did not."
+            description = "On pull requests, fails when a src/ directory changed but CHANGELOG.md [Unreleased] did not."
             outputs.file(entryProblems)
             outputs.upToDateWhen { false }
             doLast {

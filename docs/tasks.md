@@ -82,7 +82,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | Task | Project | What it does |
 |---|---|---|
 | `changelogLint` | root | Checks `CHANGELOG.md` against Keep a Changelog. |
-| `changelogRequireEntry` | root | On pull requests, fails when `src/` changed but `[Unreleased]` did not. |
+| `changelogRequireEntry` | root | On pull requests, fails when a `src/` directory outside `buildSrc/` changed but `[Unreleased]` did not. |
 | `validateChangelog` | root | Checks for a dated, non-empty section for `mod.version`. |
 | `patchChangelog` | root | Moves `[Unreleased]` into `## [<mod.version>] - <today>`. |
 | `releasePreflight` | root | Git and changelog checks before any upload. Every publish task depends on it. |

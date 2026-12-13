@@ -30,7 +30,7 @@ The changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). 
 
 ### Step by step
 
-1. While working, add entries under `## [Unreleased]`. On pull requests `changelogRequireEntry` fails when `src/` changed and `[Unreleased]` did not. Pass `-Ppolyfrost.skipChangelog` when a change needs no entry.
+1. While working, add entries under `## [Unreleased]`. On pull requests `changelogRequireEntry` fails when anything in a `src/` directory changed (outside `buildSrc/`) and `[Unreleased]` did not. Pass `-Ppolyfrost.skipChangelog` when a change needs no entry.
 2. Set `mod.version` in `stonecutter.properties.toml` to the version you are releasing.
 3. Run `./gradlew patchChangelog`. It moves the `[Unreleased]` entries into `## [<mod.version>] - <today>` and leaves an empty `## [Unreleased]` above it. It fails when `[Unreleased]` is empty or the version already has a section.
 4. Run `./gradlew changelogLint validateChangelog`.

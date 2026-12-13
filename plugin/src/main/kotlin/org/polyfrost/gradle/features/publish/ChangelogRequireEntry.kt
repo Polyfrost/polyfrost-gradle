@@ -9,7 +9,14 @@ object ChangelogRequireEntry {
     const val BASE_REF_PROPERTY = "polyfrost.baseRef"
     const val BASE_REF_ENV = "GITHUB_BASE_REF"
     const val SKIP_PROPERTY = "polyfrost.skipChangelog"
-    const val SOURCE_DIR = "src/"
+    private const val SOURCE_DIR = "src"
+    private const val BUILD_SRC = "buildSrc"
+
+    fun isSource(path: String): Boolean {
+        val segments = path.split('/')
+        val dirs = segments.dropLast(1)
+        return BUILD_SRC !in dirs && SOURCE_DIR in dirs
+    }
 
     fun check(dir: File, baseRef: String): ChangelogFinding? {
         val git = Git(dir)
@@ -21,7 +28,7 @@ object ChangelogRequireEntry {
         val mergeBase = git.output("merge-base", base, "HEAD")
         val changed = git.output("diff", "--name-only", "--relative", mergeBase).lines() +
             git.output("ls-files", "--others", "--exclude-standard").lines()
-        if (changed.none { it.startsWith(SOURCE_DIR) }) return null
+        if (changed.none(::isSource)) return null
 
         val now = dir.resolve(KeepAChangelog.FILE).takeIf(File::isFile)?.readText(Charsets.UTF_8).orEmpty()
         val before = git.show(mergeBase, KeepAChangelog.FILE).orEmpty()
@@ -35,7 +42,7 @@ object ChangelogRequireEntry {
             current.sections.firstOrNull { it.unreleased }?.line ?: 1,
             RULE,
             Severity.ERROR,
-            "Files under $SOURCE_DIR changed since $baseRef, but the ## [${KeepAChangelog.UNRELEASED}] section did not.",
+            "Files in a $SOURCE_DIR/ directory changed since $baseRef, but the ## [${KeepAChangelog.UNRELEASED}] section did not.",
             "Add an entry under ## [${KeepAChangelog.UNRELEASED}] in ${KeepAChangelog.FILE}, " +
                 "or pass -P$SKIP_PROPERTY when the change needs no entry.",
         )
