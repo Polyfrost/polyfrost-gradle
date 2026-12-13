@@ -48,15 +48,7 @@ performance:
 
 potential-bugs:
   active: true
-  CharArrayToStringCall:
-    active: true
-  DontDowncastCollectionTypes:
-    active: true
   ExitOutsideMain:
-    active: true
-  NullableToStringCall:
-    active: true
-  PropertyUsedBeforeDeclaration:
     active: true
   UnconditionalJumpStatementInLoop:
     active: true
@@ -64,6 +56,13 @@ potential-bugs:
     active: true
   UnreachableCode:
     active: false
+
+standard-library:
+  active: true
+  CharArrayToStringCall:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
 
 style:
   active: true

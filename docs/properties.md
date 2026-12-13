@@ -26,7 +26,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.oneconfig` | global | `1.9.5` |
 | `deps.junit` | global | `6.1.3` |
 | `deps.errorprone` | global | `2.53.0` |
-| `deps.compose_rules` | global | `0.6.8` |
+| `deps.compose_rules` | global | `0.6.10` |
 | `deps.mixinextras` | global | `0.5.5` |
 | `deps.mixin` | global | `0.8.7`, the Mixin annotation processor for Forge 1.20.1 |
 | `deps.mcp_config`, `mod.pack_format` | `1.20.1` | `1.20.1-20230612.114412`, `15` |
@@ -74,4 +74,4 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `publish.curseforge` (or `publish.curseforge.id`) | mod only | CurseForge project ID. An empty value turns CurseForge off. |
 | `integration.<modid>` | mod or catalog | Version of a mod used with `integration(...)`. |
 
-`loomx.loom_version` is rejected (rule `core.pinned-loom`), in `stonecutter.properties.toml` and in Gradle properties. The plugin ships Fabric Loom `1.19.6`. To change Loom, update the plugin.
+`loomx.loom_version` is rejected (rule `core.pinned-loom`), in `stonecutter.properties.toml` and in Gradle properties. The plugin ships Fabric Loom `1.19.7`. To change Loom, update the plugin.

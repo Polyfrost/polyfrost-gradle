@@ -108,7 +108,7 @@ polyfrost {
 ```
 
 - `oneconfig()` with no arguments adds only the OneConfig bundle `org.polyfrost.oneconfig:<mc>-<loader>`. List modules to add them too, e.g. `oneconfig("config", "config-impl", "hud")`.
-- Apply Kotlin and the Compose compiler plugin without a version. The plugin's classpath pins them (Kotlin `2.4.21`).
+- Apply Kotlin and the Compose compiler plugin without a version. The plugin's classpath pins them (Kotlin `2.5.0`).
 - Loom, Ploceus, ModDevGradle, Bloom, mod-publish-plugin, Error Prone, Detekt and Spotless are applied by the plugin. Remove them from `plugins {}`.
 - With Kotlin applied, Fabric and Ornithe uploads require `fabric-language-kotlin` on Modrinth and CurseForge, and NeoForge and Forge uploads require `kotlin-for-forge`. You don't list them under `publishing { }`.
 - Mod-specific dependencies go in `dependencies {}`.
