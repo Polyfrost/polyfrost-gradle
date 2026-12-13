@@ -120,6 +120,7 @@ When the Compose compiler plugin is applied, the Gradle property `publish.modrin
 | `error(vararg checks)` | none | Sets Error Prone checks, including mixin-lint checks, to ERROR. |
 | `warn(vararg checks)` | none | Sets them to WARN. |
 | `disable(vararg checks)` | none | Turns them OFF. |
+| `ignoreLangKeys(vararg keys)` | none | Strings that start with `<modid>.` but are not translation keys, such as system property names kept in a list. `validateLang` skips them. |
 | `javaWarningsAsErrors` | `true` | Adds `-Werror` to every `JavaCompile`. |
 | `kotlinWarningsAsErrors` | `true` | Sets `allWarningsAsErrors` on every Kotlin compilation. |
 

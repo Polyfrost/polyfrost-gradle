@@ -104,7 +104,7 @@ Forge packages:
 | `validation.mod-json-dependency-bound` | `depends` lower bounds for `oneconfig`, `fabricloader`, `fabric-api` and `polycompose` are at least the compiled-against versions. |
 | `validation.mod-json-loader` | `modJson { onlyOn(...) }` names `fabric`, `ornithe`, `neoforge` or `forge`. |
 | `validation.mod-entry` | On NeoForge and Forge, a class is annotated `@Mod("<modid>")` for that loader. |
-| `validation.lang-missing-key` | Strings in compiled classes that start with `<modid>.` exist in `en_us.json`. ERROR. |
+| `validation.lang-missing-key` | Strings in compiled classes that start with `<modid>.` exist in `en_us.json`. A string written as the property name, the first argument, of `System.getProperty`, `setProperty`, `clearProperty`, `Boolean.getBoolean`, `Integer.getInteger` or `Long.getLong` is skipped. That includes calls with a second argument, such as `getProperty(key, "x")`, `setProperty(key, value)` or `Integer.getInteger(key, 5)`, as long as the second argument is a literal, `null`, a local variable or a static field. A name stored in a variable first, or a longer expression as the second argument, still gets checked. The keys in `lint { ignoreLangKeys(...) }` are skipped too. ERROR. |
 | `validation.lang-unused-key` | Keys in `en_us.json` that no class or JSON resource uses. WARNING. |
 | `validation.lang-duplicate-key` | A key defined twice in one lang file. ERROR. |
 | `validation.lang-unknown-locale-key` | Keys in other locales missing from `en_us.json`. WARNING. |

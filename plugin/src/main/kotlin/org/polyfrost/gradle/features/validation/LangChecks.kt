@@ -17,6 +17,7 @@ object LangChecks {
         langFiles: List<LangFile>,
         constants: List<StringConstant>,
         resourceStrings: List<StringConstant> = emptyList(),
+        ignoredKeys: Set<String> = emptySet(),
     ): List<Problem> {
         val problems = mutableListOf<Problem>()
         val parsed = langFiles.mapNotNull { file ->
@@ -39,7 +40,7 @@ object LangChecks {
         val englishKeys = (english?.second?.value as? Map<*, *>)?.keys?.map { it.toString() }?.toSet().orEmpty()
         val englishPath = english?.first?.path ?: "src/main/resources/assets/$modId/lang/$ENGLISH"
 
-        missing(modId, constants, englishKeys, englishPath, problems)
+        missing(modId, constants.filter { it.value !in ignoredKeys }, englishKeys, englishPath, problems)
         if (english != null) unused(english.first, english.second, constants + resourceStrings, problems)
         if (english != null) {
             parsed.filter { it !== english }.forEach { (file, doc) ->

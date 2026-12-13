@@ -217,6 +217,9 @@ abstract class ValidateLang : ValidationTask() {
     @get:Input
     abstract val modId: Property<String>
 
+    @get:Input
+    abstract val ignoredKeys: SetProperty<String>
+
     override fun problems(): List<Problem> {
         val langDir = "assets/${modId.get()}/lang/"
         val all = resourceFiles().toList()
@@ -225,7 +228,7 @@ abstract class ValidateLang : ValidationTask() {
         val resourceStrings = all.filter { (path, _) -> JsonResourceChecks.isJsonResource(path) && !path.startsWith(langDir) }
             .flatMap { (path, file) -> jsonStrings(resourcePath(path), file) }
         val classStrings = ClassScanner.scan(classes.files).strings.map { it.copy(source = sourcePath(it.source)) }
-        return LangChecks.check(modId.get(), langFiles, classStrings, resourceStrings)
+        return LangChecks.check(modId.get(), langFiles, classStrings, resourceStrings, ignoredKeys.get())
     }
 
     private fun jsonStrings(path: String, file: File): List<StringConstant> {

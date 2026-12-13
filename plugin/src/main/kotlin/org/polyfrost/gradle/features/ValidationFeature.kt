@@ -151,6 +151,7 @@ object ValidationFeature : Feature {
         register("validateLang", ValidateLang::class.java, "Checks this mod's lang files against the translation keys its code uses.") {
             this.classes.from(classes)
             modId.set(ctx.modId)
+            ignoredKeys.set(ext.lint.ignoredLangKeys)
         }
 
         if (ctx.isForgeLike) {

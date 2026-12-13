@@ -9,6 +9,7 @@ import org.objectweb.asm.Handle
 import org.objectweb.asm.Label
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 
 data class StringConstant(val value: String, val source: String, val line: Int?)
 
@@ -25,6 +26,14 @@ object ClassScanner {
     private const val MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
     private const val KOTLIN_METADATA = "Lkotlin/Metadata;"
     private const val CONCAT_FACTORY = "java/lang/invoke/StringConcatFactory"
+    private val propertyCalls = setOf(
+        "java/lang/System.getProperty",
+        "java/lang/System.setProperty",
+        "java/lang/System.clearProperty",
+        "java/lang/Boolean.getBoolean",
+        "java/lang/Integer.getInteger",
+        "java/lang/Long.getLong",
+    )
     private val recipeSeparators = charArrayOf('\u0001', '\u0002')
 
     fun scan(roots: Iterable<File>): ClassIndex {
@@ -88,16 +97,61 @@ object ClassScanner {
 
     private class Methods(private val owner: Visitor) : MethodVisitor(API) {
         private var line: Int? = null
+        private val pushes = mutableListOf<Pair<String, Int?>?>()
+
+        private fun flush() {
+            pushes.forEach { pushed -> pushed?.let { (value, at) -> owner.add(value, at) } }
+            pushes.clear()
+        }
 
         override fun visitLineNumber(line: Int, start: Label) {
             this.line = line
         }
 
         override fun visitLdcInsn(value: Any?) {
-            if (value is String) owner.add(value, line)
+            pushes += if (value is String) value to line else null
         }
 
+        override fun visitMethodInsn(opcode: Int, owner: String, name: String, descriptor: String, isInterface: Boolean) {
+            if ("$owner.$name" in propertyCalls) {
+                val key = pushes.size - Type.getArgumentCount(descriptor)
+                if (key >= 0) pushes[key] = null
+            }
+            flush()
+        }
+
+        override fun visitInsn(opcode: Int) {
+            if (opcode in Opcodes.ACONST_NULL..Opcodes.DCONST_1) pushes += null else flush()
+        }
+
+        override fun visitIntInsn(opcode: Int, operand: Int) {
+            if (opcode == Opcodes.BIPUSH || opcode == Opcodes.SIPUSH) pushes += null else flush()
+        }
+
+        override fun visitVarInsn(opcode: Int, varIndex: Int) {
+            if (opcode in Opcodes.ILOAD..Opcodes.ALOAD) pushes += null else flush()
+        }
+
+        override fun visitTypeInsn(opcode: Int, type: String) = flush()
+
+        override fun visitFieldInsn(opcode: Int, owner: String, name: String, descriptor: String) {
+            if (opcode == Opcodes.GETSTATIC) pushes += null else flush()
+        }
+
+        override fun visitJumpInsn(opcode: Int, label: Label) = flush()
+
+        override fun visitIincInsn(varIndex: Int, increment: Int) = flush()
+
+        override fun visitTableSwitchInsn(min: Int, max: Int, dflt: Label, vararg labels: Label) = flush()
+
+        override fun visitLookupSwitchInsn(dflt: Label, keys: IntArray, labels: Array<out Label>) = flush()
+
+        override fun visitMultiANewArrayInsn(descriptor: String, numDimensions: Int) = flush()
+
+        override fun visitEnd() = flush()
+
         override fun visitInvokeDynamicInsn(name: String, descriptor: String, handle: Handle, vararg arguments: Any?) {
+            flush()
             if (handle.owner != CONCAT_FACTORY) return
             arguments.filterIsInstance<String>().forEach { recipe ->
                 recipe.split(*recipeSeparators).filter(String::isNotEmpty).forEach { owner.add(it, line) }

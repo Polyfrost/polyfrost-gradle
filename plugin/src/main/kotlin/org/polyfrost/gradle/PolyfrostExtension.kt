@@ -153,6 +153,7 @@ abstract class LintSpec @Inject constructor(objects: ObjectFactory) {
     val disabled: SetProperty<String> = objects.setProperty(String::class.java)
     val javaWarningsAsErrors: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
     val kotlinWarningsAsErrors: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
+    val ignoredLangKeys: SetProperty<String> = objects.setProperty(String::class.java)
 
     fun error(vararg checks: String) {
         errors.addAll(*checks)
@@ -164,6 +165,10 @@ abstract class LintSpec @Inject constructor(objects: ObjectFactory) {
 
     fun disable(vararg checks: String) {
         disabled.addAll(*checks)
+    }
+
+    fun ignoreLangKeys(vararg keys: String) {
+        ignoredLangKeys.addAll(*keys)
     }
 }
 
