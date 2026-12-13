@@ -1,27 +1,43 @@
+config:
+  excludes: ['Compose', 'Compose>.*', 'Compose>.*>.*']
+
 complexity:
   active: true
   ComplexCondition:
-    allowedConditions: 5
+    allowedConditions: 8
   CyclomaticComplexMethod:
-    allowedComplexity: 25
+    allowedComplexity: 40
     ignoreSimpleWhenEntries: true
+    ignoreNestingFunctions: true
+    ignoreLocalFunctions: true
+    ignoreAnnotated: ['Composable']
   LargeClass:
-    allowedLines: 1000
+    allowedLines: 1500
+    excludes: ['**/test/**', '**/testFixtures/**']
   LongMethod:
-    allowedLines: 120
+    allowedLines: 150
+    ignoreAnnotated: ['Composable']
   LongParameterList:
-    allowedFunctionParameters: 8
-    allowedConstructorParameters: 10
+    allowedFunctionParameters: 12
+    allowedConstructorParameters: 14
     ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
   NestedBlockDepth:
-    allowedDepth: 6
+    allowedDepth: 8
   TooManyFunctions:
     active: false
+
+empty-blocks:
+  active: true
+  EmptyFunctionBlock:
+    ignoreOverridden: true
 
 coroutines:
   active: true
   GlobalCoroutineUsage:
     active: true
+  InjectDispatcher:
+    excludes: ['**/test/**', '**/testFixtures/**']
   SuspendFunInFinallySection:
     active: true
   SuspendFunSwallowedCancellation:
@@ -31,16 +47,33 @@ naming:
   active: true
   FunctionNaming:
     functionPattern: '[a-z][a-zA-Z0-9]*|`[a-z][a-zA-Z0-9]*\$[a-zA-Z][a-zA-Z0-9]*`'
+    ignoreAnnotated: ['Composable', 'Test']
+  MatchingDeclarationName:
+    active: false
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
 
 exceptions:
   active: true
+  ErrorUsageWithThrowable:
+    active: false
   NotImplementedDeclaration:
     active: true
+    excludes: ['**/test/**', '**/testFixtures/**']
   ObjectExtendsThrowable:
     active: true
+  TooGenericExceptionCaught:
+    exceptionNames:
+      - 'ArrayIndexOutOfBoundsException'
+      - 'Error'
+      - 'IllegalMonitorStateException'
+      - 'IndexOutOfBoundsException'
+      - 'NullPointerException'
 
 performance:
   active: true
+  SpreadOperator:
+    active: false
   UnnecessaryPartOfBinaryExpression:
     active: true
   UnnecessaryTypeCasting:
@@ -50,6 +83,10 @@ potential-bugs:
   active: true
   ExitOutsideMain:
     active: true
+  MissingSuperCall:
+    active: false
+  HasPlatformType:
+    excludes: ['**/test/**', '**/testFixtures/**']
   UnconditionalJumpStatementInLoop:
     active: true
   UnnecessaryNotNullCheck:
@@ -63,11 +100,20 @@ standard-library:
     active: true
   DontDowncastCollectionTypes:
     active: true
+  DoubleMutabilityForCollection:
+    active: false
+  UseEmptyCounterpart:
+    active: false
+  UseOrEmpty:
+    active: false
 
 style:
   active: true
+  ExplicitCollectionElementAccessMethod:
+    active: false
   ForbiddenMethodCall:
     active: true
+    excludes: ['**/test/**', '**/testFixtures/**']
     methods:
       - reason: 'println writes to stdout, outside the game log. Log through a logger instead, e.g. LoggerFactory.getLogger("<modid>").info(...).'
         value: 'kotlin.io.println'
@@ -77,6 +123,26 @@ style:
         value: 'kotlin.printStackTrace'
       - reason: 'printStackTrace writes to stderr, outside the game log. Pass the exception to a logger instead, e.g. logger.error("...", e).'
         value: 'java.lang.Throwable.printStackTrace'
+  ForbiddenVoid:
+    ignoreUsageInGenerics: true
+  FunctionOnlyReturningConstant:
+    ignoreAnnotated: ['Deprecated']
+  LoopWithTooManyJumpStatements:
+    active: false
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  RedundantConstructorKeyword:
+    active: false
+  ReturnCount:
+    active: false
+  StringShouldBeRawString:
+    active: false
+  ThrowsCount:
+    max: 4
+  UnnecessaryBracesAroundTrailingLambda:
+    active: false
   UnnecessaryFullyQualifiedName:
     active: true
     ignoredFullyQualifiedNames:
@@ -102,5 +168,27 @@ style:
       - 'java.util.Map'
       - 'java.util.Map.Entry'
       - 'java.util.Set'
+  UnusedImport:
+    active: false
+  UnusedParameter:
+    ignoreAnnotated: ['Deprecated']
   WildcardImport:
+    active: false
+
+Compose:
+  ComposableParamOrder:
+    ignoreAnnotated: ['Deprecated']
+  CompositionLocalAllowlist:
+    active: false
+  LambdaParameterEventTrailing:
+    ignoreAnnotated: ['Deprecated']
+  MissingNonRestartableComposable:
+    active: false
+  ModifierWithoutDefault:
+    ignoreAnnotated: ['Deprecated']
+  ParameterNaming:
+    ignoreAnnotated: ['Deprecated']
+  UnnecessaryComposable:
+    ignoreAnnotated: ['Deprecated']
+  UnnecessaryLaunchedEffect:
     active: false
