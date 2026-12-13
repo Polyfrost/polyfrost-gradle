@@ -11,6 +11,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.SetProperty
 import org.polyfrost.gradle.features.publish.ReleaseNames
+import org.polyfrost.gradle.features.validation.ModJsonEntrypoint
 
 abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     val oneconfigEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
@@ -75,11 +76,16 @@ abstract class ModJsonSpec @Inject constructor(objects: ObjectFactory) {
     val loaders: NamedDomainObjectContainer<LoaderEntriesSpec> =
         objects.domainObjectContainer(LoaderEntriesSpec::class.java)
     val properties: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
+    val optionalMixinConfigs: SetProperty<String> = objects.setProperty(String::class.java)
 
     fun onlyOn(loader: String, action: Action<LoaderEntriesSpec>) = action.execute(loaders.maybeCreate(loader))
 
     fun property(name: String, value: String) {
         properties.put(name, value)
+    }
+
+    fun optionalMixins(vararg configs: String) {
+        optionalMixinConfigs.addAll(*configs)
     }
 }
 
@@ -87,6 +93,8 @@ abstract class LoaderEntriesSpec @Inject constructor(private val name: String, o
     val mixins: ListProperty<String> = objects.listProperty(String::class.java)
     val depends: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
     val accessWidenerEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
+    val entrypoints: ListProperty<ModJsonEntrypoint> = objects.listProperty(ModJsonEntrypoint::class.java)
+    val fields: ListProperty<String> = objects.listProperty(String::class.java)
 
     override fun getName(): String = name
 
@@ -100,6 +108,14 @@ abstract class LoaderEntriesSpec @Inject constructor(private val name: String, o
 
     fun accessWidener() {
         accessWidenerEnabled.set(true)
+    }
+
+    fun entrypoint(name: String, value: String, adapter: String? = null) {
+        entrypoints.add(ModJsonEntrypoint(name, value, adapter))
+    }
+
+    fun field(vararg paths: String) {
+        fields.addAll(*paths)
     }
 }
 

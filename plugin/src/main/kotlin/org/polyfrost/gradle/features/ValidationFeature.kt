@@ -52,15 +52,16 @@ object ValidationFeature : Feature {
         val plan = entries.map { ModJsonTransform.plan(ctx.loader.id, it) }
         project.afterEvaluate {
             ModJsonTransform.loaderError(ext.modJson.loaders.names)?.let { throw GradleException(it) }
+            ModJsonTransform.overlapError(loaderEntries(ext))?.let { throw GradleException(it) }
         }
         configureResources(project, ctx, entries, plan)
         configureAccessWidener(project, ext, ctx, plan)
-        registerTasks(project, ctx)
+        registerTasks(project, ext, ctx)
     }
 
     private fun loaderEntries(ext: PolyfrostExtension): Map<String, LoaderEntries> =
         ext.modJson.loaders.associate {
-            it.name to LoaderEntries(it.mixins.get(), it.depends.get(), it.accessWidenerEnabled.get())
+            it.name to LoaderEntries(it.mixins.get(), it.depends.get(), it.accessWidenerEnabled.get(), it.entrypoints.get(), it.fields.get())
         }
 
     private fun configureResources(
@@ -112,7 +113,7 @@ object ValidationFeature : Feature {
         )
     }
 
-    private fun registerTasks(project: Project, ctx: ModContext) {
+    private fun registerTasks(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val resources = project.files(project.tasks.named(PROCESS_RESOURCES))
         val classes = project.extensions.getByType(SourceSetContainer::class.java).getByName("main").output.classesDirs
         val reports = project.layout.buildDirectory.dir("reports/polyfrost/validation")
@@ -134,6 +135,7 @@ object ValidationFeature : Feature {
         register("validateJsonResources", ValidateJsonResources::class.java, "Checks that every processed .json and .mcmeta resource is strict JSON.") {}
         register("validateMixinConfigs", ValidateMixinConfigs::class.java, "Checks the settings of every mixin config fabric.mod.json loads.") {
             requiredJava.set(ctx.requiredJava.majorVersion.toInt())
+            optionalConfigs.set(ext.modJson.optionalMixinConfigs)
         }
         register("validateMixins", ValidateMixins::class.java, "Checks that every @Mixin class is listed in a mixin config and every listed class exists.") {
             this.classes.from(classes)

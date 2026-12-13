@@ -70,8 +70,11 @@ Plain properties (`oneconfigEnabled`, `oneconfigModules`, `apiEnabled`, `integra
 | `onlyOn(loader) { ... }` | Entries that exist only on `fabric`, `ornithe`, `neoforge` or `forge` nodes. Any other loader name fails with rule `validation.mod-json-loader`. |
 | `onlyOn { mixin(vararg configs) }` | Adds the mixin configs to `fabric.mod.json` on that loader. Other loaders drop them from `mixins` and exclude the files from the jar. |
 | `onlyOn { depends(modid, version = "*") }` | Adds the `depends` entry on that loader and removes it on the others. |
+| `onlyOn { entrypoint(name, value, adapter = null) }` | Adds the class to the `name` entrypoint on that loader and removes it on the others. With an `adapter`, the entry is written as `{ "adapter": ..., "value": ... }`. |
+| `onlyOn { field(vararg paths) }` | Keeps these `fabric.mod.json` fields on that loader and removes them on the others. A path is dot-separated, like `custom.modmenu`, and an object left empty by the removal is removed too. A path can't contain or sit inside another loader's `field` path, or equal, contain or sit inside a `mixin`, `depends`, `entrypoint` or `accessWidener` entry of another loader; the build fails and names both. The same path on several loaders is fine. |
 | `onlyOn { accessWidener() }` | Keeps the access widener on that loader. Other loaders drop the `accessWidener` field and skip Loom's access widener. |
 | `property(name, value)` | Adds `${name}` to the properties `processResources` expands in `fabric.mod.json`. |
+| `optionalMixins(vararg configs)` | Lets these mixin configs be optional: `"required": false` and `injectors.defaultRequire` 0 pass `validateMixinConfigs`. Use it only for configs whose mixins may not apply, such as compatibility mixins for other mods. |
 
 ```kotlin
 polyfrost {

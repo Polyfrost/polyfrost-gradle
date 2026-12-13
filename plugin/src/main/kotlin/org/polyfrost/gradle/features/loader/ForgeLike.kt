@@ -167,7 +167,7 @@ object ForgeLike {
 
     private fun planJson(ext: PolyfrostExtension, ctx: ModContext): String {
         val entries = ext.modJson.loaders.associate {
-            it.name to LoaderEntries(it.mixins.get(), it.depends.get(), it.accessWidenerEnabled.get())
+            it.name to LoaderEntries(it.mixins.get(), it.depends.get(), it.accessWidenerEnabled.get(), it.entrypoints.get(), it.fields.get())
         }
         return ModJsonTransform.encode(ModJsonTransform.plan(ctx.loader.id, entries))
     }

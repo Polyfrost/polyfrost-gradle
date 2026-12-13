@@ -8,6 +8,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
@@ -111,11 +112,19 @@ abstract class ValidateMixinConfigs : ValidationTask() {
     @get:Input
     abstract val requiredJava: Property<Int>
 
+    @get:Input
+    abstract val optionalConfigs: SetProperty<String>
+
     override fun problems(): List<Problem> {
         val doc = modJsonDocument() ?: return emptyList()
+        val optional = optionalConfigs.get()
         return MixinConfigChecks.configsOf(doc.value).distinct().flatMap { name ->
             val file = resource(name)
-            if (!file.isFile) emptyList() else MixinConfigChecks.check(resourcePath(name), file.readText(Charsets.UTF_8), requiredJava.get())
+            if (!file.isFile) {
+                emptyList()
+            } else {
+                MixinConfigChecks.check(resourcePath(name), file.readText(Charsets.UTF_8), requiredJava.get(), name in optional)
+            }
         }
     }
 }

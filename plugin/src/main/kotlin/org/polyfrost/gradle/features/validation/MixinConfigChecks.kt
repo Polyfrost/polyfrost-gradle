@@ -16,7 +16,7 @@ object MixinConfigChecks {
         }
     }
 
-    fun check(file: String, text: String, requiredJava: Int): List<Problem> {
+    fun check(file: String, text: String, requiredJava: Int, optional: Boolean = false): List<Problem> {
         val doc = try {
             StrictJson.parse(text, allowComments = true)
         } catch (_: JsonSyntaxException) {
@@ -24,7 +24,7 @@ object MixinConfigChecks {
         }
         val root = doc.value as? Map<*, *> ?: return emptyList()
         val problems = mutableListOf<Problem>()
-        if (root["required"] != true) {
+        if (!optional && root["required"] != true) {
             val found = root["required"]?.let { "\"required\" is $it" } ?: "it has no \"required\""
             problems += Problem(
                 ValidationRules.mixinConfigRequired,
@@ -34,7 +34,7 @@ object MixinConfigChecks {
             )
         }
         val defaultRequire = (root["injectors"] as? Map<*, *>)?.get("defaultRequire")
-        if (defaultRequire !is BigDecimal || defaultRequire < BigDecimal.ONE) {
+        if (!optional && (defaultRequire !is BigDecimal || defaultRequire < BigDecimal.ONE)) {
             val found = defaultRequire?.let { "injectors.defaultRequire is $it" } ?: "it has no injectors.defaultRequire"
             problems += Problem(
                 ValidationRules.mixinDefaultRequire,
