@@ -1,0 +1,19 @@
+empty-blocks:
+  EmptyFunctionBlock:
+    active: false
+
+style:
+  FunctionOnlyReturningConstant:
+    active: false
+  UnusedParameter:
+    active: false
+  UnusedPrivateClass:
+    active: false
+  UnusedPrivateFunction:
+    active: false
+  UnusedPrivateProperty:
+    active: false
+  UnusedVariable:
+    active: false
+  VarCouldBeVal:
+    active: false

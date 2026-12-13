@@ -38,6 +38,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
             ext.modId,
             sc?.current?.version,
             { predicate -> sc != null && sc.eval(sc.current.version, predicate) },
+            sc == null || sc.active?.project == sc.current.project || PolyCheck.allNodesRequested(project),
             sc == null || sc.active?.project == sc.current.project,
             ext.lint,
             ::catalogValue,

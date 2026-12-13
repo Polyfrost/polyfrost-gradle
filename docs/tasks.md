@@ -45,7 +45,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `polyfrostUnusedImports` | root | Fails on imports unused on every node. Depends on every node's report. |
 | `polyfrostUnusedImportReport` | node | Writes the imports unused on that node from its Stonecutter-processed sources. |
 | `polyfrostDetektConfig` | node | Writes the curated Detekt config. Kotlin only. |
-| `detekt` | node | Runs the type-resolved Detekt tasks on the active node only. Kotlin only. |
+| `detekt` | node | Runs the type-resolved Detekt tasks on the active node, or on every node on CI or with `-Ppolyfrost.allNodes=true`. Kotlin only. |
 
 ### Validation
 

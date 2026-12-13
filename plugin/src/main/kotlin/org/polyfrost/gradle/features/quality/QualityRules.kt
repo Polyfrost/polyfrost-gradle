@@ -109,7 +109,7 @@ object QualityRules {
             DETEKT_GENERAL,
             DETEKT,
             Severity.ERROR,
-            "Detekt with type resolution runs on the active Stonecutter node only, using polyfrost-gradle's config with config/detekt/detekt.yml layered on top.",
+            "Detekt with type resolution runs on the active Stonecutter node, or on every node on CI or with -Ppolyfrost.allNodes=true, using polyfrost-gradle's config with config/detekt/detekt.yml layered on top.",
             "Fix the reported issue, or tune the rule in config/detekt/detekt.yml. Existing debt can go in config/detekt/baseline.xml.",
         ),
     )

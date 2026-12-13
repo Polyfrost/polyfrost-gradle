@@ -17,7 +17,7 @@ Each node's `check` (and so `build`) also depends on `detekt`, the validation ta
 |---|---|---|
 | `polyCheck` / `polyFix` nodes | the active node only | every node |
 | Source tier | yes | yes |
-| Detekt | active node only | active node only |
+| Detekt | active node only | every node |
 
 If the active node is not in the node list, `polyCheck` covers every node.
 
@@ -75,7 +75,7 @@ Detekt is applied with Kotlin (rule `quality.detekt`).
 - Tuned: complexity limits are raised (`CyclomaticComplexMethod` 40, `LongMethod` 150, `LongParameterList` 12 and 14, `LargeClass` 1500, `ComplexCondition` 8, `NestedBlockDepth` 8, `ThrowsCount` 4), and Composable functions are skipped by `CyclomaticComplexMethod`, `LongMethod`, `LongParameterList` and `FunctionNaming`. `TooGenericExceptionCaught` allows `Throwable`, `Exception` and `RuntimeException`, because mods must catch failures from other mods' code, optional-mod reflection and render callbacks. `@Deprecated` declarations are skipped by `UnusedParameter`, `FunctionOnlyReturningConstant` and the Compose signature rules, since compat shims can't change. Overridden empty functions and `Void` in generics are allowed, and private constants may use PascalCase.
 - `config/detekt/detekt.yml` in the mod is layered on top. `config/detekt/baseline.xml` is used when it exists.
 - With the Compose compiler plugin, `io.nlopez.compose.rules:detekt` is added.
-- Type-resolved Detekt runs only on the active node, because the sources are shared. The plain `detekt` source-only task and the per-source-set source-only tasks are turned off, and `detekt` becomes the entry point for the type-resolved tasks. The task for the generated smoke mod source set is turned off too.
+- Type-resolved Detekt runs only on the active node locally, because it is the heaviest check in the build. On CI or with `-Ppolyfrost.allNodes=true` it runs on every node, so code that only one Minecraft version compiles is checked too. Nodes other than the active one turn off `EmptyFunctionBlock`, `FunctionOnlyReturningConstant`, `UnusedParameter`, `UnusedPrivateClass`, `UnusedPrivateFunction`, `UnusedPrivateProperty`, `UnusedVariable` and `VarCouldBeVal`, because version stubs trip them on every node that lacks the feature. The active node still runs them. The plain `detekt` source-only task and the per-source-set source-only tasks are turned off, and `detekt` becomes the entry point for the type-resolved tasks. The task for the generated smoke mod source set is turned off too, and KSP output (`build/generated/ksp/`) is left out of every Detekt task.
 
 Imports:
 

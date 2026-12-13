@@ -35,6 +35,7 @@ class QualityTarget(
     val mcVersion: String?,
     val eval: (String) -> Boolean,
     val detektActive: Boolean,
+    val activeNode: Boolean,
     val lint: LintSpec,
     val prop: (String) -> String,
 )
@@ -49,6 +50,7 @@ object QualityFeature : Feature {
     const val UNUSED_IMPORTS = "polyfrostUnusedImports"
     const val WILDCARD_IMPORTS = "polyfrostWildcardImports"
     const val DETEKT_CONFIG = "polyfrostDetektConfig"
+    const val DETEKT_OTHER_NODES_CONFIG = "polyfrostDetektOtherNodesConfig"
 
     private const val ERRORPRONE_PLUGIN = "net.ltgt.errorprone"
     private val DIAGNOSTIC_LIMITS = listOf("-Xmaxerrs", "100000", "-Xmaxwarns", "100000")
@@ -56,6 +58,7 @@ object QualityFeature : Feature {
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
     private const val COMPOSE_COMPILER = "org.jetbrains.kotlin.plugin.compose"
     private const val DETEKT_TASK = "detekt"
+    private const val KSP_OUTPUT = "/build/generated/ksp/"
     private const val SMOKE_DETEKT_SUFFIX = "PolyfrostSmoke"
     private const val STONECUTTER_GENERATE = "stonecutterGenerate"
 
@@ -64,6 +67,7 @@ object QualityFeature : Feature {
             project.provider { ctx.modId },
             ctx.mcVersion,
             ctx::eval,
+            ctx.isActive || PolyCheck.allNodesRequested(project),
             ctx.isActive,
             ext.lint,
             { key -> ctx.requireProp(key) },
@@ -194,6 +198,13 @@ object QualityFeature : Feature {
             buildUponDefaultConfig.set(true)
             config.setFrom(curated.flatMap { it.output })
             if (repoConfig.exists()) config.from(repoConfig)
+            if (!target.activeNode) {
+                val otherNodes = project.tasks.register(DETEKT_OTHER_NODES_CONFIG, DetektConfigTask::class.java) {
+                    content.set(DetektConfigTask.text(DetektConfigTask.OTHER_NODES_RESOURCE))
+                    output.set(project.layout.buildDirectory.file("polyfrost/detekt/polyfrost-detekt-other-nodes.yml"))
+                }
+                config.from(otherNodes.flatMap { it.output })
+            }
             if (baseline.exists()) this.baseline.set(baseline)
             basePath.set(root.layout.projectDirectory)
             ignoreFailures.set(warnOnly)
@@ -206,6 +217,7 @@ object QualityFeature : Feature {
             .matching { it.name != DETEKT_TASK && !it.name.endsWith("SourceSet") && !it.name.endsWith(SMOKE_DETEKT_SUFFIX) }
         project.tasks.withType(Detekt::class.java).configureEach {
             if (!target.detektActive || name == DETEKT_TASK || name.endsWith("SourceSet") || name.endsWith(SMOKE_DETEKT_SUFFIX)) enabled = false
+            exclude { it.file.invariantSeparatorsPath.contains(KSP_OUTPUT) }
         }
         return project.tasks.named(DETEKT_TASK) {
             if (target.detektActive) dependsOn(typeResolved)

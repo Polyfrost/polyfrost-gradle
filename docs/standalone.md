@@ -36,7 +36,7 @@ On any project it also adds:
 
 The Error Prone and Compose rules versions come from the plugin's own catalog. The unused import check is not part of this plugin.
 
-On a Stonecutter node, the sources live in the Stonecutter root, so Spotless and the wildcard import check are skipped there. Apply the plugin to the Stonecutter root as well to check them. Detekt runs only on the active node, and the version exemptions in [Checks](checks.md#quality) follow the node's Minecraft version.
+On a Stonecutter node, the sources live in the Stonecutter root, so Spotless and the wildcard import check are skipped there. Apply the plugin to the Stonecutter root as well to check them. Detekt runs only on the active node (every node on CI or with `-Ppolyfrost.allNodes=true`), and the version exemptions in [Checks](checks.md#quality) follow the node's Minecraft version.
 
 Every subproject with the plugin gets `polyCheckNode` and `polyFixNode`. The root project gets `polyCheck`, `polyFix`, `polyCheckSource`, `polyFixSource` and `polyCheckReport`. The root's own checks go into `polyCheckSource`. `polyCheck` runs them all and prints one summary, as in a mod. `-Ppolyfrost.lint.warnOnly=true` works the same way.
 
