@@ -17,6 +17,11 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     val fabricApi: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
     val apiEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val integrations: MapProperty<String, Boolean> = objects.mapProperty(String::class.java, Boolean::class.javaObjectType)
+    val javaSource: Property<Int> = objects.property(Int::class.javaObjectType)
+    val jarName: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_JAR_NAME)
+    val jarVersion: Property<String> = objects.property(String::class.java)
+    val jarLicense: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
+    val buildInfo: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
 
     val modJson: ModJsonSpec = objects.newInstance(ModJsonSpec::class.java)
     val publishing: PublishingSpec = objects.newInstance(PublishingSpec::class.java)

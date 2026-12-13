@@ -45,6 +45,11 @@ These fail with a message that says how to fix them:
 |---|---|---|
 | `oneconfig(vararg modules)` | off | Adds `org.polyfrost.oneconfig:<mc>-<loader>` as `modImplementation` and each module as `implementation` at `deps.oneconfig`. On NeoForge and Forge, the bundle is `implementation` and the modules are `compileOnly`. `oneconfig()` with no modules still adds the bundle. Without a call there is no OneConfig. |
 | `fabricApi` | `true` | Adds Fabric API at `deps.fabric_api`. Ignored on Ornithe, NeoForge and Forge. |
+| `javaSource` | unset | Java language level for javac. Unset, javac compiles with `--release` at the Java version of the node's Minecraft version. Set lower than that, javac gets `-source <javaSource> -target <node Java>` instead and compiles against the node's JDK through `--system`, still on the JDK 21+ compiler that Error Prone and mixin-lint need. Class files keep the node's Java version either way. |
+| `jarName` | `{id}` | Base name of the jar and sources jar. |
+| `jarVersion` | `{version}+{mc}`, or `{version}+{mc}-{loaderId}` on NeoForge and Forge | Version part of the jar names and the project version. `{version}` here is the build version, so beta builds keep their `-beta` suffix. |
+| `jarLicense` | `true` | Copies the root `LICENSE`, `LICENSE.md` or `LICENSE.txt` into the jar as `LICENSE_<mod.id>`. |
+| `buildInfo` | `true` | Writes `<mod.id>-build.properties` into the jar. See [Beta builds](releasing.md#beta-builds). |
 | `api()` | off | Sets up the `src/api` source set. See [API and integrations](api.md). |
 | `integration(modid, optional = false)` | none | Compiles against another mod's API. See [API and integrations](api.md). |
 | `modJson { }` | empty | Loader-conditional `fabric.mod.json` entries and extra expand properties. |
@@ -90,7 +95,7 @@ polyfrost {
 | `displayName` | `{name} {version} ({loader} {minecraft})` | Name of each upload on Modrinth and CurseForge. |
 | `versionNumber` | `{version}+{mc}-{loaderId}` | Modrinth version number of each upload. |
 
-All four names are templates. `{id}` is `mod.id`, `{name}` is `mod.name`, `{version}` is `mod.version`, `{loader}` is the loader's name (`Fabric`, `NeoForge`), `{loaderId}` is its ID (`fabric`), `{mc}` is the node's Minecraft version and `{minecraft}` is `mod.mc_releases` as a range like `26.1-26.1.2`. An unknown token fails with rule `publish.release-name`.
+`displayName`, `versionNumber`, `mavenArtifactId`, `mavenVersion`, `jarName` and `jarVersion` are templates. `{id}` is `mod.id`, `{name}` is `mod.name`, `{version}` is `mod.version`, `{loader}` is the loader's name (`Fabric`, `NeoForge`), `{loaderId}` is its ID (`fabric`), `{mc}` is the node's Minecraft version and `{minecraft}` is `mod.mc_releases` as a range like `26.1-26.1.2`. An unknown token fails with rule `publish.release-name`.
 
 Automatic required dependencies:
 

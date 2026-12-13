@@ -58,7 +58,7 @@ A beta build is a private build for testers. It can never be released.
 Turn it on with `-Ppolyfrost.beta=true` or the environment variable `POLYFROST_BETA=true`. The Gradle property wins when both are set, and only `true` counts.
 
 - The version becomes `<mod.version>-beta`, a semver pre-release. It appears in the jar name, in `fabric.mod.json` and `mods.toml`, and in `@MOD_VERSION@`. Crash reports show it too. The changelog and tag tasks keep using the plain `mod.version`.
-- Every node writes `<modid>-build.properties` at the root of the jar, beta or not:
+- Every node writes `<modid>-build.properties` at the root of the jar, beta or not, unless `polyfrost { buildInfo = false }`:
 
   ```properties
   beta=true

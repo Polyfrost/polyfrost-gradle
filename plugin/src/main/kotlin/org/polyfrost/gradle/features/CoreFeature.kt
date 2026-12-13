@@ -6,11 +6,15 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.tasks.Jar
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.jvm.toolchain.JvmVendorSpec
+import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.CompileUsingKotlinDaemon
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -30,6 +34,7 @@ import org.polyfrost.gradle.VersionsJson
 import org.polyfrost.gradle.features.loader.ForgeLike
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
 import org.polyfrost.gradle.features.loader.ModsToml
+import org.polyfrost.gradle.features.publish.ReleaseNames
 
 object CoreFeature : Feature {
     override val name: String = "core"
@@ -112,13 +117,17 @@ object CoreFeature : Feature {
         platform.applyPlugins(project, ctx)
         project.pluginManager.apply(BLOOM)
 
-        project.version = if (ctx.isForgeLike) "${ctx.buildVersion}+${ctx.mcVersion}-${ctx.loader.id}" else "${ctx.buildVersion}+${ctx.mcVersion}"
-        project.extensions.getByType(BasePluginExtension::class.java).archivesName.set(ctx.modId)
+        val jarTokens = ReleaseNames.values(ctx, ctx.buildVersion)
+        ext.jarVersion.convention(if (ctx.isForgeLike) ReleaseNames.DEFAULT_FORGE_JAR_VERSION else ReleaseNames.DEFAULT_JAR_VERSION)
+        project.version = LazyVersion(ext.jarVersion.map { ReleaseNames.renderIn(it, jarTokens, "jarVersion") })
+        project.extensions.getByType(BasePluginExtension::class.java).archivesName.set(
+            ext.jarName.map { ReleaseNames.renderIn(it, jarTokens, "jarName") },
+        )
 
-        configureJava(project, ctx)
+        configureJava(project, ext, ctx)
         platform.configure(project, ext, ctx)
         configureBloom(project, ctx)
-        configureJar(project, ctx)
+        configureJar(project, ext, ctx)
         project.tasks.named("check") { dependsOn(":${ForgePackages.TASK}") }
     }
 
@@ -162,9 +171,9 @@ object CoreFeature : Feature {
         PolyCheck.check(project, task, CheckTier.SOURCE)
     }
 
-    private fun configureJava(project: Project, ctx: ModContext) {
+    private fun configureJava(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val java = ctx.requiredJava
-        project.extensions.getByType(JavaPluginExtension::class.java).apply {
+        val javaExtension = project.extensions.getByType(JavaPluginExtension::class.java).apply {
             withSourcesJar()
             targetCompatibility = java
             sourceCompatibility = java
@@ -187,6 +196,18 @@ object CoreFeature : Feature {
             options.release.set(java.majorVersion.toInt())
             javaCompiler.set(compiler)
         }
+        project.afterEvaluate {
+            val source = ext.javaSource.orNull?.let { JavaVersion.toVersion(it) }
+            if (source == null || source == java) return@afterEvaluate
+            javaExtension.sourceCompatibility = source
+            val nodeJdk = toolchains.launcherFor(javaExtension.toolchain)
+                .map { it.metadata.installationPath.asFile.absolutePath }
+            val systemModules = SystemModules(nodeJdk, java.majorVersion)
+            project.tasks.withType(JavaCompile::class.java).configureEach {
+                options.release.unset()
+                options.compilerArgumentProviders.add(systemModules)
+            }
+        }
         project.pluginManager.withPlugin(KOTLIN_JVM) {
             project.tasks.withType(KotlinCompile::class.java).configureEach {
                 compilerOptions.jvmTarget.set(JvmTarget.fromTarget(java.majorVersion))
@@ -208,12 +229,24 @@ object CoreFeature : Feature {
         }
     }
 
-    private fun configureJar(project: Project, ctx: ModContext) {
+    private fun configureJar(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val license = LICENSE_FILES.map(project.rootProject::file).firstOrNull { it.isFile } ?: project.rootProject.file("LICENSE")
+        val licenseFiles = ext.jarLicense.map { if (it) listOf(license) else emptyList() }
         project.tasks.named("jar", Jar::class.java) {
             inputs.property("archivesName", ctx.modId)
-            from(license) { rename { "${it}_${ctx.modId}" } }
+            from(licenseFiles) { rename { "${it}_${ctx.modId}" } }
         }
+    }
+
+    private class SystemModules(
+        @get:Internal val jdkHome: Provider<String>,
+        @get:Input val javaVersion: String,
+    ) : CommandLineArgumentProvider {
+        override fun asArguments(): List<String> = listOf("--system", jdkHome.get(), "-Xlint:-options")
+    }
+
+    private class LazyVersion(private val value: Provider<String>) {
+        override fun toString(): String = value.get()
     }
 
     private fun registerReplacements(controller: StonecutterControllerExtension, spec: ReplacementsSpec) {

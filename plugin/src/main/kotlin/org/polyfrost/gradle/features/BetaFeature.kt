@@ -35,7 +35,9 @@ object BetaFeature : Feature {
             version.set(ctx.buildVersion)
             outputDir.set(project.layout.buildDirectory.dir("generated/polyfrost/buildInfo"))
         }
-        project.tasks.named("processResources", ProcessResources::class.java) { from(info) }
+        project.afterEvaluate {
+            if (ext.buildInfo.get()) project.tasks.named("processResources", ProcessResources::class.java) { from(info) }
+        }
     }
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) {

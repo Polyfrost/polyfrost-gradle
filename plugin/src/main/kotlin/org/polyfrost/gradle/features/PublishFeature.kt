@@ -116,7 +116,7 @@ object PublishFeature : Feature {
 
         mpp.dryRun.set(targets.dryRun)
         mpp.file.set(platform.modJar(project).flatMap { it.archiveFile })
-        val nameTokens = project.provider { releaseTokens(ctx) }
+        val nameTokens = project.provider { ReleaseNames.values(ctx) }
         mpp.displayName.set(ext.publishing.displayName.zip(nameTokens) { template, values -> ReleaseNames.render(template, values, "displayName") })
         mpp.version.set(ext.publishing.versionNumber.zip(nameTokens) { template, values -> ReleaseNames.render(template, values, "versionNumber") })
         mpp.changelog.set(project.provider { ChangelogSections.render(project.rootProject, version) ?: NO_CHANGELOG })
@@ -184,16 +184,6 @@ object PublishFeature : Feature {
         }
     }
 
-    private fun releaseTokens(ctx: ModContext): Map<String, String> = mapOf(
-        "id" to ctx.modId,
-        "name" to ctx.modName,
-        "version" to ctx.modVersion,
-        "loader" to ctx.loader.displayName,
-        "loaderId" to ctx.loader.id,
-        "minecraft" to ReleaseNames.minecraftLabel(ctx.propList("mod.mc_releases"), ctx.mcVersion),
-        "mc" to ctx.mcVersion,
-    )
-
     private fun configurePlatforms(
         project: Project,
         ext: PolyfrostExtension,
@@ -252,8 +242,8 @@ object PublishFeature : Feature {
         project.pluginManager.apply(MavenPublishPlugin::class.java)
         val target = PolyfrostMaven.target(project, forceDryRun)
         PolyfrostMaven.repository(project, target)
-        val tokens = releaseTokens(ctx) + ("version" to ctx.buildVersion)
         val spec = ext.publishing
+        val tokens = ReleaseNames.values(ctx, ctx.buildVersion)
         project.extensions.getByType(PublishingExtension::class.java).publications.register(
             MAVEN_PUBLICATION,
             MavenPublication::class.java,
