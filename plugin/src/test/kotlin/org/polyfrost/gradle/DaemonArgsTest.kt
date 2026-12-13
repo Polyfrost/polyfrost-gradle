@@ -22,9 +22,12 @@ class DaemonArgsTest {
 
     @Test
     fun `the warning prints the lines to put in gradle properties`() {
-        val text = DaemonArgs.warning(DaemonArgs.gc, detektInDaemon = true, heap = "-Xmx5G")
+        val text = DaemonArgs.warning(DaemonArgs.gc, detektInDaemon = true, mirrorMissing = true, heap = "-Xmx5G")
         assertTrue("org.gradle.jvmargs=-Xmx5G -XX:+UseG1GC" in text, text)
         assertTrue("detekt.use.worker.api=true" in text, text)
-        assertTrue("org.gradle.jvmargs" !in DaemonArgs.warning(emptyList(), detektInDaemon = true, heap = "-Xmx4G"))
+        assertTrue("org.gradle.mirror.maven.settings=true" in text, text)
+        val partial = DaemonArgs.warning(emptyList(), detektInDaemon = true, mirrorMissing = false, heap = "-Xmx4G")
+        assertTrue("org.gradle.jvmargs" !in partial)
+        assertTrue("org.gradle.mirror.maven.settings" !in partial)
     }
 }

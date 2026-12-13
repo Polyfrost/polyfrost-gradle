@@ -114,6 +114,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `publish.modrinth.compose-bundle` / `publish.curseforge.compose-bundle.slug` | unset | Compose bundle slug to require, when the Compose compiler plugin is applied. |
 | `kotlin.daemon.jvmargs` | the Gradle daemon's `-Xmx`, or `-Xmx4G` | JVM arguments for the Kotlin daemon. The plugin swaps any garbage collector flag in it for its own G1 flags. |
 | `detekt.use.worker.api` | unset | Anything but `true` makes the root print a `core.daemon-args` warning, because Detekt then runs inside the Gradle daemon. |
+| `org.gradle.mirror.maven.settings` | unset | Anything but `true` makes the root print a `core.daemon-args` warning, because Gradle then ignores the Maven mirrors in `~/.m2/settings.xml` that CI sets up. |
 
 `polyfrost.skipChangelog`, `polyfrost.publish.dryRun` and `polyfrost.release.noPush` count as on for any value except `false`. `-Ppolyfrost.publish.dryRun` alone turns it on. The other boolean properties need `true`.
 

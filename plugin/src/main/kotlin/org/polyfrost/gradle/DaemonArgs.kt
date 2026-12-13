@@ -6,6 +6,7 @@ object DaemonArgs {
     const val RULE = "core.daemon-args"
     const val KOTLIN_DAEMON_PROPERTY = "kotlin.daemon.jvmargs"
     const val DETEKT_WORKER_PROPERTY = "detekt.use.worker.api"
+    const val MAVEN_MIRROR_PROPERTY = "org.gradle.mirror.maven.settings"
     private const val DEFAULT_HEAP = "-Xmx4G"
 
     val gc: List<String> = listOf("-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=60000", "-XX:-G1PeriodicGCInvokesConcurrent")
@@ -49,7 +50,7 @@ object DaemonArgs {
         return errorProne.map { it.substringAfter('/').substringBefore('=') }.all { compiler.isExported(it, unnamed) }
     }
 
-    fun warning(missing: List<String>, detektInDaemon: Boolean, heap: String): String = buildString {
+    fun warning(missing: List<String>, detektInDaemon: Boolean, mirrorMissing: Boolean, heap: String): String = buildString {
         append("w: [polyfrost:$RULE] ")
         if (missing.isNotEmpty()) {
             append("The Gradle daemon is missing ${missing.joinToString(" ")}. Without the --add-* flags every Java compile ")
@@ -58,9 +59,13 @@ object DaemonArgs {
         if (detektInDaemon) {
             append("Detekt runs inside the daemon, where it keeps its memory and holds jars open, so clean fails on Windows. ")
         }
+        if (mirrorMissing) {
+            append("Gradle ignores the Maven mirrors in ~/.m2/settings.xml, such as the Maven Central mirror CI sets up. ")
+        }
         append("Set this in gradle.properties, then run ./gradlew --stop once:")
         if (missing.isNotEmpty()) append("\n  org.gradle.jvmargs=${recommended(heap)}")
         if (detektInDaemon) append("\n  $DETEKT_WORKER_PROPERTY=true")
+        if (mirrorMissing) append("\n  $MAVEN_MIRROR_PROPERTY=true")
     }
 
     private fun key(arg: String): String = when {

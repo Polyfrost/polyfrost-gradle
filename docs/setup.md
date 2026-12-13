@@ -133,13 +133,15 @@ org.gradle.jvmargs=-Xmx4G -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000 -XX:-G1Per
 org.gradle.parallel=true
 org.gradle.caching=true
 detekt.use.worker.api=true
+org.gradle.mirror.maven.settings=true
 ```
 
 - The `--add-*` flags let Error Prone run inside the daemon. Without them every Java compile forks its own javac, and Gradle keeps one alive per node until the daemon stops.
 - The G1 flags run a full GC once the daemon has been idle for a minute, so it hands its heap back after a build. The plugin gives the Kotlin daemon the same G1 flags, on top of `kotlin.daemon.jvmargs` when set, or else the `-Xmx` above.
 - `detekt.use.worker.api=true` runs Detekt in its own process. Inside the daemon it keeps its memory and holds jars open, so `clean` fails on Windows.
+- `org.gradle.mirror.maven.settings=true` makes Gradle use the Maven mirrors in `~/.m2/settings.xml`. The CI workflows set up a Maven Central mirror there.
 - `org.gradle.caching=true` lets a clean build, or another worktree of the same mod, reuse compile and test outputs.
-- `org.polyfrost.mod.root` warns (rule `core.daemon-args`) when the flags or the Detekt line are missing, and prints the lines to add. Run `./gradlew --stop` once after changing `org.gradle.jvmargs`.
+- `org.polyfrost.mod.root` warns (rule `core.daemon-args`) when the flags, the Detekt line or the mirror line are missing, and prints the lines to add. Run `./gradlew --stop` once after changing `org.gradle.jvmargs`.
 - Each node's `test` boots Minecraft in its own JVM. At most two test JVMs run at once, so a full build doesn't start one per node.
 
 ## Migration checklist

@@ -140,9 +140,11 @@ object CoreFeature : Feature {
         val args = DaemonArgs.currentArgs()
         val missing = DaemonArgs.missing(args, DaemonArgs.errorProneReady())
         val detektInDaemon = project.providers.gradleProperty(DaemonArgs.DETEKT_WORKER_PROPERTY).orNull != "true"
-        if (missing.isEmpty() && !detektInDaemon) return
+        val mirrorMissing = project.providers.gradleProperty(DaemonArgs.MAVEN_MIRROR_PROPERTY)
+            .orElse(project.providers.systemProperty(DaemonArgs.MAVEN_MIRROR_PROPERTY)).orNull != "true"
+        if (missing.isEmpty() && !detektInDaemon && !mirrorMissing) return
         val heap = args.lastOrNull { it.startsWith("-Xmx") } ?: "-Xmx4G"
-        project.logger.warn(DaemonArgs.warning(missing, detektInDaemon, heap))
+        project.logger.warn(DaemonArgs.warning(missing, detektInDaemon, mirrorMissing, heap))
     }
 
     private fun registerForgePackagesCheck(project: Project, controller: StonecutterControllerExtension, spec: ReplacementsSpec) {
