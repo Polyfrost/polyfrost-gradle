@@ -24,11 +24,13 @@ class Git(private val dir: File) {
         val outText = StringBuilder()
         val errText = StringBuilder()
         val errThread = Thread { errText.append(err.readText()) }.apply { start() }
-        outText.append(out.readText())
+        val outThread = Thread { outText.append(out.readText()) }.apply { start() }
         if (!process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
+            process.descendants().forEach { it.destroyForcibly() }
             process.destroyForcibly()
             throw GradleException("git ${args.joinToString(" ")} did not finish within $TIMEOUT_MINUTES minutes in $dir.")
         }
+        outThread.join()
         errThread.join()
         return GitResult(process.exitValue(), outText.toString().trimEnd(), errText.toString().trimEnd())
     }
