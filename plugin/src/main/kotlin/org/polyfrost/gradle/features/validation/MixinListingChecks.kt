@@ -8,9 +8,11 @@ object MixinListingChecks {
     fun check(configs: List<LoadedMixinConfig>, index: ClassIndex): List<Problem> {
         val problems = mutableListOf<Problem>()
         val listed = hashSetOf<String>()
+        val pluginPackages = mutableListOf<String>()
         for (config in configs) {
             val root = config.doc.value as? Map<*, *> ?: continue
             val pkg = (root["package"] as? String).orEmpty()
+            if (!(root["plugin"] as? String).isNullOrBlank()) pluginPackages += pkg.replace('.', '/') + "/"
             for (side in sides) {
                 val entries = root[side] as? List<*> ?: continue
                 entries.forEachIndexed { i, entry ->
@@ -28,8 +30,10 @@ object MixinListingChecks {
                 }
             }
         }
+        val constants = index.strings.mapTo(hashSetOf()) { it.value }
+        fun supplied(name: String) = pluginPackages.any { pkg -> name.startsWith(pkg) && name.removePrefix(pkg).replace('/', '.') in constants }
         for ((name, source) in index.mixins) {
-            if (name in listed) continue
+            if (name in listed || supplied(name)) continue
             problems += Problem(
                 ValidationRules.mixinUnlisted,
                 source,
