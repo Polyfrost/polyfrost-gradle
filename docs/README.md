@@ -22,7 +22,7 @@ The repo is an umbrella build. Each subdirectory is its own Gradle build, with i
 
 | Directory | Artifact | What it is |
 |---|---|---|
-| `annotations/` | `org.polyfrost.gradle:annotations` | `@AllowInjector(reason = ...)`, Java 17, SOURCE retention. |
+| `annotations/` | `org.polyfrost.gradle:annotations` | `@AllowInjector(reason = ...)`, Java 8, SOURCE retention. |
 | `mixin-lint/` | `org.polyfrost.gradle:mixin-lint` | Custom Error Prone checks for mixins, Java 21. |
 | `plugin/` | `org.polyfrost.gradle:plugin` | The Gradle plugins, Kotlin, built with a Java 25 toolchain. |
 

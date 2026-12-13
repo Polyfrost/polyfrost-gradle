@@ -12,8 +12,8 @@ java {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 17
-    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+    options.release = 8
+    options.compilerArgs.addAll(listOf("-Xlint:all,-options", "-Werror"))
 }
 
 publishing {
