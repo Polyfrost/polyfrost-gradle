@@ -51,7 +51,7 @@ object FabricPlatform : LoaderPlatform {
 
     override fun configure(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         configureDependencies(project, ext, ctx)
-        configureLoom(project, ctx)
+        configureLoom(project, ext, ctx)
         configureResources(project, ext, ctx)
         registerBuildAndCollect(project, ctx)
     }
@@ -101,12 +101,14 @@ object FabricPlatform : LoaderPlatform {
         }
     }
 
-    private fun configureLoom(project: Project, ctx: ModContext) {
+    private fun configureLoom(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val loom = project.extensions.getByType(LoomGradleExtensionAPI::class.java)
         val root = project.rootProject
         loom.fabricModJsonPath.set(root.file("src/main/resources/fabric.mod.json"))
-        val classTweaker = root.file("src/main/resources/${ctx.modId}.ct")
-        if (classTweaker.exists()) loom.accessWidenerPath.set(ctx.sc.process(classTweaker, "build/processed.ct"))
+        val classTweaker = ext.classTweakerName().map { root.file("src/main/resources/$it") }
+        loom.accessWidenerPath.set(
+            project.layout.file(classTweaker.map { file -> if (file.exists()) ctx.sc.process(file, "build/processed.ct") else null }),
+        )
 
         loom.decompilerOptions.named("vineflower") {
             options.put("mark-corresponding-synthetics", "1")

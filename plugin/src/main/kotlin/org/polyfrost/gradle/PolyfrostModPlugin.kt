@@ -15,6 +15,7 @@ class PolyfrostModPlugin : Plugin<Project> {
             )
         val ext = project.extensions.create(EXTENSION, PolyfrostExtension::class.java)
         val ctx = ModContext(project, sc)
+        ext.context = ctx
         sc.properties.tags(ctx.mcVersion, ctx.loader.id)
         PolyCheck.registerNode(project)
         Features.all.forEach { it.apply(project, ext, ctx) }

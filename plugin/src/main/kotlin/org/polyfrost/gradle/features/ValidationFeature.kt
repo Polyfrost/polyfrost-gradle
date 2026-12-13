@@ -54,7 +54,7 @@ object ValidationFeature : Feature {
             ModJsonTransform.loaderError(ext.modJson.loaders.names)?.let { throw GradleException(it) }
         }
         configureResources(project, ctx, entries, plan)
-        configureAccessWidener(project, ctx, plan)
+        configureAccessWidener(project, ext, ctx, plan)
         registerTasks(project, ctx)
     }
 
@@ -98,13 +98,17 @@ object ValidationFeature : Feature {
         }
     }
 
-    private fun configureAccessWidener(project: Project, ctx: ModContext, plan: Provider<ModJsonPlan>) {
+    private fun configureAccessWidener(project: Project, ext: PolyfrostExtension, ctx: ModContext, plan: Provider<ModJsonPlan>) {
         if (ctx.isForgeLike) return
-        val classTweaker = project.rootProject.file("src/main/resources/${ctx.modId}.ct")
-        if (!classTweaker.exists()) return
+        val resources = project.rootProject.layout.projectDirectory.dir("src/main/resources")
+        val classTweaker = ext.classTweakerName().map { resources.file(it).asFile }
         val loom = project.extensions.getByType(LoomGradleExtensionAPI::class.java)
         loom.accessWidenerPath.set(
-            project.layout.file(plan.map { if (it.remove.accessWidener) null else ctx.sc.process(classTweaker, PROCESSED_CLASS_TWEAKER) }),
+            project.layout.file(
+                classTweaker.flatMap { file ->
+                    plan.map { if (it.remove.accessWidener || !file.exists()) null else ctx.sc.process(file, PROCESSED_CLASS_TWEAKER) }
+                },
+            ),
         )
     }
 

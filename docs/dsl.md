@@ -49,6 +49,7 @@ These fail with a message that says how to fix them:
 | `jarName` | `{id}` | Base name of the jar and sources jar. |
 | `jarVersion` | `{version}+{mc}`, or `{version}+{mc}-{loaderId}` on NeoForge and Forge | Version part of the jar names and the project version. `{version}` here is the build version, so beta builds keep their `-beta` suffix. |
 | `jarLicense` | `true` | Copies the root `LICENSE`, `LICENSE.md` or `LICENSE.txt` into the jar as `LICENSE_<mod.id>`. |
+| `classTweaker` | `<mod.id>.ct` | File name of the class tweaker in `src/main/resources`. Stonecutter processes it and Loom uses it as the access widener. Point `accessWidener` in `fabric.mod.json` at the same file; `validateModJson` fails when the file it names is missing. Only Fabric and Ornithe nodes read it: NeoForge and Forge nodes always convert `<mod.id>.ct`, and fail when this names another file. |
 | `buildInfo` | `true` | Writes `<mod.id>-build.properties` into the jar. See [Beta builds](releasing.md#beta-builds). |
 | `api()` | off | Sets up the `src/api` source set. See [API and integrations](api.md). |
 | `integration(modid, optional = false)` | none | Compiles against another mod's API. See [API and integrations](api.md). |
@@ -56,6 +57,7 @@ These fail with a message that says how to fix them:
 | `publishing { }` | see below | Modrinth, CurseForge and Maven publishing. |
 | `lint { }` | see below | Error Prone severities and warnings-as-errors switches. |
 | `tests { }` | see below | Generated tests. |
+| `prop(key)` / `propOrNull(key)` | none | Reads a value for this node the same way the plugin does. In `stonecutter.properties.toml` it tries the `["<node>"]` table, then the `["<minecraft version>"]` table, then the loader table (`[fabric]`, `[ornithe]`, `[neoforge]` or `[forge]`), then Stonecutter's own property lookup for the node, then the top level of the file. Only when all of those miss does it read the plugin's catalog, in the same table order and then the catalog's top level. `prop` fails with the key and node name when there is no value. Use it for the mod's own `deps.*` keys. |
 
 Projects with `org.polyfrost.quality` or `org.polyfrost.release` instead get a smaller `polyfrost { modId; lint { }; release { push }; format { ratchetFrom } }` block. See [Quality and release without the mod plugin](standalone.md).
 

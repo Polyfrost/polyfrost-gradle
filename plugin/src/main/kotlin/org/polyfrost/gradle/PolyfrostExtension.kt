@@ -8,6 +8,7 @@ import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.SetProperty
 import org.polyfrost.gradle.features.publish.ReleaseNames
 
@@ -21,6 +22,7 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     val jarName: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_JAR_NAME)
     val jarVersion: Property<String> = objects.property(String::class.java)
     val jarLicense: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
+    val classTweaker: Property<String> = objects.property(String::class.java)
     val buildInfo: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
 
     val modJson: ModJsonSpec = objects.newInstance(ModJsonSpec::class.java)
@@ -56,6 +58,16 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     fun lint(action: Action<LintSpec>) = action.execute(lint)
 
     fun tests(action: Action<TestsSpec>) = action.execute(tests)
+
+    internal lateinit var context: ModContext
+
+    fun prop(key: String): String = context.requireProp(key)
+
+    fun propOrNull(key: String): String? = context.prop(key)
+
+    fun defaultClassTweaker(): String = "${context.modId}.ct"
+
+    fun classTweakerName(): Provider<String> = classTweaker.orElse(defaultClassTweaker())
 
 }
 

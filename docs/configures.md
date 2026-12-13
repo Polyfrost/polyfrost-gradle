@@ -16,7 +16,7 @@ On each node, `org.polyfrost.mod` sets up:
   | 1.17 | 16 |
   | older (1.8.9) | 25 |
 
-- Loom's `fabricModJsonPath`, which is the root `src/main/resources/fabric.mod.json`. When `src/main/resources/<modid>.ct` exists, Stonecutter processes it into `build/processed.ct` and Loom uses it as the access widener. Vineflower gets `mark-corresponding-synthetics=1`.
+- Loom's `fabricModJsonPath`, which is the root `src/main/resources/fabric.mod.json`. When `src/main/resources/<modid>.ct` (or the file `polyfrost { classTweaker }` names) exists, Stonecutter processes it into `build/processed.ct` and Loom uses it as the access widener. Vineflower gets `mark-corresponding-synthetics=1`.
 - Run configs with `preferGradleTask`, generated IDE run configs, the root `run/` directory (`run/ornithe` on Ornithe, so 1.8.9 options and worlds stay apart), `-Dmixin.debug.export=true`, and no server run. `-PautoWorld=<world>` adds `--quickPlaySingleplayer <world>`. Ornithe on macOS adds `-XstartOnFirstThread`.
 - Bloom, replacing `@MOD_ID@`, `@MOD_NAME@` and `@MOD_VERSION@` in sources.
 - `processResources` expanding `fabric.mod.json` on every loader, with `mod_id`, `mod_name`, `mod_version`, `mod_description`, `java_version`, `oneconfig_version`, `minecraft_version_range` and `loader_version`, plus `modJson { property(...) }`. In every mixin config that `fabric.mod.json` or `modJson { onlyOn(...) }` lists, `${java}` becomes `JAVA_<n>`.

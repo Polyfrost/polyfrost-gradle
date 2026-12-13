@@ -96,6 +96,7 @@ object ForgeLike {
         accessTransformer: Provider<RegularFile>?,
         packagedAccessTransformer: Provider<RegularFile>? = accessTransformer,
     ) {
+        rejectClassTweakerName(project, ext, ctx)
         addKotlinForForge(project, ctx, platform)
         addDependencies(project, ext, ctx)
         val modsToml = registerModsToml(project, ext, ctx, accessTransformer != null)
@@ -106,6 +107,19 @@ object ForgeLike {
 
     fun mixinConfigs(project: Project, ext: PolyfrostExtension, ctx: ModContext): Provider<List<String>> = project.provider {
         preparedModJson(project, ext, ctx)?.let(ModsToml::mixinConfigs).orEmpty()
+    }
+
+    private fun rejectClassTweakerName(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
+        val default = ext.defaultClassTweaker()
+        project.afterEvaluate {
+            val name = ext.classTweaker.orNull ?: return@afterEvaluate
+            if (name != default) {
+                throw GradleException(
+                    "polyfrost { classTweaker = \"$name\" } only works on Fabric and Ornithe nodes. ${ctx.nodeName} turns $default " +
+                        "into its access transformer, so rename the class tweaker to $default, or leave ${ctx.nodeName} out.",
+                )
+            }
+        }
     }
 
     private fun addKotlinForForge(project: Project, ctx: ModContext, platform: LoaderPlatform) {
