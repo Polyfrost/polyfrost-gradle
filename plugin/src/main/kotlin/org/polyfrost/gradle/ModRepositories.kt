@@ -8,6 +8,7 @@ import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 object ModRepositories {
     fun configure(
         repositories: RepositoryHandler,
+        lwjglFromCentral: Boolean = false,
         exclusive: Boolean = true,
     ) = with(repositories) {
         val local = mavenLocal { name = "MavenLocal" }
@@ -32,6 +33,9 @@ object ModRepositories {
         strict(exclusive, "https://www.cursemaven.com", "CurseForge") { includeGroup("curse.maven") }
         strict(exclusive, "https://api.modrinth.com/maven", "Modrinth") { includeGroup("maven.modrinth") }
         scoped(exclusive, listOf(google())) { includeGroupAndSubgroups("androidx") }
+        if (lwjglFromCentral) {
+            scoped(exclusive, listOf(mavenCentral { name = "MavenCentralLWJGL" })) { includeGroup("org.lwjgl") }
+        }
         maven(url = "https://central.sonatype.com/repository/maven-snapshots", name = "SonatypeSnapshots")
             .content { includeGroup("net.kyori") }
         maven(url = "https://redirector.kotlinlang.org/maven/compose-dev", name = "ComposeDev")

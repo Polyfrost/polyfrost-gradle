@@ -108,7 +108,7 @@ object CoreFeature : Feature {
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val platform = LoaderPlatforms.of(ctx)
-        ModRepositories.configure(project.repositories)
+        ModRepositories.configure(project.repositories, lwjglFromCentral = ctx.isOrnithe)
         platform.applyPlugins(project, ctx)
         project.pluginManager.apply(BLOOM)
 
