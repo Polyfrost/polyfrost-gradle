@@ -66,7 +66,11 @@ class Git(private val dir: File) {
         outputOrNull("symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD")
             ?.takeIf { it.startsWith("origin/") }
             ?.let { return it.removePrefix("origin/") }
-        val symref = outputOrNull("ls-remote", "--symref", "origin", "HEAD") ?: return null
+        val symref = try {
+            outputOrNull("ls-remote", "--symref", "origin", "HEAD")
+        } catch (e: GradleException) {
+            null
+        } ?: return null
         return symref.lines()
             .firstOrNull { it.startsWith("ref: refs/heads/") }
             ?.removePrefix("ref: refs/heads/")

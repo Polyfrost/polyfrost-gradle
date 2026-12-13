@@ -22,6 +22,7 @@ object Release {
     const val TAG_TAKEN = "release.tag-taken"
     const val MISSING_SECTION = "release.missing-section"
     const val PUBLISH_FAILED = "release.publish-failed"
+    const val MAVEN_LOCAL = "release.maven-local"
 
     fun tagName(version: String): String = "v$version"
 
@@ -38,16 +39,23 @@ object Release {
     fun modVersion(root: Project): String = rootLookup(root)("mod.version")
         ?: throw GradleException("$TOML has no mod.version. Add mod.version = \"...\" at the top of the file.")
 
-    fun standaloneLookup(root: Project): (String) -> String? {
+    fun releaseLookup(root: Project): (String) -> String? {
         val toml = rootLookup(root)
         return { key -> toml(key) ?: root.providers.gradleProperty(key).orNull }
     }
 
-    fun standaloneVersion(root: Project): String = standaloneLookup(root)("mod.version")
-        ?: root.version.toString().takeIf { it.isNotBlank() && it != Project.DEFAULT_VERSION }
-        ?: throw GradleException(
+    fun standaloneVersion(root: Project): String {
+        val declared = releaseLookup(root)("mod.version")?.trim()
+        val project = root.version.toString().takeIf { it.isNotBlank() && it != Project.DEFAULT_VERSION }
+        if (declared != null && project != null && declared != project) {
+            throw GradleException(
+                "mod.version is $declared but the root project's version is $project, so the release and its jars would disagree. Set only one of them, or make them match.",
+            )
+        }
+        return declared ?: project ?: throw GradleException(
             "org.polyfrost.release needs the version being released. Set mod.version in gradle.properties or $TOML, or set version in the root project.",
         )
+    }
 
     fun targets(project: Project, local: (String) -> String?): PublishTargets = PublishTargets.resolve(
         local,
@@ -156,16 +164,49 @@ object Release {
             problems += ReleaseProblem(
                 TAG_TAKEN,
                 "Tag $tag already points at ${tagged.take(SHORT_SHA)}, not at HEAD ${head.take(SHORT_SHA)}.",
-                "Bump mod.version in $TOML for a new release, or check out ${tagged.take(SHORT_SHA)} to republish $tag.",
+                "Bump the version for a new release, or check out ${tagged.take(SHORT_SHA)} to republish $tag.",
             )
         }
+    }
+
+    fun remoteTagProblems(dir: File, version: String): List<ReleaseProblem> {
+        val git = Git(dir)
+        val head = git.commitOf("HEAD") ?: return emptyList()
+        val tag = tagName(version)
+        val result = git.run("ls-remote", "--tags", "origin", "refs/tags/$tag", "refs/tags/$tag^{}")
+        if (!result.ok) {
+            return listOf(
+                ReleaseProblem(
+                    TAG_TAKEN,
+                    "Could not ask origin whether $tag already exists: ${result.err.ifBlank { result.out }.trim()}",
+                    "Check that origin is reachable, since tagRelease pushes $tag there after the uploads.",
+                ),
+            )
+        }
+        val refs = result.out.lines().mapNotNull { line ->
+            line.split('\t').takeIf { it.size == 2 }?.let { (sha, ref) -> ref.trim() to sha.trim() }
+        }.toMap()
+        val remote = refs["refs/tags/$tag^{}"] ?: refs["refs/tags/$tag"] ?: return emptyList()
+        if (remote == head) return emptyList()
+        return listOf(
+            ReleaseProblem(
+                TAG_TAKEN,
+                "origin already has tag $tag at ${remote.take(SHORT_SHA)}, not at HEAD ${head.take(SHORT_SHA)}.",
+                "Bump the version for a new release, or run git fetch --tags origin and check out ${remote.take(SHORT_SHA)} to republish $tag.",
+            ),
+        )
     }
 
     fun tag(dir: File, version: String, message: String, push: Boolean, log: (String) -> Unit) {
         val git = Git(dir)
         val tag = tagName(version)
         val head = git.head()
-        val existing = git.tagCommit(tag)
+        var existing = git.tagCommit(tag)
+        var fromOrigin = false
+        if (existing == null && push && git.run("fetch", "--no-tags", "origin", "refs/tags/$tag:refs/tags/$tag").ok) {
+            existing = git.tagCommit(tag)
+            fromOrigin = existing != null
+        }
         when {
             existing == null -> {
                 val result = git.run("tag", "-a", "--cleanup=verbatim", "-F", "-", tag, head, input = message.trimEnd() + "\n")
@@ -177,9 +218,13 @@ object Release {
                 ReleaseProblem(
                     TAG_TAKEN,
                     "Tag $tag already points at ${existing.take(SHORT_SHA)}, not at HEAD ${head.take(SHORT_SHA)}.",
-                    "Bump mod.version in $TOML for a new release; tagRelease never moves an existing tag.",
+                    "Bump the version for a new release; tagRelease never moves an existing tag.",
                 ).format(),
             )
+        }
+        if (fromOrigin) {
+            log("$tag is already on origin at HEAD; not pushing it again.")
+            return
         }
         if (!push) {
             log("Not pushing $tag: pushing is off (release { push = false } or -P$NO_PUSH_PROPERTY).")

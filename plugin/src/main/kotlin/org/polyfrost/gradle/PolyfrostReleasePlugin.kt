@@ -6,12 +6,12 @@ import me.modmuss50.mpp.PublishModTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.polyfrost.gradle.features.ChangelogFeature
 import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.ReleaseTagFeature
 import org.polyfrost.gradle.features.publish.ChangelogSections
 import org.polyfrost.gradle.features.publish.ModPublishSetup
+import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.Release
 import org.polyfrost.gradle.features.publish.ReleaseType
 import org.polyfrost.gradle.features.publish.ReleaseTypes
@@ -25,19 +25,19 @@ class PolyfrostReleasePlugin : Plugin<Project> {
         val ext = Standalone.extension(root)
         PolyCheck.registerStandalone(root)
 
-        val lookup = Release.standaloneLookup(root)
+        val lookup = Release.releaseLookup(root)
         val version = { Release.standaloneVersion(root) }
         ChangelogFeature.register(root, root.provider { version() })
         PublishFeature.registerPreflight(root, version, lookup)
-        ReleaseTagFeature.register(root, ext.release.push, version, lookup, lookupAlways = false)
+        ReleaseTagFeature.register(root, ext.release.push, version, lookup)
 
         val preflight = ":${Release.PREFLIGHT_TASK}"
         root.allprojects {
             val publisher = this
             publisher.pluginManager.withPlugin(MOD_PUBLISH) { wireModPublish(publisher, root, version, lookup, preflight) }
-            publisher.tasks.withType(PublishToMavenRepository::class.java).configureEach { dependsOn(preflight) }
             publisher.pluginManager.withPlugin(STONECUTTER) { orderStonecutter(publisher) }
         }
+        PublishFeature.gateMavenPublishing(root)
     }
 
     private fun orderStonecutter(project: Project) {
@@ -94,8 +94,15 @@ class PolyfrostReleasePlugin : Plugin<Project> {
         publisher.tasks.withType(PublishModTask::class.java).configureEach {
             val task = this
             val changelogOut = publisher.layout.buildDirectory.file("publishMods/${task.name}-changelog.md")
+            val forcedDryRun = publisher.provider { Release.flag(publisher, PublishTargets.DRY_RUN_PROPERTY) }
             dependsOn(preflight)
             doFirst {
+                if (forcedDryRun.get() && !task.dryRun.get()) {
+                    throw GradleException(
+                        "-P${PublishTargets.DRY_RUN_PROPERTY}=true is set, but ${task.path} would upload for real. " +
+                            "Make publishMods { dryRun } follow that property, or drop it to publish.",
+                    )
+                }
                 PublishFeature.reportDryRun(task, dryRunReasons.get(), changelogOut.get().asFile)
             }
         }

@@ -45,7 +45,7 @@ object BetaFeature : Feature {
         project.logger.lifecycle("This is a beta build for testers (-P${BetaBuild.PROPERTY} or ${BetaBuild.ENV}). It cannot be released.")
         project.tasks.matching { it.name == Release.TAG_TASK }.configureEach {
             doFirst {
-                val targets = Release.targets(project, Release.rootLookup(project))
+                val targets = Release.targets(project, Release.releaseLookup(project))
                 if (!targets.dryRun) throw GradleException(BetaBuild.releaseProblem(Release.modVersion(project)).format())
             }
         }
