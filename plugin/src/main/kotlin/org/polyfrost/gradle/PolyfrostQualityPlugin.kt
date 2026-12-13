@@ -20,8 +20,16 @@ abstract class PolyfrostStandaloneExtension @Inject constructor(objects: ObjectF
     val lint: LintSpec = objects.newInstance(LintSpec::class.java)
     val release: ReleaseSpec = objects.newInstance(ReleaseSpec::class.java)
     val format: FormatSpec = objects.newInstance(FormatSpec::class.java)
+    val publishing: StandalonePublishingSpec = objects.newInstance(StandalonePublishingSpec::class.java)
+
+    internal var onPublishing: (() -> Unit)? = null
 
     fun lint(action: Action<LintSpec>) = action.execute(lint)
+
+    fun publishing(action: Action<StandalonePublishingSpec>) {
+        action.execute(publishing)
+        onPublishing?.invoke()
+    }
 
     fun release(action: Action<ReleaseSpec>) = action.execute(release)
 
@@ -84,7 +92,9 @@ object Standalone {
 
     fun extension(project: Project): PolyfrostStandaloneExtension =
         project.extensions.findByType(PolyfrostStandaloneExtension::class.java)
-            ?: project.extensions.create(EXTENSION, PolyfrostStandaloneExtension::class.java)
+            ?: project.extensions.create(EXTENSION, PolyfrostStandaloneExtension::class.java).also { ext ->
+                ext.onPublishing = { StandalonePublishing.activate(project, ext) }
+            }
 
     private val modPlugins = listOf("org.polyfrost.mod", "org.polyfrost.mod.root")
     private val standalonePlugins = listOf(PolyfrostQualityPlugin.ID, PolyfrostReleasePlugin.ID)

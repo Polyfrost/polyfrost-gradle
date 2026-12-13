@@ -1,5 +1,6 @@
 package org.polyfrost.gradle
 
+import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import me.modmuss50.mpp.ModPublishExtension
 import me.modmuss50.mpp.PublishModTask
 import org.gradle.api.GradleException
@@ -10,6 +11,7 @@ import org.polyfrost.gradle.features.ChangelogFeature
 import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.ReleaseTagFeature
 import org.polyfrost.gradle.features.publish.ChangelogSections
+import org.polyfrost.gradle.features.publish.ModPublishSetup
 import org.polyfrost.gradle.features.publish.Release
 import org.polyfrost.gradle.features.publish.ReleaseType
 import org.polyfrost.gradle.features.publish.ReleaseTypes
@@ -32,12 +34,42 @@ class PolyfrostReleasePlugin : Plugin<Project> {
         val preflight = ":${Release.PREFLIGHT_TASK}"
         root.allprojects {
             val publisher = this
-            publisher.pluginManager.withPlugin(MOD_PUBLISH) { wireModPublish(publisher, root, version, preflight) }
+            publisher.pluginManager.withPlugin(MOD_PUBLISH) { wireModPublish(publisher, root, version, lookup, preflight) }
             publisher.tasks.withType(PublishToMavenRepository::class.java).configureEach { dependsOn(preflight) }
+            publisher.pluginManager.withPlugin(STONECUTTER) { orderStonecutter(publisher) }
         }
     }
 
-    private fun wireModPublish(publisher: Project, root: Project, version: () -> String, preflight: String) {
+    private fun orderStonecutter(project: Project) {
+        project.extensions.findByType(StonecutterControllerExtension::class.java)?.let { controller ->
+            controller.tasks {
+                order(PublishFeature.PUBLISH_MODRINTH)
+                order(PublishFeature.PUBLISH_CURSEFORGE)
+            }
+            project.subprojects.forEach { node ->
+                StandalonePublishing.whenEvaluated(node) {
+                    if (!node.pluginManager.hasPlugin(MOD_PUBLISH)) {
+                        ModPublishSetup.placeholders(node, node.name)
+                        if (PublishFeature.PUBLISH_MODS !in node.tasks.names) {
+                            node.tasks.register(PublishFeature.PUBLISH_MODS) {
+                                group = "publishing"
+                                description = "Does nothing: ${node.name} uploads nothing."
+                            }
+                        }
+                    }
+                }
+            }
+            if (PublishFeature.PUBLISH_MODS !in project.tasks.names) {
+                project.tasks.register(PublishFeature.PUBLISH_MODS) {
+                    group = "publishing"
+                    description = "Runs publishMods on every Stonecutter node under ${project.path}."
+                    dependsOn(project.subprojects.map { "${it.path}:${PublishFeature.PUBLISH_MODS}" })
+                }
+            }
+        }
+    }
+
+    private fun wireModPublish(publisher: Project, root: Project, version: () -> String, lookup: (String) -> String?, preflight: String) {
         val mpp = publisher.extensions.getByType(ModPublishExtension::class.java)
         mpp.version.convention(publisher.provider { version() })
         mpp.changelog.convention(publisher.provider { ChangelogSections.render(root, version()) ?: NO_CHANGELOG })
@@ -50,10 +82,22 @@ class PolyfrostReleasePlugin : Plugin<Project> {
                 }
             },
         )
+        StandalonePublishing.whenEvaluated(publisher) {
+            if (StandalonePublishing.isManaged(publisher)) StandalonePublishing.configureUploads(publisher, root, version(), lookup, mpp)
+            if (publisher.parent?.extensions?.findByType(StonecutterControllerExtension::class.java) != null) {
+                ModPublishSetup.placeholders(publisher, publisher.name)
+            }
+        }
+        val dryRunReasons = publisher.provider {
+            if (StandalonePublishing.isManaged(publisher)) StandalonePublishing.dryRunReasons(root, lookup) else listOf("dryRun is set in publishMods { }")
+        }
         publisher.tasks.withType(PublishModTask::class.java).configureEach {
             val task = this
+            val changelogOut = publisher.layout.buildDirectory.file("publishMods/${task.name}-changelog.md")
             dependsOn(preflight)
-            doFirst { PublishFeature.reportDryRun(task, listOf("dryRun is set in publishMods { }")) }
+            doFirst {
+                PublishFeature.reportDryRun(task, dryRunReasons.get(), changelogOut.get().asFile)
+            }
         }
         publisher.tasks.matching { it.name == PublishFeature.PUBLISH_MODS }.configureEach { dependsOn(preflight) }
     }
@@ -61,6 +105,7 @@ class PolyfrostReleasePlugin : Plugin<Project> {
     companion object {
         const val ID = "org.polyfrost.release"
         private const val MOD_PUBLISH = "me.modmuss50.mod-publish-plugin"
+        private const val STONECUTTER = "dev.kikugie.stonecutter"
         private const val NO_CHANGELOG = "No changelog provided."
     }
 }

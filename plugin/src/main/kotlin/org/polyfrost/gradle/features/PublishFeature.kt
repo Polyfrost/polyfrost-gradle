@@ -21,23 +21,24 @@ import org.polyfrost.gradle.features.beta.BetaBuild
 import org.polyfrost.gradle.features.loader.LoaderPlatform
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
 import org.polyfrost.gradle.features.publish.ChangelogSections
+import org.polyfrost.gradle.features.publish.ModPublishSetup
+import org.polyfrost.gradle.features.publish.PlatformInputs
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
-import org.polyfrost.gradle.features.publish.PublishDependencies
 import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.Release
 import org.polyfrost.gradle.features.publish.ReleaseNames
 import org.polyfrost.gradle.features.publish.ReleaseType
 import org.polyfrost.gradle.features.publish.ReleaseTypes
+import java.io.File
 
 object PublishFeature : Feature {
     override val name: String = "publish"
 
     const val PUBLISH_MODS = "publishMods"
-    const val PUBLISH_MODRINTH = "publishModrinth"
-    const val PUBLISH_CURSEFORGE = "publishCurseforge"
+    const val PUBLISH_MODRINTH = ModPublishSetup.PUBLISH_MODRINTH
+    const val PUBLISH_CURSEFORGE = ModPublishSetup.PUBLISH_CURSEFORGE
     const val MAVEN_PUBLICATION = "mod"
     const val DRY_RUN_RULE = "publish.dry-run"
-    private const val PLACEHOLDER_ID = "dry-run"
     private const val NO_CHANGELOG = "No changelog provided."
     private const val COMPOSE_PLUGIN = "org.jetbrains.kotlin.plugin.compose"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
@@ -140,8 +141,9 @@ object PublishFeature : Feature {
         val preflight = ":${Release.PREFLIGHT_TASK}"
         project.tasks.withType(PublishModTask::class.java).configureEach {
             val task = this
+            val changelogOut = project.layout.buildDirectory.file("publishMods/${task.name}-changelog.md")
             dependsOn(preflight)
-            doFirst { reportDryRun(task, targets) }
+            doFirst { reportDryRun(task, targets.reasons, changelogOut.get().asFile) }
         }
         project.tasks.withType(PublishToMavenRepository::class.java).configureEach { dependsOn(preflight) }
         project.tasks.named(PUBLISH_MODS) { dependsOn(preflight) }
@@ -149,12 +151,7 @@ object PublishFeature : Feature {
         project.afterEvaluate {
             configurePlatforms(project, ext, ctx, mpp, targets)
             if (ext.publishing.maven.get()) configureMaven(project, ext, ctx, platform, forceDryRun)
-            listOf(PUBLISH_MODRINTH, PUBLISH_CURSEFORGE).filterNot(project.tasks.names::contains).forEach { name ->
-                project.tasks.register(name) {
-                    group = "publishing"
-                    description = "Does nothing: this platform is not published for ${ctx.nodeName}."
-                }
-            }
+            ModPublishSetup.placeholders(project, ctx.nodeName)
         }
     }
 
@@ -199,51 +196,23 @@ object PublishFeature : Feature {
         mpp: ModPublishExtension,
         targets: PublishTargets,
     ) {
-        val releases = ctx.propList("mod.mc_releases").ifEmpty { listOf(ctx.mcVersion) }
         val compose = project.pluginManager.hasPlugin(COMPOSE_PLUGIN)
         fun composeSlug(key: String) = if (compose) project.providers.gradleProperty(key).orNull?.trim() else null
-        val oneconfig = ext.oneconfigEnabled.get()
-        val fabricApi = ext.fabricApi.get()
-        val kotlin = project.pluginManager.hasPlugin(KOTLIN_JVM)
-
-        if (targets.modrinth.enabled) {
-            val slugs = PublishDependencies.modrinth(
-                ctx.loader,
-                oneconfig,
-                fabricApi,
-                composeSlug(MODRINTH_COMPOSE),
-                ext.publishing.modrinth.requiredSlugs.get(),
-                ext.publishing.modrinth.optionalSlugs.get(),
-                kotlin,
-            )
-            mpp.modrinth {
-                projectId.set(targets.modrinth.projectId ?: PLACEHOLDER_ID)
-                accessToken.set(if (targets.dryRun) "" else targets.modrinth.token.orEmpty())
-                minecraftVersions.addAll(releases)
-                if (slugs.requires.isNotEmpty()) requires(*slugs.requires.toTypedArray())
-                if (slugs.optional.isNotEmpty()) optional(*slugs.optional.toTypedArray())
-            }
-        }
-
-        if (targets.curseforge.enabled && !ctx.isOrnithe) {
-            val slugs = PublishDependencies.curseforge(
-                ctx.loader,
-                oneconfig,
-                fabricApi,
-                composeSlug(CURSEFORGE_COMPOSE),
-                ext.publishing.curseforge.requiredSlugs.get(),
-                ext.publishing.curseforge.optionalSlugs.get(),
-                kotlin,
-            )
-            mpp.curseforge {
-                projectId.set(targets.curseforge.projectId ?: PLACEHOLDER_ID)
-                accessToken.set(if (targets.dryRun) "" else targets.curseforge.token.orEmpty())
-                minecraftVersions.addAll(releases)
-                client.set(true)
-                if (slugs.requires.isNotEmpty()) requires(*slugs.requires.toTypedArray())
-                if (slugs.optional.isNotEmpty()) optional(*slugs.optional.toTypedArray())
-            }
-        }
+        ModPublishSetup.platforms(
+            mpp,
+            PlatformInputs(
+                loader = ctx.loader,
+                minecraftVersions = ctx.propList("mod.mc_releases").ifEmpty { listOf(ctx.mcVersion) },
+                targets = targets,
+                oneconfig = ext.oneconfigEnabled.get(),
+                fabricApi = ext.fabricApi.get(),
+                kotlin = project.pluginManager.hasPlugin(KOTLIN_JVM),
+                modrinthCompose = composeSlug(MODRINTH_COMPOSE),
+                curseforgeCompose = composeSlug(CURSEFORGE_COMPOSE),
+                modrinth = ext.publishing.modrinth,
+                curseforge = ext.publishing.curseforge,
+            ),
+        )
     }
 
     private fun configureMaven(project: Project, ext: PolyfrostExtension, ctx: ModContext, platform: LoaderPlatform, forceDryRun: Boolean) {
@@ -268,18 +237,16 @@ object PublishFeature : Feature {
         PolyfrostMaven.logDryRuns(project, targets)
     }
 
-    fun reportDryRun(task: PublishModTask, targets: PublishTargets) = reportDryRun(task, targets.reasons)
     fun configureMavenRepositories(project: Project, ext: PolyfrostExtension, forceDryRun: Boolean): List<Pair<String, PolyfrostMaven.Target>> =
         PolyfrostMaven.configureRepositories(project, ext.publishing.mavenRepositories.get(), forceDryRun)
 
-    fun reportDryRun(task: PublishModTask, reasons: List<String>) {
+    fun reportDryRun(task: PublishModTask, reasons: List<String>, out: File) {
         if (!task.dryRun.get()) return
         val changelog = task.platform.changelog.get()
         task.logger.lifecycle(
             "Dry run (${reasons.joinToString("; ")}): ${task.path} would upload ${task.platform.displayName.get()} " +
                 "with this changelog:\n----\n$changelog\n----",
         )
-        val out = task.project.layout.buildDirectory.file("publishMods/${task.name}-changelog.md").get().asFile
         out.parentFile.mkdirs()
         out.writeText(changelog + "\n", Charsets.UTF_8)
     }

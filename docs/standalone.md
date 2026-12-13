@@ -3,7 +3,7 @@
 `org.polyfrost.mod` sets up everything for a Stonecutter mod: Loom or ModDevGradle, the checks and the release tasks. Two parts of it also work on their own:
 
 - `org.polyfrost.quality` gives any JVM project the same compiler checks, Detekt and formatting. Examples: PolyCompose's `:core` and `:compose-ui`, OneConfig's library modules, and OneConfig's Stonecutter trees, which keep their own Loom setup.
-- `org.polyfrost.release` gives a build the Keep a Changelog checks, `releasePreflight` and `tagRelease`, and hooks them into the mod-publish and Maven publish tasks it finds. The build keeps its own jar and its own `publishMods { }` setup. Example: OneConfig's `bootstrap/`.
+- `org.polyfrost.release` gives a build the Keep a Changelog checks, `releasePreflight` and `tagRelease`, and, through `polyfrost { publishing { } }`, the same Modrinth, CurseForge and Maven setup as mod nodes. The build keeps its own jar. Example: OneConfig's Minecraft nodes and library modules.
 
 Neither can sit on a project that also has `org.polyfrost.mod` or `org.polyfrost.mod.root`, because those already include them. The build fails and names the plugin to remove.
 
@@ -62,5 +62,37 @@ Apply it to the root project only. On any other project the build fails. It adds
 - `polyCheck`, `polyFix`, `polyCheckSource`, `polyFixSource` and `polyCheckReport` on the root, with the changelog checks in `polyCheckSource`.
 - In every project with the mod-publish plugin: each upload and `publishMods` depend on `releasePreflight`, and `publishMods { }` gets the changelog section as its changelog, the release type from the version, and the version itself, unless the project sets them. Without a section the changelog is "No changelog provided.". A dry-run upload prints the changelog it would send and writes it to `build/publishMods/<task>-changelog.md`.
 - In every project with `maven-publish`: each publish task depends on `releasePreflight`.
+- On every Stonecutter controller: `publishModrinth` and `publishCurseforge` run one node at a time, as in a mod, and `publishMods` runs the nodes' `publishMods`. Nodes that don't upload to a platform get an empty task with its name.
+
+### Publishing
+
+A project that uploads a jar, or publishes to repo.polyfrost.org, says so with `polyfrost { publishing { } }`. It needs `org.polyfrost.release` on the root project; without it the build fails.
+
+In a mod build, where the root has `org.polyfrost.mod.root`, a library subproject such as PolyCompose's `core` can use `publishing { mavenRepositories(...) }` as well. The mod nodes already upload the mod, so `loader` is not allowed there.
+
+```kotlin
+polyfrost {
+    publishing {
+        file = tasks.jar.flatMap { it.archiveFile }
+        loader = "fabric"
+        minecraftVersions("26.1", "26.1.1", "26.1.2")
+        modrinth { requires("polycompose") }
+        mavenRepositories("releases", "snapshots")
+    }
+}
+```
+
+| Member | Default | Meaning |
+|---|---|---|
+| `loader` | unset | `fabric`, `ornithe`, `neoforge` or `forge`. Setting it turns on Modrinth and CurseForge uploads for the project and applies the mod-publish plugin. Set it inside `publishing { }`, not later. |
+| `file` | unset | The jar to upload. Required with `loader`. |
+| `minecraftVersions(...)` | none | The Minecraft versions the jar runs on. Required with `loader`. |
+| `displayName` / `versionNumber` | as in mods | Templates with the tokens from [the DSL reference](dsl.md). `{mc}` is the first Minecraft version. `{id}` comes from `mod.id`, or else `modId`, or else the root project's name. `{name}` comes from `mod.name`, or else `{id}`. |
+| `releaseType` | from the version | `stable`, `beta` or `alpha`. |
+| `fabricApi` | `true` | Whether Fabric uploads require Fabric API. |
+| `modrinth { requires(...); optional(...) }`, `curseforge { ... }` | none | Extra dependencies, added to the automatic ones: Fabric API or OSL by loader, and Fabric Language Kotlin when the project has Kotlin. |
+| `mavenRepositories(...)` | `polyfrost` | The repo.polyfrost.org repositories that the project's `maven-publish` publications go to, as in mods. The build still creates its own publications. |
+
+Project IDs, tokens, dry runs and the forced dry run follow the same rules as mod nodes in [Releasing](releasing.md). Uploads with `loader` set always take their dry run from those rules. A project that applies the mod-publish plugin itself and configures `publishMods { }` by hand still works, with the checks above.
 
 The version comes from `mod.version` in `stonecutter.properties.toml` or `gradle.properties`, or else the root project's `version`. `publish.modrinth`, `publish.curseforge` and the tokens are read from the same places. When any of them is missing, `releasePreflight` is a dry run and only warns. `tagRelease` skips the tag when any upload in the build was a dry run, or when the build runs no upload and `releasePreflight` would be a dry run.
