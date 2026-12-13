@@ -153,7 +153,6 @@ object QualityFeature : Feature {
         }
         project.tasks.withType(JavaCompile::class.java).configureEach {
             val errorprone = (options as ExtensionAware).extensions.getByType(ErrorProneOptions::class.java)
-            errorprone.enabled.set(true)
             errorprone.disableWarningsInGeneratedCode.set(true)
             errorprone.errorproneArgs.addAll(args)
         }

@@ -20,9 +20,10 @@ class ErrorProneSettingsTest {
     private fun severityFlags(args: List<String>): List<String> = args.filter { it.startsWith("-Xep:") }
 
     @Test
-    fun `defaults turn the extra checks on as errors`() {
+    fun `defaults turn the extra checks on and DoNotCallSuggester off`() {
         assertEquals(
             listOf(
+                "-Xep:DoNotCallSuggester:OFF",
                 "-Xep:UnnecessarilyFullyQualified:ERROR",
                 "-Xep:MissingOverride:ERROR",
                 "-Xep:UnusedVariable:ERROR",

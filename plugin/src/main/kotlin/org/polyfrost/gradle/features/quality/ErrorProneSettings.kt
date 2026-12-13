@@ -13,6 +13,10 @@ object ErrorProneSettings {
         "StringCaseLocaleUsage",
     )
 
+    val disabledChecks: List<String> = listOf(
+        "DoNotCallSuggester",
+    )
+
     val mixinHandlerAnnotations: List<String> = listOf(
         "org.spongepowered.asm.mixin.Overwrite",
         "org.spongepowered.asm.mixin.injection.Inject",
@@ -30,6 +34,13 @@ object ErrorProneSettings {
         "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
     )
 
+    val reflectiveHandlerAnnotations: List<String> = listOf(
+        "org.polyfrost.oneconfig.api.commands.v1.factories.annotated.Handler",
+        "org.polyfrost.oneconfig.api.event.v1.invoke.impl.Subscribe",
+    )
+
+    private const val SHADOW = "org.spongepowered.asm.mixin.Shadow"
+
     const val ERROR = "ERROR"
     const val WARN = "WARN"
     const val OFF = "OFF"
@@ -46,6 +57,7 @@ object ErrorProneSettings {
             }
         }
         val result = linkedMapOf<String, String>()
+        disabledChecks.forEach { result[it] = OFF }
         extraChecks.forEach { result[it] = ERROR }
         errors.forEach { result[it] = ERROR }
         warnings.forEach { result[it] = WARN }
@@ -62,9 +74,9 @@ object ErrorProneSettings {
         warnOnly: Boolean,
     ): List<String> = buildList {
         severities(errors, warnings, disabled).forEach { (check, severity) -> add("-Xep:$check:$severity") }
-        val handlers = mixinHandlerAnnotations.joinToString(",")
+        val handlers = (mixinHandlerAnnotations + reflectiveHandlerAnnotations).joinToString(",")
         add("-XepOpt:UnusedMethod:ExemptingMethodAnnotations=$handlers")
-        add("-XepOpt:Unused:methodAnnotationsExemptingParameters=$handlers")
+        add("-XepOpt:Unused:methodAnnotationsExemptingParameters=$handlers,$SHADOW")
         if (modId != null) add("-XepOpt:Polyfrost:ModId=$modId")
         if (mcVersion != null) add("-XepOpt:Polyfrost:McVersion=$mcVersion")
         if (warnOnly) add("-XepAllErrorsAsWarnings")

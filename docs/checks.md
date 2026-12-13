@@ -44,10 +44,11 @@ Two more things depend on the environment, and `-Ppolyfrost.allNodes` does not c
 
 ## Quality
 
-Error Prone runs on every `JavaCompile`. Each node compiles with `--release <node Java>`. The compiler is the JDK running Gradle when that is Java 21 or newer and at least the node's Java, and an Adoptium JDK 25 toolchain otherwise. So Error Prone and mixin-lint also run on 1.20.1, which targets Java 17, while the game and tests still run on Java 17.
+Error Prone runs on the Java compile task of every source set (`compileJava`, `compileTestJava` and the rest), which is the Error Prone Gradle plugin's default. A `JavaCompile` task that belongs to no source set does not run it. Each node compiles with `--release <node Java>`. The compiler is the JDK running Gradle when that is Java 21 or newer and at least the node's Java, and an Adoptium JDK 25 toolchain otherwise. So Error Prone and mixin-lint also run on 1.20.1, which targets Java 17, while the game and tests still run on Java 17.
 
 - Default checks stay on. These are added as ERROR: `UnnecessarilyFullyQualified`, `MissingOverride`, `UnusedVariable`, `UnusedMethod`, `ReferenceEquality`, `DefaultCharset`, `StringCaseLocaleUsage`.
-- Mixin handler annotations are exempt from `UnusedMethod` and from unused-parameter checks: `@Inject`, `@ModifyArg`, `@ModifyArgs`, `@ModifyConstant`, `@ModifyVariable`, `@Redirect`, `@Overwrite` and the MixinExtras injectors.
+- `DoNotCallSuggester` is off. Static `@Accessor` and `@Invoker` stubs in mixin interfaces must throw, and `@DoNotCall` would break every caller. `lint { warn("DoNotCallSuggester") }` turns it back on.
+- Mixin handler annotations are exempt from `UnusedMethod` and from unused-parameter checks: `@Inject`, `@ModifyArg`, `@ModifyArgs`, `@ModifyConstant`, `@ModifyVariable`, `@Redirect`, `@Overwrite` and the MixinExtras injectors. So are OneConfig's command `@Handler` and event `@Subscribe` methods, which OneConfig calls through reflection. Nested `@Command` subcommand classes still trip `UnusedNestedClass`, which has no exemption option; suppress it on the class.
 - `mixin-lint` is on the `errorprone` path and `annotations` is `compileOnly`. The plugin passes `-XepOpt:Polyfrost:ModId=<mod.id>` and `-XepOpt:Polyfrost:McVersion=<mc>`.
 - Warnings in generated code are off.
 - `lint { error/warn/disable }` become `-Xep:<check>:<ERROR|WARN|OFF>`. A check listed under two of them fails the build.
