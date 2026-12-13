@@ -61,7 +61,7 @@ object PublishFeature : Feature {
             TOOL,
             Severity.WARNING,
             "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
-            "Set the project IDs in stonecutter.properties.toml and modrinth.token / curseforge.token in the user gradle.properties; an empty ID turns that platform off.",
+            "Set the project IDs in stonecutter.properties.toml and modrinth.token / curseforge.token (or publish.modrinth.token / publish.curseforge.token) in the user gradle.properties; an empty ID turns that platform off.",
         ),
         Rule(
             Release.GIT,

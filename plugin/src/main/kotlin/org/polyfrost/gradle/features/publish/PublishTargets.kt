@@ -14,18 +14,20 @@ data class PublishTargets(
         const val DRY_RUN_PROPERTY = "polyfrost.publish.dryRun"
         const val MODRINTH_TOKEN = "modrinth.token"
         const val CURSEFORGE_TOKEN = "curseforge.token"
+        const val LEGACY_MODRINTH_TOKEN = "publish.modrinth.token"
+        const val LEGACY_CURSEFORGE_TOKEN = "publish.curseforge.token"
 
         fun resolve(local: (String) -> String?, gradle: (String) -> String?, forceDryRun: Boolean): PublishTargets {
             val reasons = mutableListOf<String>()
             if (forceDryRun) reasons += "-P$DRY_RUN_PROPERTY=true is set"
-            val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, reasons)
-            val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, reasons)
+            val modrinth = target("modrinth", listOf(MODRINTH_TOKEN, LEGACY_MODRINTH_TOKEN), local, gradle, reasons)
+            val curseforge = target("curseforge", listOf(CURSEFORGE_TOKEN, LEGACY_CURSEFORGE_TOKEN), local, gradle, reasons)
             return PublishTargets(modrinth, curseforge, reasons.isNotEmpty(), reasons)
         }
 
         private fun target(
             platform: String,
-            tokenKey: String,
+            tokenKeys: List<String>,
             local: (String) -> String?,
             gradle: (String) -> String?,
             reasons: MutableList<String>,
@@ -33,9 +35,9 @@ data class PublishTargets(
             val key = "publish.$platform"
             val raw = local(key) ?: local("$key.id")
             if (raw != null && raw.isBlank()) return PublishTarget(false, null, null)
-            val token = gradle(tokenKey)?.takeIf(String::isNotBlank)
-            if (raw == null) reasons += "stonecutter.properties.toml has no $key"
-            if (token == null) reasons += "the Gradle property $tokenKey is not set"
+            val token = tokenKeys.firstNotNullOfOrNull(gradle)?.takeIf(String::isNotBlank)
+            if (raw == null) reasons += "$key is not set in stonecutter.properties.toml or gradle.properties"
+            if (token == null) reasons += "the Gradle property ${tokenKeys.first()} is not set"
             return PublishTarget(true, raw?.trim(), token)
         }
     }

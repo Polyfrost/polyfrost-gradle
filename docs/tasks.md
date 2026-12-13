@@ -109,7 +109,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.maven.url` | `https://repo.polyfrost.org/releases` | Maven target. A `file:` URL publishes there without credentials and is never a dry run. |
 | `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
 | `autoWorld` | unset | Dev runs join this singleplayer world. |
-| `modrinth.token` / `curseforge.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. |
+| `modrinth.token` / `curseforge.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. The older names `publish.modrinth.token` / `publish.curseforge.token` are read when these are not set. |
 | `polyfrostRepoUsername` / `polyfrostRepoToken` | unset | repo.polyfrost.org credentials. |
 | `publish.modrinth.compose-bundle` / `publish.curseforge.compose-bundle.slug` | unset | Compose bundle slug to require, when the Compose compiler plugin is applied. |
 | `kotlin.daemon.jvmargs` | the Gradle daemon's `-Xmx`, or `-Xmx4G` | JVM arguments for the Kotlin daemon. The plugin swaps any garbage collector flag in it for its own G1 flags. |

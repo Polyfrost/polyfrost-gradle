@@ -47,7 +47,7 @@ What happens in step 7:
 
 Dry runs:
 
-- Modrinth and CurseForge are a dry run when either project ID is missing, either token is missing, or `-Ppolyfrost.publish.dryRun` is set. An empty ID turns that platform off instead.
+- Modrinth and CurseForge are a dry run when either project ID is missing, either token is missing, or `-Ppolyfrost.publish.dryRun` is set. An empty ID turns that platform off instead. The tokens are the Gradle properties `modrinth.token` and `curseforge.token`. The older names `publish.modrinth.token` and `publish.curseforge.token` work too, and are read only when the new name is not set at all. A new name set to an empty value counts as a missing token.
 - 1.8.9 (Ornithe) is Modrinth-only. CurseForge has no Ornithe loader.
 - Maven is a dry run when `polyfrostRepoUsername` or `polyfrostRepoToken` is missing, or `-Ppolyfrost.publish.dryRun` is set. A dry run publishes into root `build/polyfrost-maven-dry-run/`. A `file:` URL in `-Ppolyfrost.maven.url` is never a dry run. A Maven dry run does not stop `tagRelease`.
 
