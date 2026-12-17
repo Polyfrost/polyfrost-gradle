@@ -58,7 +58,15 @@ object ValidationRules {
         TOOL,
         Severity.ERROR,
         "A class annotated with @Mixin is not listed in any mixin config that fabric.mod.json loads, so it never applies.",
-        "Add the class name, relative to the config's \"package\", to \"mixins\", \"client\" or \"server\" in a mixin config listed in fabric.mod.json.",
+        "Move the class into the package of a mixin config that fabric.mod.json loads, or name that config with @MixinEnvironment, so Fletching Table registers it.",
+    )
+
+    val mixinListed = Rule(
+        "validation.mixin-listed",
+        TOOL,
+        Severity.ERROR,
+        "A mixin config in src/main/resources lists classes, but Fletching Table registers every @Mixin class compiled for each node.",
+        "Empty the \"mixins\", \"client\" and \"server\" arrays, delete stub classes and versioned entries that only served the list, and use @MixinEnvironment or @MixinIgnore where the package alone does not pick the right config.",
     )
 
     val mixinMissingClass = Rule(
@@ -179,6 +187,7 @@ object ValidationRules {
         mixinCompatibilityLevel,
         mixinMinVersion,
         mixinUnlisted,
+        mixinListed,
         mixinMissingClass,
         accessWidener,
         modJsonFields,

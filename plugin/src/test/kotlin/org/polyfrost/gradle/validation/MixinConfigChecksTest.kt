@@ -19,6 +19,23 @@ class MixinConfigChecksTest {
     }
 
     @Test
+    fun `class lists in a source config fail because Fletching Table registers mixins`() {
+        val text = """
+            {
+              "package": "a.mixin",
+              "mixins": [],
+              "client": [
+                "FooMixin"
+              ],
+              "server": []
+            }
+        """.trimIndent()
+        val problems = MixinConfigChecks.listed("src/main/resources/mixins.a.json", text)
+        Fixtures.assertRules(listOf(ValidationRules.mixinListed), problems)
+        assertEquals(4, problems.single().line)
+    }
+
+    @Test
     fun `a strict config passes`() {
         assertEquals(emptyList<Problem>(), run("valid.json"))
     }

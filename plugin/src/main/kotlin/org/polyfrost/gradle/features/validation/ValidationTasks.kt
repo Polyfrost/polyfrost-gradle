@@ -115,15 +115,21 @@ abstract class ValidateMixinConfigs : ValidationTask() {
     @get:Input
     abstract val optionalConfigs: SetProperty<String>
 
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceConfigs: ConfigurableFileCollection
+
     override fun problems(): List<Problem> {
         val doc = modJsonDocument() ?: return emptyList()
         val optional = optionalConfigs.get()
+        val sources = sourceConfigs.files.associateBy { it.name }
         return MixinConfigChecks.configsOf(doc.value).distinct().flatMap { name ->
             val file = resource(name)
+            val listed = sources[name]?.let { MixinConfigChecks.listed(resourcePath(name), it.readText(Charsets.UTF_8)) }.orEmpty()
             if (!file.isFile) {
-                emptyList()
+                listed
             } else {
-                MixinConfigChecks.check(resourcePath(name), file.readText(Charsets.UTF_8), requiredJava.get(), name in optional)
+                MixinConfigChecks.check(resourcePath(name), file.readText(Charsets.UTF_8), requiredJava.get(), name in optional) + listed
             }
         }
     }

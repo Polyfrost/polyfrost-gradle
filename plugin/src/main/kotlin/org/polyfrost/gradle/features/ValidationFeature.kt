@@ -136,6 +136,7 @@ object ValidationFeature : Feature {
         register("validateMixinConfigs", ValidateMixinConfigs::class.java, "Checks the settings of every mixin config fabric.mod.json loads.") {
             requiredJava.set(ctx.requiredJava.majorVersion.toInt())
             optionalConfigs.set(ext.modJson.optionalMixinConfigs)
+            sourceConfigs.from(project.rootProject.fileTree("src/main/resources") { include("*.json") })
         }
         register("validateMixins", ValidateMixins::class.java, "Checks that every @Mixin class is listed in a mixin config and every listed class exists.") {
             this.classes.from(classes)

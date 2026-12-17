@@ -68,5 +68,25 @@ object MixinConfigChecks {
         return problems
     }
 
+    /**
+     * Flags class lists in a source mixin config, since Fletching Table fills them in from the compiled classes.
+     */
+    fun listed(file: String, text: String): List<Problem> {
+        val doc = try {
+            StrictJson.parse(text, allowComments = true)
+        } catch (_: JsonSyntaxException) {
+            return emptyList()
+        }
+        val root = doc.value as? Map<*, *> ?: return emptyList()
+        return listOf("mixins", "client", "server").filter { (root[it] as? List<*>).orEmpty().isNotEmpty() }.map { side ->
+            Problem(
+                ValidationRules.mixinListed,
+                file,
+                doc.lineOf(side) ?: 1,
+                "Mixin config ${name(file)} lists classes under \"$side\", but Fletching Table adds every @Mixin class compiled for the node.",
+            )
+        }
+    }
+
     private fun name(file: String): String = file.substringAfterLast('/')
 }
