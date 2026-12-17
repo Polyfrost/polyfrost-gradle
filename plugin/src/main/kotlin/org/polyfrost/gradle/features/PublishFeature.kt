@@ -126,6 +126,7 @@ object PublishFeature : Feature {
 
         mpp.dryRun.set(targets.dryRun)
         mpp.file.set(platform.modJar(project).flatMap { it.archiveFile })
+        mpp.additionalFiles.from(platform.modSourcesJar(project).flatMap { it.archiveFile })
         val nameTokens = project.provider { ReleaseNames.values(ctx) }
         mpp.displayName.set(ext.publishing.displayName.zip(nameTokens) { template, values -> ReleaseNames.render(template, values, "displayName") })
         mpp.version.set(ext.publishing.versionNumber.zip(nameTokens) { template, values -> ReleaseNames.render(template, values, "versionNumber") })

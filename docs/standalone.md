@@ -86,6 +86,7 @@ polyfrost {
 |---|---|---|
 | `loader` | unset | `fabric`, `ornithe`, `neoforge` or `forge`. Setting it turns on Modrinth and CurseForge uploads for the project and applies the mod-publish plugin. Set it inside `publishing { }`, not later. |
 | `file` | unset | The jar to upload. Required with `loader`. |
+| `sourcesFile` | unset | A sources jar to upload next to `file` on every platform. |
 | `minecraftVersions(...)` | none | The Minecraft versions the jar runs on. Required with `loader`. |
 | `displayName` / `versionNumber` | as in mods | Templates with the tokens from [the DSL reference](dsl.md). `{mc}` is the first Minecraft version. `{id}` comes from `mod.id`, or else `modId`, or else the root project's name. `{name}` comes from `mod.name`, or else `{id}`. |
 | `releaseType` | from the version | `stable`, `beta` or `alpha`. |

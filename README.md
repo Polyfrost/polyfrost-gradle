@@ -80,7 +80,7 @@ Fabric and Ornithe nodes also get a generated `MixinTest` that audits each mixin
 
 ## Releasing
 
-Changelogs follow Keep a Changelog. `patchChangelog` turns `[Unreleased]` into the new version, and `publishMods tagRelease` uploads to Modrinth and CurseForge and tags `v<version>` in git (tags only, no GitHub releases). Before anything uploads, `releasePreflight` checks for a clean tree, a commit pushed to the default branch, an unused tag and a dated changelog section. A missing ID or token turns the whole thing into a dry run, and `-Ppolyfrost.publish.dryRun` does the same on purpose.
+Changelogs follow Keep a Changelog. `patchChangelog` turns `[Unreleased]` into the new version, and `publishMods tagRelease` uploads the jars and sources jars to Modrinth and CurseForge and tags `v<version>` in git (tags only, no GitHub releases). Before anything uploads, `releasePreflight` checks for a clean tree, a commit pushed to the default branch, an unused tag and a dated changelog section. A missing ID or token turns the whole thing into a dry run, and `-Ppolyfrost.publish.dryRun` does the same on purpose.
 
 Beta builds are for testers. `-Ppolyfrost.beta=true` gives a `-beta` version and a `<modid>-build.properties` file the mod can read at runtime, for things like a staging backend. A beta build can never be released.
 

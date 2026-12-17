@@ -21,6 +21,7 @@ import org.polyfrost.gradle.features.publish.ReleaseTypes
 
 abstract class StandalonePublishingSpec @Inject constructor(objects: ObjectFactory) {
     val file: RegularFileProperty = objects.fileProperty()
+    val sourcesFile: RegularFileProperty = objects.fileProperty()
     val loader: Property<String> = objects.property(String::class.java)
     val minecraftVersions: ListProperty<String> = objects.listProperty(String::class.java)
     val displayName: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_NAME)
@@ -107,6 +108,7 @@ object StandalonePublishing {
 
         mpp.dryRun.set(targets.dryRun)
         mpp.file.set(spec.file)
+        if (spec.sourcesFile.isPresent) mpp.additionalFiles.from(spec.sourcesFile)
         mpp.displayName.set(ReleaseNames.renderIn(spec.displayName.get(), values, "publishing { displayName }"))
         mpp.version.set(ReleaseNames.renderIn(spec.versionNumber.get(), values, "publishing { versionNumber }"))
         spec.releaseType.orNull?.let { type ->
