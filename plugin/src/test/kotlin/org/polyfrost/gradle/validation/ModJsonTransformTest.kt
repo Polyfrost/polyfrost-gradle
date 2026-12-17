@@ -25,8 +25,7 @@ class ModJsonTransformTest {
         "fabric" to LoaderEntries(depends = mapOf("fabric-api" to "*")),
     )
 
-    @Suppress("UNCHECKED_CAST")
-    private fun depends(json: String) = (StrictJson.parse(json).value as Map<String, Any?>)["depends"] as Map<String, Any?>
+    private fun depends(json: String) = root(json)["depends"] as Map<*, *>
 
     private fun root(json: String) = StrictJson.parse(json).value as Map<*, *>
 

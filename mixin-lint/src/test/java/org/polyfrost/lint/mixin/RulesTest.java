@@ -101,7 +101,7 @@ class RulesTest {
     }
 
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation") // MixinNames still has to match the deprecated v1 WrapWithCondition
     void namesMatchTheMixinClasspath() {
         Map<String, Class<?>> expected = new LinkedHashMap<>();
         expected.put(MixinNames.MIXIN, Mixin.class);
