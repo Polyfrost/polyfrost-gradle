@@ -15,7 +15,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
         summary = "@Redirect breaks every other mod's injection into the same call. Use @WrapOperation instead.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.Redirect.class)
 public final class NoRedirect extends BugChecker implements MethodTreeMatcher {
     static final String MESSAGE = "@Redirect breaks other mods' injections into the same call, and only one mod can"
             + " redirect it. Use @WrapOperation instead, take an Operation<...> original parameter, and call"

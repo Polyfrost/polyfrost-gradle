@@ -16,7 +16,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " @ModifyArg injectors instead.",
         severity = SeverityLevel.WARNING,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.ModifyArgs.class)
 public final class ModifyArgs extends BugChecker implements MethodTreeMatcher {
     static final String MESSAGE = "@ModifyArgs allocates an Args array on every call and loses the argument types."
             + " Use one @ModifyArg per argument you change instead, with index = <argument position>.";

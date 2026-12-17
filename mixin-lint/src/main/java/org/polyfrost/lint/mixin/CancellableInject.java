@@ -44,12 +44,12 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " part way through; use @WrapMethod to replace it.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.CancellableInject.class)
 public final class CancellableInject extends BugChecker implements MethodTreeMatcher {
     static final String ALWAYS_MESSAGE = "This @Inject cancels at HEAD on every call, so it replaces the whole"
             + " method and every other mod's injection into it is skipped. Use @WrapMethod instead and call"
             + " original.call(...) on the paths that keep the method. To replace it on every call, add"
-            + " @AllowInjector(reason = ...) to the @WrapMethod handler.";
+            + " @AllowInjector.OriginalCall(reason = ...) to the @WrapMethod handler.";
     static final String SOMETIMES_MESSAGE = "Cancelling stops the rest of the target method, so injections from"
             + " other mods after this point never run. Only cancel when you must stop the method at a point in the"
             + " middle. To skip or replace a call or a result, use @WrapOperation, @WrapWithCondition,"

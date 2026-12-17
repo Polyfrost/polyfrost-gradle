@@ -31,7 +31,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " implementations need the prefix.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.MixinMemberPrefix.class)
 public final class MixinMemberPrefix extends BugChecker implements MethodTreeMatcher, VariableTreeMatcher {
     private final Optional<String> modId;
 

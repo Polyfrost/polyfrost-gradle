@@ -22,7 +22,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " 26.1). Use ordinal or argsOnly instead.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.NamedLocalOnObfuscated.class)
 public final class NamedLocalOnObfuscated extends BugChecker implements MethodTreeMatcher {
     private final Optional<McVersion> version;
 

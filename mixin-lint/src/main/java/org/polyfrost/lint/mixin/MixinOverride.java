@@ -24,7 +24,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " parent method and check instanceof instead.",
         severity = SeverityLevel.WARNING,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.MixinOverride.class)
 public final class MixinOverride extends BugChecker implements MethodTreeMatcher {
     @Override
     public Description matchMethod(MethodTree tree, VisitorState state) {

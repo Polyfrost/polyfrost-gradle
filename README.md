@@ -8,7 +8,7 @@ The full reference, with every option, task and rule, starts at [docs/README.md]
 
 - `plugin/` has five Gradle plugins. `org.polyfrost.mod.settings` goes in `settings.gradle.kts`, `org.polyfrost.mod.root` in `stonecutter.gradle.kts` and `org.polyfrost.mod` on each version node. `org.polyfrost.quality` and `org.polyfrost.release` bring the checks and the release flow to builds that don't use the mod plugin (see [Quality and release without the mod plugin](docs/standalone.md)).
 - `mixin-lint/` is a set of Error Prone checks for mixins.
-- `annotations/` holds `@AllowInjector`, for the rare injector that has a real reason to break a mixin-lint rule.
+- `annotations/` holds `@AllowInjector.<Check>`, for the rare injector that has a real reason to break one mixin-lint rule.
 
 The three projects share the version in `VERSION` and are published to repo.polyfrost.org.
 

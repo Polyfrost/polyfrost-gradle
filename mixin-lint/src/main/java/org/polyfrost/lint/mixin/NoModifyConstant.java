@@ -35,7 +35,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " @At(value = \"CONSTANT\", args = ...) instead.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.ModifyConstant.class)
 public final class NoModifyConstant extends BugChecker implements MethodTreeMatcher {
     static final String MESSAGE = "@ModifyConstant does not chain with other mods that change the same value. Use"
             + " @ModifyExpressionValue with @At(value = \"CONSTANT\", args = \"intValue=5\") instead (or floatValue,"

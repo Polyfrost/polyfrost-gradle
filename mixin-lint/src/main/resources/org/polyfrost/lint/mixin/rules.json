@@ -56,7 +56,7 @@
   {
     "id": "AllowInjectorReason",
     "severity": "ERROR",
-    "summary": "@AllowInjector needs a reason. @AllowInjector turns off every other mixin-lint check on the class, method or field it marks; @SuppressWarnings does not.",
-    "fix": "Write why the safer injector does not work here, e.g. @AllowInjector(reason = \"Other mods must not see this call, so it cannot be wrapped\")."
+    "summary": "@AllowInjector.<Check> needs a reason of at most 100 characters. Each @AllowInjector.<Check> turns off only that check on the method or field it marks; @SuppressWarnings does not.",
+    "fix": "Name the one fact that rules out the safer option, e.g. @AllowInjector.Redirect(reason = \"Other mods must not see this call\")."
   }
 ]

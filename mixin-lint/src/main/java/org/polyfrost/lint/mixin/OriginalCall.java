@@ -19,7 +19,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
                 + " at most once on each path.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.OriginalCall.class)
 public final class OriginalCall extends BugChecker implements MethodTreeMatcher {
     static final String NEVER_MESSAGE = "This handler never calls original.call(...), so the wrapped code and every"
             + " other mod's wrapper around it never run. Call original.call(...) on at least one path. To skip"

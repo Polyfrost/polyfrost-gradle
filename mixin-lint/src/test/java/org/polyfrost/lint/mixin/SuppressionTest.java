@@ -15,39 +15,39 @@ class SuppressionTest {
 
     static Stream<Arguments> violations() {
         return Stream.of(
-                Arguments.of(NoRedirect.class, """
+                Arguments.of(NoRedirect.class, "Redirect", """
                         @Redirect(method = "run", at = @At(value = "INVOKE", target = "Ltest/Target;helper()V"))
                         private void testmod$skip(Target self) {}
                         """),
-                Arguments.of(NoOverwrite.class, """
+                Arguments.of(NoOverwrite.class, "Overwrite", """
                         @Overwrite
                         public String name() { return "b"; }
                         """),
-                Arguments.of(NoModifyConstant.class, """
+                Arguments.of(NoModifyConstant.class, "ModifyConstant", """
                         @ModifyConstant(method = "compute", constant = @Constant(intValue = 5))
                         private int testmod$five(int original) { return original; }
                         """),
-                Arguments.of(CancellableInject.class, """
+                Arguments.of(CancellableInject.class, "CancellableInject", """
                         @Inject(method = "run", at = @At("HEAD"), cancellable = true)
                         private void testmod$skip(CallbackInfo ci) { ci.cancel(); }
                         """),
-                Arguments.of(ModifyArgs.class, """
+                Arguments.of(ModifyArgs.class, "ModifyArgs", """
                         @ModifyArgs(method = "step", at = @At(value = "INVOKE", target = "Ltest/Target;move(II)V"))
                         private void testmod$move(Args args) {}
                         """),
-                Arguments.of(MixinMemberPrefix.class, """
+                Arguments.of(MixinMemberPrefix.class, "MixinMemberPrefix", """
                         @Inject(method = "run", at = @At("HEAD"))
                         private void onRun(CallbackInfo ci) {}
                         """),
-                Arguments.of(OriginalCall.class, """
+                Arguments.of(OriginalCall.class, "OriginalCall", """
                         @WrapMethod(method = "compute")
                         private int testmod$never(int x, Operation<Integer> original) { return x; }
                         """),
-                Arguments.of(NamedLocalOnObfuscated.class, """
+                Arguments.of(NamedLocalOnObfuscated.class, "NamedLocalOnObfuscated", """
                         @ModifyVariable(method = "compute", at = @At("TAIL"), name = "y")
                         private int testmod$y(int y) { return y; }
                         """),
-                Arguments.of(MixinOverride.class, """
+                Arguments.of(MixinOverride.class, "MixinOverride", """
                         @Override
                         public void render() {}
                         """));
@@ -64,7 +64,7 @@ class SuppressionTest {
 
     @ParameterizedTest
     @MethodSource("violations")
-    void isReportedWithoutSuppression(Class<? extends BugChecker> checker, String member) {
+    void isReportedWithoutSuppression(Class<? extends BugChecker> checker, String allow, String member) {
         helper(checker)
                 .addSourceLines("test/TargetMixin.java", source("", BUG, member))
                 .doTest();
@@ -72,27 +72,27 @@ class SuppressionTest {
 
     @ParameterizedTest
     @MethodSource("violations")
-    void allowInjectorOnTheMemberSuppresses(Class<? extends BugChecker> checker, String member) {
+    void itsOwnAllowInjectorSuppresses(Class<? extends BugChecker> checker, String allow, String member) {
         helper(checker)
                 .addSourceLines("test/TargetMixin.java",
-                        source("", "@AllowInjector(reason = \"Needed for this test\")", member))
+                        source("", "@AllowInjector." + allow + "(reason = \"Needed for this test\")", member))
                 .expectNoDiagnostics()
                 .doTest();
     }
 
     @ParameterizedTest
     @MethodSource("violations")
-    void allowInjectorOnTheClassSuppresses(Class<? extends BugChecker> checker, String member) {
+    void anotherChecksAllowInjectorDoesNotSuppress(Class<? extends BugChecker> checker, String allow, String member) {
+        String other = allow.equals("Redirect") ? "Overwrite" : "Redirect";
         helper(checker)
                 .addSourceLines("test/TargetMixin.java",
-                        source("@AllowInjector(reason = \"Needed for this test\")", "", member))
-                .expectNoDiagnostics()
+                        source("", "@AllowInjector." + other + "(reason = \"Needed for this test\")\n" + BUG, member))
                 .doTest();
     }
 
     @ParameterizedTest
     @MethodSource("violations")
-    void suppressWarningsDoesNotSuppress(Class<? extends BugChecker> checker, String member) {
+    void suppressWarningsDoesNotSuppress(Class<? extends BugChecker> checker, String allow, String member) {
         String name = checker.getSimpleName();
         helper(checker)
                 .addSourceLines("test/TargetMixin.java", source(
@@ -105,7 +105,7 @@ class SuppressionTest {
     @Test
     void allowInjectorOnAFieldSuppresses() {
         helper(MixinMemberPrefix.class)
-                .addSourceLines("test/TargetMixin.java", source("", "@AllowInjector(reason = \"Needed for this test\")",
+                .addSourceLines("test/TargetMixin.java", source("", "@AllowInjector.MixinMemberPrefix(reason = \"Needed for this test\")",
                         "private int counter;\n"))
                 .expectNoDiagnostics()
                 .doTest();

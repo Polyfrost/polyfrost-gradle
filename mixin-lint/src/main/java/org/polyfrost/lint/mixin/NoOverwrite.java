@@ -15,7 +15,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
         summary = "@Overwrite replaces the whole target method. Use @WrapMethod instead.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
-        suppressionAnnotations = AllowInjector.class)
+        suppressionAnnotations = AllowInjector.Overwrite.class)
 public final class NoOverwrite extends BugChecker implements MethodTreeMatcher {
     static final String MESSAGE = "@Overwrite replaces the whole target method, so every other mod's injection into"
             + " it fails or is lost. Use @WrapMethod instead and call original.call(...) to keep the original"

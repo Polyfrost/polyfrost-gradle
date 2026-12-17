@@ -10,7 +10,7 @@ The full reference for polyfrost-gradle. The [README](../README.md) has the shor
 - [Tasks and Gradle properties](tasks.md): every task, `-P` property and environment variable
 - [Checks](checks.md): check tiers, reports, quality, validation, formatting and tests
 - [API and integrations](api.md): the `api` source set and `integration(...)`
-- [mixin-lint](mixin-lint.md): the mixin checks and `@AllowInjector`
+- [mixin-lint](mixin-lint.md): the mixin checks and `@AllowInjector.<Check>`
 - [Releasing](releasing.md): changelogs, the release steps and beta builds
 - [Quality and release without the mod plugin](standalone.md): `org.polyfrost.quality` and `org.polyfrost.release` for libraries, plain subprojects and builds with their own Loom setup
 - [CI](ci.md): the reusable mod workflow and this repo's own CI
@@ -22,7 +22,7 @@ The repo is an umbrella build. Each subdirectory is its own Gradle build, with i
 
 | Directory | Artifact | What it is |
 |---|---|---|
-| `annotations/` | `org.polyfrost.gradle:annotations` | `@AllowInjector(reason = ...)`, Java 8, SOURCE retention. |
+| `annotations/` | `org.polyfrost.gradle:annotations` | `@AllowInjector.<Check>(reason = ...)`, Java 8, SOURCE retention. |
 | `mixin-lint/` | `org.polyfrost.gradle:mixin-lint` | Custom Error Prone checks for mixins, Java 21. |
 | `plugin/` | `org.polyfrost.gradle:plugin` | The Gradle plugins, Kotlin, built with a Java 25 toolchain. |
 
