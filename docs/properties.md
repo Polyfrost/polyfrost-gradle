@@ -73,6 +73,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.compose_rules` | mod or catalog | Compose Detekt rules. |
 | `publish.modrinth` (or `publish.modrinth.id`) | mod only | Modrinth project ID. An empty value turns Modrinth off. |
 | `publish.curseforge` (or `publish.curseforge.id`) | mod only | CurseForge project ID. An empty value turns CurseForge off. |
+| `publish.github` | mod only | GitHub repository for the release, as `owner/name`. Unset means the repository `origin` points at. An empty value turns GitHub off. |
 | `integration.<modid>` | mod or catalog | Version of a mod used with `integration(...)`. |
 
 `loomx.loom_version` is rejected (rule `core.pinned-loom`), in `stonecutter.properties.toml` and in Gradle properties. The plugin ships Fabric Loom `1.19.7`. To change Loom, update the plugin.

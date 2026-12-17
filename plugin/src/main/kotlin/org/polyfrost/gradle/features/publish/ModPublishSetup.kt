@@ -2,6 +2,8 @@ package org.polyfrost.gradle.features.publish
 
 import me.modmuss50.mpp.ModPublishExtension
 import org.gradle.api.Project
+import org.gradle.api.Task
+import org.gradle.api.tasks.TaskProvider
 import org.polyfrost.gradle.ModLoader
 import org.polyfrost.gradle.PlatformSpec
 
@@ -16,11 +18,13 @@ data class PlatformInputs(
     val curseforgeCompose: String?,
     val modrinth: PlatformSpec,
     val curseforge: PlatformSpec,
+    val githubParent: TaskProvider<Task>?,
 )
 
 object ModPublishSetup {
     const val PUBLISH_MODRINTH = "publishModrinth"
     const val PUBLISH_CURSEFORGE = "publishCurseforge"
+    const val PUBLISH_GITHUB = GithubRelease.TASK
     private const val PLACEHOLDER_ID = "dry-run"
 
     fun platforms(mpp: ModPublishExtension, inputs: PlatformInputs) {
@@ -61,6 +65,14 @@ object ModPublishSetup {
                 client.set(true)
                 if (slugs.requires.isNotEmpty()) requires(*slugs.requires.toTypedArray())
                 if (slugs.optional.isNotEmpty()) optional(*slugs.optional.toTypedArray())
+            }
+        }
+
+        val githubParent = inputs.githubParent
+        if (targets.github.enabled && githubParent != null) {
+            mpp.github {
+                accessToken.set(if (targets.dryRun) "" else targets.github.token.orEmpty())
+                parent(githubParent)
             }
         }
     }

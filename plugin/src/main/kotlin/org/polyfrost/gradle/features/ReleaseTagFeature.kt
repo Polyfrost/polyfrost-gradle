@@ -44,7 +44,7 @@ object ReleaseTagFeature : Feature {
             group = "publishing"
             description = "Creates the annotated tag v<mod.version> with the changelog section and pushes only that tag to origin."
             dependsOn(Release.PREFLIGHT_TASK)
-            mustRunAfter(Callable { PublishFeature.publishTasks(project) })
+            mustRunAfter(Callable { PublishFeature.publishTasks(project).filter(PublishFeature::isTagGated) })
             notCompatibleWithConfigurationCache("tagRelease checks how this build's upload tasks ended before it tags.")
             doLast {
                 val version = modVersion()
@@ -61,8 +61,10 @@ object ReleaseTagFeature : Feature {
                     return@doLast
                 }
                 val failed = graph.allTasks.filter {
-                    PublishFeature.isPublishTask(it) && (it.state.failure != null || !it.state.executed) ||
-                        (it is PublishModTask || it is PublishToMavenRepository) && it.state.skipped
+                    PublishFeature.isTagGated(it) && (
+                        it.state.failure != null || !it.state.executed ||
+                            (it is PublishModTask || it is PublishToMavenRepository) && it.state.skipped
+                        )
                 }
                 if (failed.isNotEmpty()) {
                     throw GradleException(

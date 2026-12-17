@@ -55,7 +55,7 @@ These fail with a message that says how to fix them:
 | `api()` | off | Sets up the `src/api` source set. See [API and integrations](api.md). |
 | `integration(modid, optional = false)` | none | Compiles against another mod's API. See [API and integrations](api.md). |
 | `modJson { }` | empty | Loader-conditional `fabric.mod.json` entries and extra expand properties. |
-| `publishing { }` | see below | Modrinth, CurseForge and Maven publishing. |
+| `publishing { }` | see below | Modrinth, CurseForge, GitHub and Maven publishing. |
 | `lint { }` | see below | Error Prone severities and warnings-as-errors switches. |
 | `tests { }` | see below | Generated tests. |
 | `prop(key)` / `propOrNull(key)` | none | Reads a value for this node the same way the plugin does. In `stonecutter.properties.toml` it tries the `["<node>"]` table, then the `["<minecraft version>"]` table, then the loader table (`[fabric]`, `[ornithe]`, `[neoforge]` or `[forge]`), then Stonecutter's own property lookup for the node, then the top level of the file. Only when all of those miss does it read the plugin's catalog, in the same table order and then the catalog's top level. `prop` fails with the key and node name when there is no value. Use it for the mod's own `deps.*` keys. |

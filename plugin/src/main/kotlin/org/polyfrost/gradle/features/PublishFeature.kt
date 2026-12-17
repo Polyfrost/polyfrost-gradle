@@ -21,6 +21,7 @@ import org.polyfrost.gradle.features.beta.BetaBuild
 import org.polyfrost.gradle.features.loader.LoaderPlatform
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
 import org.polyfrost.gradle.features.publish.ChangelogSections
+import org.polyfrost.gradle.features.publish.GithubRelease
 import org.polyfrost.gradle.features.publish.ModPublishSetup
 import org.polyfrost.gradle.features.publish.PlatformInputs
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
@@ -39,6 +40,7 @@ object PublishFeature : Feature {
     const val PUBLISH_MODS = "publishMods"
     const val PUBLISH_MODRINTH = ModPublishSetup.PUBLISH_MODRINTH
     const val PUBLISH_CURSEFORGE = ModPublishSetup.PUBLISH_CURSEFORGE
+    const val PUBLISH_GITHUB = ModPublishSetup.PUBLISH_GITHUB
     const val MAVEN_PUBLICATION = "mod"
     const val DRY_RUN_RULE = "publish.dry-run"
     private const val NO_CHANGELOG = "No changelog provided."
@@ -63,8 +65,8 @@ object PublishFeature : Feature {
             DRY_RUN_RULE,
             TOOL,
             Severity.WARNING,
-            "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
-            "Set the project IDs in stonecutter.properties.toml and modrinth.token / curseforge.token (or publish.modrinth.token / publish.curseforge.token) in the user gradle.properties; an empty ID turns that platform off.",
+            "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, publish.github is missing and origin is not on GitHub, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
+            "Set the project IDs in stonecutter.properties.toml and modrinth.token / curseforge.token / github.token (or publish.modrinth.token / publish.curseforge.token) in the user gradle.properties; an empty ID turns that platform off.",
         ),
         Rule(
             Release.GIT,
@@ -115,6 +117,8 @@ object PublishFeature : Feature {
 
     fun publishTasks(root: Project): List<Task> =
         root.allprojects.flatMap { node -> node.tasks.matching(::isPublishTask).toList() }
+
+    fun isTagGated(task: Task): Boolean = isPublishTask(task) && task.name != PUBLISH_MODS && !GithubRelease.isUpload(task)
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         project.pluginManager.apply(MppPlugin::class.java)
@@ -171,7 +175,11 @@ object PublishFeature : Feature {
             order(PUBLISH_MODRINTH)
             order(PUBLISH_CURSEFORGE)
         }
-        registerPreflight(project, { Release.modVersion(project) }, Release.releaseLookup(project))
+        val lookup = Release.releaseLookup(project)
+        registerPreflight(project, { Release.modVersion(project) }, lookup)
+        GithubRelease.registerParent(project, Release.targets(project, lookup), { Release.modVersion(project) }) {
+            lookup("mod.name") ?: lookup("mod.id") ?: project.name
+        }
         gateMavenPublishing(project)
     }
 
@@ -285,6 +293,7 @@ object PublishFeature : Feature {
                 curseforgeCompose = composeSlug(CURSEFORGE_COMPOSE),
                 modrinth = ext.publishing.modrinth,
                 curseforge = ext.publishing.curseforge,
+                githubParent = GithubRelease.parent(project),
             ),
         )
     }

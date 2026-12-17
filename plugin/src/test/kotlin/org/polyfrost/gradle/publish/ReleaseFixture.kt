@@ -112,7 +112,7 @@ class ReleaseFixture(root: File) {
     companion object {
         const val TOKEN = "-Pmodrinth.token=fake-token"
 
-        const val REAL_PUBLISH = "publish.modrinth = \"abcdefgh\"\npublish.curseforge = \"\""
+        const val REAL_PUBLISH = "publish.modrinth = \"abcdefgh\"\npublish.curseforge = \"\"\npublish.github = \"\""
 
         val CHANGELOG = """
             # Changelog

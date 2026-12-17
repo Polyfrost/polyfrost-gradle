@@ -89,7 +89,11 @@ class PolyfrostReleasePlugin : Plugin<Project> {
             }
         }
         val dryRunReasons = publisher.provider {
-            if (StandalonePublishing.isManaged(publisher)) StandalonePublishing.dryRunReasons(root, lookup) else listOf("dryRun is set in publishMods { }")
+            if (StandalonePublishing.isManaged(publisher) || publisher == root) {
+                StandalonePublishing.dryRunReasons(root, lookup)
+            } else {
+                listOf("dryRun is set in publishMods { }")
+            }
         }
         publisher.tasks.withType(PublishModTask::class.java).configureEach {
             val task = this

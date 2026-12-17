@@ -10,6 +10,7 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.polyfrost.gradle.features.publish.GithubRelease
 import org.polyfrost.gradle.features.publish.ModPublishSetup
 import org.polyfrost.gradle.features.publish.PlatformInputs
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
@@ -121,6 +122,9 @@ object StandalonePublishing {
             )
         }
         mpp.modLoaders.add(loader.id)
+        if (GithubRelease.parent(root) == null) {
+            GithubRelease.registerParent(root, targets, { version }) { values.getValue("name") }
+        }
         ModPublishSetup.platforms(
             mpp,
             PlatformInputs(
@@ -134,6 +138,7 @@ object StandalonePublishing {
                 curseforgeCompose = null,
                 modrinth = spec.modrinth,
                 curseforge = spec.curseforge,
+                githubParent = GithubRelease.parent(root).takeIf { publisher != root },
             ),
         )
     }

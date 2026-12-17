@@ -61,6 +61,7 @@ object Release {
         local,
         { project.providers.gradleProperty(it).orNull },
         flag(project, PublishTargets.DRY_RUN_PROPERTY),
+        GithubRelease.originRepository(project),
     )
 
     fun sectionProblems(changelog: File, version: String): List<ReleaseProblem> {

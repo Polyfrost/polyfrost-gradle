@@ -87,8 +87,9 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `validateChangelog` | root | Checks for a dated, non-empty section for `mod.version`. |
 | `patchChangelog` | root | Moves `[Unreleased]` into `## [<mod.version>] - <today>`. |
 | `releasePreflight` | root | Git and changelog checks before any upload. Every publish task depends on it. |
-| `publishMods` | node | Uploads to Modrinth and CurseForge. Running it from the root runs it on every node. |
+| `publishMods` | node | Uploads to Modrinth, CurseForge and GitHub. Running it from the root runs it on every node. |
 | `publishModrinth` / `publishCurseforge` | node | One platform. A node that does not publish to a platform gets an empty task of the same name. |
+| `publishGithub` | root, node | On the root, creates the GitHub release. On a node, adds that node's jar and sources jar to it. |
 | `publish` | node | Maven publishing, when `publishing { maven = true }` or `api()` is used. |
 | `tagRelease` | root | Creates and pushes the annotated tag `v<mod.version>`. Skips the tag on a dry run. |
 
@@ -104,13 +105,13 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.format.files` | unset | Comma- or newline-separated list of `.kt` and `.java` files under `src/` for Spotless to check. The pre-commit hook sets it. |
 | `polyfrost.baseRef` | `GITHUB_BASE_REF` | Base ref for `changelogRequireEntry`. Unset and no env var means the check is skipped. |
 | `polyfrost.skipChangelog` | unset | Skips `changelogRequireEntry`. |
-| `polyfrost.publish.dryRun` | unset | Forces a dry run for Modrinth, CurseForge and Maven. |
+| `polyfrost.publish.dryRun` | unset | Forces a dry run for Modrinth, CurseForge, GitHub and Maven. |
 | `polyfrost.release.branch` | `origin/HEAD` | Default branch for `releasePreflight`. It wins over `origin/HEAD`. Without either, the plugin asks `git ls-remote --symref origin HEAD`. |
 | `polyfrost.release.noPush` | unset | `tagRelease` creates the tag but does not push it. |
 | `polyfrost.maven.url` | `https://repo.polyfrost.org/releases` | Maven target. A `file:` URL publishes there without credentials and is never a dry run. |
 | `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
 | `autoWorld` | unset | Dev runs join this singleplayer world. |
-| `modrinth.token` / `curseforge.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. The older names `publish.modrinth.token` / `publish.curseforge.token` are read when these are not set. |
+| `modrinth.token` / `curseforge.token` / `github.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. The older names `publish.modrinth.token` / `publish.curseforge.token` are read when these are not set. |
 | `polyfrostRepoUsername` / `polyfrostRepoToken` | unset | repo.polyfrost.org credentials. |
 | `publish.modrinth.compose-bundle` / `publish.curseforge.compose-bundle.slug` | unset | Compose bundle slug to require, when the Compose compiler plugin is applied. |
 | `kotlin.daemon.jvmargs` | the Gradle daemon's `-Xmx`, or `-Xmx4G` | JVM arguments for the Kotlin daemon. The plugin swaps any garbage collector flag in it for its own G1 flags. |
