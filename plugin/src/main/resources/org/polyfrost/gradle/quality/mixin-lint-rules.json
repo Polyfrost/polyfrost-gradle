@@ -63,7 +63,7 @@
     "id": "DuckInterface",
     "severity": "ERROR",
     "summary": "A mixin on a Minecraft class adds an interface the class does not have at compile time, so callers have to cast to reach it. Skipped on NeoForge and Forge, which have no class tweaker interface injection.",
-    "fix": "Add `inject-interface <target> <interface>` (internal names) to the class tweaker. The mixin keeps implementing the interface, and the casts go away."
+    "fix": "Add `inject-interface <target> <interface>` (internal names) to the class tweaker. The mixin keeps implementing the interface, so give each interface method a default body (for example one that throws) and the casts go away."
   },
   {
     "id": "InlineWrap",

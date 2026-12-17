@@ -27,7 +27,8 @@ import org.polyfrost.lint.mixin.MixinTrees.MixinTarget;
 public final class DuckInterface extends BugChecker implements ClassTreeMatcher {
     static final String MESSAGE = "This mixin adds %s to %s, so other code has to cast to reach it. Add"
             + " `inject-interface %s %s` to the class tweaker so the class has the interface at compile time and"
-            + " the cast goes away. The mixin keeps implementing it.";
+            + " the cast goes away. The mixin keeps implementing it, and each interface method needs a default body"
+            + " (for example one that throws), because the class only gets the real one from the mixin at runtime.";
     private static final Set<String> NO_INTERFACE_INJECTION = Set.of("neoforge", "forge");
 
     private final boolean enabled;
