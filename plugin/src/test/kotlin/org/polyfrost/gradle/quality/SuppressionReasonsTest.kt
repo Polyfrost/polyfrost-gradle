@@ -35,6 +35,16 @@ class SuppressionReasonsTest {
     }
 
     @Test
+    fun `findings quote the whole annotation`() {
+        val source = """
+            fun a(@Suppress(
+                "UNUSED_PARAMETER"
+            ) b: Int) = 1
+        """
+        assertEquals(listOf("""@Suppress( "UNUSED_PARAMETER" )"""), SuppressionReasons.find(source.trimIndent(), SourceLanguage.KOTLIN).map { it.text })
+    }
+
+    @Test
     fun `kotlin suppressions with use-site targets are checked`() {
         val source = """
             @file:Suppress("UnstableApiUsage")

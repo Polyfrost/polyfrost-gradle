@@ -6,6 +6,7 @@ object SuppressionReasons {
     private val suppression = Regex("""@(?:\w+:)?(?:java\.lang\.|kotlin\.)?Suppress(?:Warnings)?\b""")
     private val condition = Regex("""//\?[^\n]*|/\*\?.*?\*/""", RegexOption.DOT_MATCHES_ALL)
     private val stonecutterComment = Regex("""^(?://|/\*)[?$~]""")
+    private val whitespace = Regex("""\s+""")
 
     fun find(source: String, language: SourceLanguage): List<UnexplainedSuppression> {
         val text = enableStonecutterCode(source, language)
@@ -14,13 +15,14 @@ object SuppressionReasons {
         fun lineOf(offset: Int) = lineStarts.binarySearch(offset).let { if (it >= 0) it else -it - 2 }
         val reasons = lexed.comments.filter { range -> explains(text.substring(range.first, range.last + 1)) }
         return suppression.findAll(lexed.code).mapNotNull { match ->
+            val end = end(lexed.code, match.range.last + 1)
             val first = lineOf(match.range.first)
-            val last = lineOf(end(lexed.code, match.range.last + 1))
+            val last = lineOf(end)
             val explained = reasons.any { range ->
                 val line = lineOf(range.first)
                 line in first..last || lineOf(range.last) == first - 1 && text.substring(lineStarts[line], range.first).isBlank()
             }
-            if (explained) null else UnexplainedSuppression(first + 1, text.substring(lineStarts[first]).substringBefore('\n').trim())
+            if (explained) null else UnexplainedSuppression(first + 1, text.substring(match.range.first, end + 1).replace(whitespace, " "))
         }.toList()
     }
 
@@ -32,7 +34,7 @@ object SuppressionReasons {
     private fun end(code: String, from: Int): Int {
         var i = from
         while (i < code.length && code[i].isWhitespace()) i++
-        if (i >= code.length || code[i] != '(') return from
+        if (i >= code.length || code[i] != '(') return from - 1
         var depth = 0
         while (i < code.length) {
             if (code[i] == '(') depth++
