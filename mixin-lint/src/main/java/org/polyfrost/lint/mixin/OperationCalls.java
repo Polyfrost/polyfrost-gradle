@@ -78,6 +78,10 @@ final class OperationCalls extends TreeScanner<Void, Void> {
         return (exits & (ONE | MANY)) == 0;
     }
 
+    int callCount() {
+        return calls.size();
+    }
+
     @Nullable MethodInvocationTree firstCall() {
         return firstCall;
     }

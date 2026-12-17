@@ -59,6 +59,7 @@ class RulesTest {
             MixinOverride.class,
             VanillaAccessor.class,
             DuckInterface.class,
+            InlineWrap.class,
             AllowInjectorReason.class);
 
     private static final Pattern OBJECT = Pattern.compile("\\{([^{}]*)}");

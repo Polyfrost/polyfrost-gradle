@@ -50,6 +50,24 @@ class AllowInjectorReasonTest {
     }
 
     @Test
+    void rejectsAllocationAsAReasonToCancel() {
+        helper.addSourceLines("test/TargetMixin.java", Sources.mixin("""
+                @Mixin(Target.class)
+                abstract class TargetMixin {
+                  // BUG: Diagnostic contains: inline$
+                  @AllowInjector.CancellableInject(reason = "Runs every frame, where a wrap would allocate")
+                  @Inject(method = "run", at = @At("HEAD"), cancellable = true)
+                  private void testmod$a(CallbackInfo ci) { ci.cancel(); }
+                  @AllowInjector.Redirect(reason = "A wrap would allocate on every call")
+                  @Redirect(method = "run", at = @At(value = "INVOKE", target = "Ltest/Target;helper()V"))
+                  private void testmod$b(Target self) {}
+                }
+                """))
+                .expectResult(Result.ERROR)
+                .doTest();
+    }
+
+    @Test
     void allowsRealReason() {
         helper.addSourceLines("test/TargetMixin.java", Sources.mixin("""
                 @Mixin(Target.class)
