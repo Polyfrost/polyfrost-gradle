@@ -25,8 +25,10 @@ dependencyResolutionManagement {
             forRepository { maven("https://maven.neoforged.net/releases") { name = "NeoForged" } }
             filter { includeGroupAndSubgroups("net.neoforged") }
         }
+        val kikugie = maven("https://maven.kikugie.dev/releases") { name = "KikuGie" }
+        val kikugieSnapshots = maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" }
         exclusiveContent {
-            forRepository { maven("https://maven.kikugie.dev/releases") { name = "KikuGie" } }
+            forRepositories(kikugie, kikugieSnapshots)
             filter { includeGroupAndSubgroups("dev.kikugie") }
         }
         exclusiveContent {

@@ -7,6 +7,7 @@ import org.polyfrost.gradle.features.ChangelogFeature
 import org.polyfrost.gradle.features.CheckLifecycleFeature
 import org.polyfrost.gradle.features.CoreFeature
 import org.polyfrost.gradle.features.FormatFeature
+import org.polyfrost.gradle.features.MixinsFeature
 import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.QualityFeature
 import org.polyfrost.gradle.features.ReleaseTagFeature
@@ -26,6 +27,7 @@ interface Feature {
 object Features {
     val all: List<Feature> = listOf(
         CoreFeature,
+        MixinsFeature,
         BetaFeature,
         PublishFeature,
         ChangelogFeature,

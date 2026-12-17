@@ -64,6 +64,28 @@ object ValidationFeature : Feature {
             it.name to LoaderEntries(it.mixins.get(), it.depends.get(), it.accessWidenerEnabled.get(), it.entrypoints.get(), it.fields.get())
         }
 
+    /**
+     * The mixin configs this node loads: those fabric.mod.json lists plus the per-loader ones from `modJson { }`.
+     */
+    fun mixinConfigs(project: Project, ext: PolyfrostExtension, ctx: ModContext): Set<String> =
+        mixinConfigs(readModJson(project.rootProject.file("src/main/resources/$MOD_JSON"), placeholders(ctx)), loaderEntries(ext))
+
+    private fun mixinConfigs(modJson: String?, entries: Map<String, LoaderEntries>): Set<String> {
+        val listed = modJson?.let { text -> runCatching { MixinConfigChecks.configsOf(StrictJson.parse(text).value) }.getOrNull() }
+        return (listed.orEmpty() + entries.values.flatMap { it.mixins }).toSet()
+    }
+
+    private fun readModJson(file: File, placeholders: Map<String, String>): String? =
+        file.takeIf(File::isFile)?.readText(Charsets.UTF_8)?.let { expand(it, placeholders) }
+
+    private fun placeholders(ctx: ModContext): Map<String, String> = mapOf(
+        "mod_id" to ctx.modId,
+        "mod_name" to ctx.modName,
+        "mod_version" to ctx.buildVersion,
+        "mod_description" to ctx.modDescription,
+        "java_version" to ctx.requiredJava.majorVersion,
+    )
+
     private fun configureResources(
         project: Project,
         ctx: ModContext,
@@ -72,22 +94,13 @@ object ValidationFeature : Feature {
     ) {
         val sourceModJson = project.rootProject.file("src/main/resources/$MOD_JSON")
         val javaLevel = "JAVA_${ctx.requiredJava.majorVersion}"
-        val placeholders = mapOf(
-            "mod_id" to ctx.modId,
-            "mod_name" to ctx.modName,
-            "mod_version" to ctx.buildVersion,
-            "mod_description" to ctx.modDescription,
-            "java_version" to ctx.requiredJava.majorVersion,
-        )
+        val placeholders = placeholders(ctx)
         val encodedPlan = plan.map(ModJsonTransform::encode)
         project.tasks.named(PROCESS_RESOURCES, ProcessResources::class.java) {
             inputs.property("polyfrostModJsonPlan", encodedPlan)
             inputs.property("polyfrostMixinJava", javaLevel)
-            val source = lazy { sourceModJson.takeIf(File::isFile)?.readText(Charsets.UTF_8)?.let { expand(it, placeholders) } }
-            val mixinConfigs = lazy {
-                val listed = source.value?.let { text -> runCatching { MixinConfigChecks.configsOf(StrictJson.parse(text).value) }.getOrNull() }
-                (listed.orEmpty() + entries.get().values.flatMap { it.mixins }).toSet()
-            }
+            val source = lazy { readModJson(sourceModJson, placeholders) }
+            val mixinConfigs = lazy { mixinConfigs(source.value, entries.get()) }
             val excluded = lazy { source.value?.let { ModJsonTransform.excludedFiles(it, plan.get()) }.orEmpty() }
             filesMatching(MOD_JSON) {
                 if (!plan.get().isEmpty) filter(mapOf("plan" to encodedPlan.get()), ModJsonFilter::class.java)

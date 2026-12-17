@@ -31,8 +31,10 @@ pluginManagement {
             forRepository { maven("https://maven.neoforged.net/releases") { name = "NeoForged" } }
             filter { includeGroupAndSubgroups("net.neoforged") }
         }
+        val kikugie = maven("https://maven.kikugie.dev/releases") { name = "KikuGie" }
+        val kikugieSnapshots = maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" }
         exclusiveContent {
-            forRepository { maven("https://maven.kikugie.dev/releases") { name = "KikuGie" } }
+            forRepositories(kikugie, kikugieSnapshots)
             filter { includeGroupAndSubgroups("dev.kikugie") }
         }
         val deftuReleases = maven("https://maven.deftu.dev/releases") { name = "DeftuReleases" }
@@ -60,7 +62,7 @@ plugins {
 }
 ```
 
-- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin and Deftu's releases repo.
+- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin and Deftu's releases repo. KikuGie's snapshots repo hosts Fletching Table.
 - The NeoForged repo is needed even for a Fabric-only mod, because ModDevGradle is on the plugin's classpath.
 - Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
 - `mavenLocal()` is only used for the `org.polyfrost` groups, and it comes first. To test a local plugin build, run the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Delete the local copies afterwards, or they shadow the published snapshot. Never add an unfiltered `mavenLocal()`.

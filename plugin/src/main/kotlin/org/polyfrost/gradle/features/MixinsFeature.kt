@@ -1,0 +1,33 @@
+package org.polyfrost.gradle.features
+
+import dev.kikugie.fletching_table.FTBaseExtension
+import dev.kikugie.fletching_table.FTMixinExtension
+import org.gradle.api.Project
+import org.gradle.api.plugins.ExtensionAware
+import org.gradle.api.tasks.SourceSetContainer
+import org.polyfrost.gradle.Feature
+import org.polyfrost.gradle.ModContext
+import org.polyfrost.gradle.PolyfrostExtension
+
+object MixinsFeature : Feature {
+    override val name: String = "mixins"
+
+    private const val FLETCHING_TABLE_MIXIN = "dev.kikugie.fletching-table.mixin"
+
+    override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
+        project.pluginManager.apply(FLETCHING_TABLE_MIXIN)
+        val fletchingTable = project.extensions.getByType(FTBaseExtension::class.java) as ExtensionAware
+        val mixins = fletchingTable.extensions.getByType(FTMixinExtension::class.java)
+        mixins.backend.set(FTMixinExtension.MixinBackend.JAVA)
+        project.afterEvaluate {
+            val resources = project.rootProject.file("src/main/resources")
+            val configs = ValidationFeature.mixinConfigs(project, ext, ctx).filter { resources.resolve(it).isFile }
+            if (configs.isEmpty()) return@afterEvaluate
+            val main = project.extensions.getByType(SourceSetContainer::class.java).getByName("main")
+            val repositories = project.repositories.toList()
+            mixins.configure(main) { configs.forEach { mixin(it, it) } }
+            // Fletching Table adds an unfiltered mavenLocal() and its own snapshot repo; ModRepositories covers both
+            project.repositories.removeIf { it !in repositories }
+        }
+    }
+}

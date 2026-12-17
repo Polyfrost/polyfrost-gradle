@@ -22,6 +22,7 @@ object ModRepositories {
             includeGroup("org.spongepowered")
             includeGroup("de.oceanlabs.mcp")
         }
+        strict(exclusive, "https://maven.kikugie.dev/snapshots", "KikuGieSnapshots") { includeGroup("dev.kikugie.fletching-table") }
         strict(exclusive, "https://maven.taumc.org/releases", "TauMC") { includeGroup("dev.rdh") }
         strict(exclusive, "https://maven.deftu.dev/releases", "Deftu") { includeGroupAndSubgroups("dev.deftu") }
         strict(exclusive, "https://maven.terraformersmc.com/", "TerraformersMC") { includeGroup("com.terraformersmc") }
