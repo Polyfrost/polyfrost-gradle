@@ -12,8 +12,8 @@ object PolyfrostMaven {
     const val BASE = "https://repo.polyfrost.org"
     const val RELEASES = "$BASE/releases"
     const val URL_PROPERTY = "polyfrost.maven.url"
-    const val USERNAME = "polyfrostRepoUsername"
-    const val TOKEN = "polyfrostRepoToken"
+    const val USERNAME = "polyfrost.maven.username"
+    const val TOKEN = "polyfrost.maven.token"
     const val DRY_RUN_DIR = "polyfrost-maven-dry-run"
 
     data class Target(val url: URI, val dryRun: Boolean, val reason: String?)

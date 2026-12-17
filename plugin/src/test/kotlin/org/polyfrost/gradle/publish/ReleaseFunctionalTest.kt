@@ -117,7 +117,7 @@ class ReleaseFunctionalTest {
         fixture.setUp()
         fixture.dir.resolve("README.md").writeText("Dirty\n")
         val output = fixture.runner("releasePreflight").build().output
-        assertTrue(output.contains("modrinth.token"), output)
+        assertTrue(output.contains("polyfrost.modrinth.token"), output)
     }
 
     @Test

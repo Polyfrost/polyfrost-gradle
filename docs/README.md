@@ -50,4 +50,4 @@ Run from the repo root. `mixin-lint` resolves `annotations` from `mavenLocal`, s
 
 - The plugin build needs a Java 25 toolchain installed. `mixin-lint` tests run on Java 21 (`test`) and Java 25 (`testJava25`, part of `check`), so it needs both.
 - Some plugin tests only run when an environment variable is set: `POLYFROST_TEST_MOD` (path to a mod to copy, with `POLYFROST_TEST_NODE`, default `1.21.11`) and `POLYFROST_CHANGELOG_CORPUS` (with `POLYFROST_CHANGELOG_REPOS`).
-- The builds publish to `polyfrostReleases` (`https://repo.polyfrost.org/releases`) and `polyfrostSnapshots` (`https://repo.polyfrost.org/snapshots`) with `-PpolyfrostRepoUsername` and `-PpolyfrostRepoToken`.
+- The builds publish to `polyfrostReleases` (`https://repo.polyfrost.org/releases`) and `polyfrostSnapshots` (`https://repo.polyfrost.org/snapshots`) with `-Ppolyfrost.maven.username` and `-Ppolyfrost.maven.token`.

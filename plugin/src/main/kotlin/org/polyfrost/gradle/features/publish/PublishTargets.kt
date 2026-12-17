@@ -13,12 +13,20 @@ data class PublishTargets(
 ) {
     companion object {
         const val DRY_RUN_PROPERTY = "polyfrost.publish.dryRun"
-        const val MODRINTH_TOKEN = "modrinth.token"
-        const val CURSEFORGE_TOKEN = "curseforge.token"
-        const val LEGACY_MODRINTH_TOKEN = "publish.modrinth.token"
-        const val LEGACY_CURSEFORGE_TOKEN = "publish.curseforge.token"
-        const val GITHUB_TOKEN = "github.token"
+        const val MODRINTH_TOKEN = "polyfrost.modrinth.token"
+        const val CURSEFORGE_TOKEN = "polyfrost.curseforge.token"
+        const val GITHUB_TOKEN = "polyfrost.github.token"
         private const val GITHUB = "github"
+
+        val RENAMED_PROPERTIES: Map<String, String> = mapOf(
+            "modrinth.token" to MODRINTH_TOKEN,
+            "publish.modrinth.token" to MODRINTH_TOKEN,
+            "curseforge.token" to CURSEFORGE_TOKEN,
+            "publish.curseforge.token" to CURSEFORGE_TOKEN,
+            "github.token" to GITHUB_TOKEN,
+            "polyfrostRepoUsername" to PolyfrostMaven.USERNAME,
+            "polyfrostRepoToken" to PolyfrostMaven.TOKEN,
+        )
 
         fun resolve(
             local: (String) -> String?,
@@ -28,15 +36,15 @@ data class PublishTargets(
         ): PublishTargets {
             val reasons = mutableListOf<String>()
             if (forceDryRun) reasons += "-P$DRY_RUN_PROPERTY=true is set"
-            val modrinth = target("modrinth", listOf(MODRINTH_TOKEN, LEGACY_MODRINTH_TOKEN), local, gradle, reasons)
-            val curseforge = target("curseforge", listOf(CURSEFORGE_TOKEN, LEGACY_CURSEFORGE_TOKEN), local, gradle, reasons)
-            val github = target(GITHUB, listOf(GITHUB_TOKEN), local, gradle, reasons, originRepository)
+            val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, reasons)
+            val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, reasons)
+            val github = target(GITHUB, GITHUB_TOKEN, local, gradle, reasons, originRepository)
             return PublishTargets(modrinth, curseforge, github, reasons.isNotEmpty(), reasons)
         }
 
         private fun target(
             platform: String,
-            tokenKeys: List<String>,
+            tokenKey: String,
             local: (String) -> String?,
             gradle: (String) -> String?,
             reasons: MutableList<String>,
@@ -46,12 +54,12 @@ data class PublishTargets(
             val declared = local(key) ?: local("$key.id")
             if (declared != null && declared.isBlank()) return PublishTarget(false, null, null)
             val raw = declared ?: fallback
-            val token = tokenKeys.firstNotNullOfOrNull(gradle)?.takeIf(String::isNotBlank)
+            val token = gradle(tokenKey)?.takeIf(String::isNotBlank)
             if (raw == null) {
                 val origin = if (platform == GITHUB) ", and origin is not a GitHub repository" else ""
                 reasons += "$key is not set in stonecutter.properties.toml or gradle.properties$origin"
             }
-            if (token == null) reasons += "the Gradle property ${tokenKeys.first()} is not set"
+            if (token == null) reasons += "the Gradle property $tokenKey is not set"
             return PublishTarget(true, raw?.trim(), token)
         }
     }

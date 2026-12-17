@@ -23,6 +23,7 @@ object Release {
     const val MISSING_SECTION = "release.missing-section"
     const val PUBLISH_FAILED = "release.publish-failed"
     const val MAVEN_LOCAL = "release.maven-local"
+    const val RENAMED_PROPERTY = "publish.renamed-property"
 
     fun tagName(version: String): String = "v$version"
 
@@ -63,6 +64,19 @@ object Release {
         flag(project, PublishTargets.DRY_RUN_PROPERTY),
         GithubRelease.originRepository(project),
     )
+
+    fun warnRenamedProperties(root: Project) {
+        PublishTargets.RENAMED_PROPERTIES.forEach { (old, new) ->
+            if (root.providers.gradleProperty(old).isPresent && !root.providers.gradleProperty(new).isPresent) {
+                val problem = ReleaseProblem(
+                    RENAMED_PROPERTY,
+                    "The Gradle property $old is no longer read, so it does not count as set.",
+                    "Rename it to $new in the user gradle.properties.",
+                )
+                root.logger.warn("warning: ${problem.format()}")
+            }
+        }
+    }
 
     fun sectionProblems(changelog: File, version: String): List<ReleaseProblem> {
         val heading = "## [$version] - YYYY-MM-DD"

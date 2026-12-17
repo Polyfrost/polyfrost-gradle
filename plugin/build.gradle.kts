@@ -95,8 +95,8 @@ publishing {
             maven(repoUrl) {
                 name = repoName
                 credentials {
-                    username = providers.gradleProperty("polyfrostRepoUsername").orNull
-                    password = providers.gradleProperty("polyfrostRepoToken").orNull
+                    username = providers.gradleProperty("polyfrost.maven.username").orNull
+                    password = providers.gradleProperty("polyfrost.maven.token").orNull
                 }
             }
         }

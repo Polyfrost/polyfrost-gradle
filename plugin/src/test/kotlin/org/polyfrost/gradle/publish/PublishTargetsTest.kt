@@ -10,7 +10,7 @@ import org.polyfrost.gradle.features.publish.PublishDependencies
 import org.polyfrost.gradle.features.publish.PublishTargets
 
 class PublishTargetsTest {
-    private val tokens = mapOf("modrinth.token" to "mr", "curseforge.token" to "cf", "github.token" to "gh")
+    private val tokens = mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.curseforge.token" to "cf", "polyfrost.github.token" to "gh")
 
     private fun resolve(toml: Map<String, String>, gradle: Map<String, String> = tokens, force: Boolean = false) =
         PublishTargets.resolve(toml::get, gradle::get, force, "Polyfrost/Example")
@@ -44,9 +44,9 @@ class PublishTargetsTest {
 
     @Test
     fun `a missing token makes a dry run`() {
-        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), mapOf("modrinth.token" to "mr", "github.token" to "gh"))
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.github.token" to "gh"))
         assertTrue(targets.dryRun)
-        assertTrue(targets.reasons.any { it.contains("curseforge.token") }, targets.reasons.joinToString())
+        assertTrue(targets.reasons.any { it.contains("polyfrost.curseforge.token") }, targets.reasons.joinToString())
     }
 
     @Test
@@ -59,7 +59,7 @@ class PublishTargetsTest {
 
     @Test
     fun `the token for a disabled platform is not needed`() {
-        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to ""), mapOf("modrinth.token" to "mr", "github.token" to "gh"))
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to ""), mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.github.token" to "gh"))
         assertFalse(targets.dryRun, targets.reasons.joinToString())
     }
 

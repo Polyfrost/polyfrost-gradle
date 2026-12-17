@@ -66,7 +66,14 @@ object PublishFeature : Feature {
             TOOL,
             Severity.WARNING,
             "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, publish.github is missing and origin is not on GitHub, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
-            "Set the project IDs in stonecutter.properties.toml and modrinth.token / curseforge.token / github.token (or publish.modrinth.token / publish.curseforge.token) in the user gradle.properties; an empty ID turns that platform off.",
+            "Set the project IDs in stonecutter.properties.toml and ${PublishTargets.MODRINTH_TOKEN} / ${PublishTargets.CURSEFORGE_TOKEN} / ${PublishTargets.GITHUB_TOKEN} in the user gradle.properties; an empty ID turns that platform off.",
+        ),
+        Rule(
+            Release.RENAMED_PROPERTY,
+            TOOL,
+            Severity.WARNING,
+            "The upload tokens and the repo.polyfrost.org login are read only from their polyfrost.* Gradle properties.",
+            "Rename modrinth.token, curseforge.token, github.token, polyfrostRepoUsername and polyfrostRepoToken to ${PublishTargets.MODRINTH_TOKEN}, ${PublishTargets.CURSEFORGE_TOKEN}, ${PublishTargets.GITHUB_TOKEN}, ${PolyfrostMaven.USERNAME} and ${PolyfrostMaven.TOKEN}.",
         ),
         Rule(
             Release.GIT,
@@ -101,7 +108,7 @@ object PublishFeature : Feature {
             TOOL,
             Severity.ERROR,
             "A release that uploads for real can't send its Maven publications to the local dry-run folder.",
-            "Set polyfrostRepoUsername and polyfrostRepoToken in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
+            "Set ${PolyfrostMaven.USERNAME} and ${PolyfrostMaven.TOKEN} in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
         ),
         Rule(
             Release.MISSING_SECTION,
@@ -176,6 +183,7 @@ object PublishFeature : Feature {
             order(PUBLISH_CURSEFORGE)
         }
         val lookup = Release.releaseLookup(project)
+        Release.warnRenamedProperties(project)
         registerPreflight(project, { Release.modVersion(project) }, lookup)
         GithubRelease.registerParent(project, Release.targets(project, lookup), { Release.modVersion(project) }) {
             lookup("mod.name") ?: lookup("mod.id") ?: project.name

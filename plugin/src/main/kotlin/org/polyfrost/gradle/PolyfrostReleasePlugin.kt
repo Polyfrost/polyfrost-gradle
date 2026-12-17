@@ -26,6 +26,7 @@ class PolyfrostReleasePlugin : Plugin<Project> {
         PolyCheck.registerStandalone(root)
 
         val lookup = Release.releaseLookup(root)
+        Release.warnRenamedProperties(root)
         val version = { Release.standaloneVersion(root) }
         ChangelogFeature.register(root, root.provider { version() })
         PublishFeature.registerPreflight(root, version, lookup)

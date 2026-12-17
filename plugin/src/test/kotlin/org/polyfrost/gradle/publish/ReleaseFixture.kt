@@ -110,7 +110,7 @@ class ReleaseFixture(root: File) {
         .withArguments(*args, "--stacktrace")
 
     companion object {
-        const val TOKEN = "-Pmodrinth.token=fake-token"
+        const val TOKEN = "-Ppolyfrost.modrinth.token=fake-token"
 
         const val REAL_PUBLISH = "publish.modrinth = \"abcdefgh\"\npublish.curseforge = \"\"\npublish.github = \"\""
 
