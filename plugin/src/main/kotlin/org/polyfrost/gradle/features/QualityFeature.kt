@@ -25,6 +25,7 @@ import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.features.quality.DetektConfigTask
 import org.polyfrost.gradle.features.quality.ErrorProneSettings
 import org.polyfrost.gradle.features.quality.QualityRules
+import org.polyfrost.gradle.features.quality.SuppressionReasonCheckTask
 import org.polyfrost.gradle.features.quality.UnusedImportCheckTask
 import org.polyfrost.gradle.features.quality.UnusedImportReportTask
 import org.polyfrost.gradle.features.quality.VersionExemptions
@@ -49,6 +50,7 @@ object QualityFeature : Feature {
     const val UNUSED_IMPORT_REPORT = "polyfrostUnusedImportReport"
     const val UNUSED_IMPORTS = "polyfrostUnusedImports"
     const val WILDCARD_IMPORTS = "polyfrostWildcardImports"
+    const val SUPPRESSION_REASONS = "polyfrostSuppressionReasons"
     const val DETEKT_CONFIG = "polyfrostDetektConfig"
     const val DETEKT_OTHER_NODES_CONFIG = "polyfrostDetektOtherNodesConfig"
 
@@ -74,7 +76,7 @@ object QualityFeature : Feature {
         )
         configure(project, target) { detekt -> PolyCheck.check(project, detekt, CheckTier.NODE) }
         registerUnusedImportReport(project, ctx)
-        project.tasks.named("check") { dependsOn(":$WILDCARD_IMPORTS") }
+        project.tasks.named("check") { dependsOn(":$WILDCARD_IMPORTS", ":$SUPPRESSION_REASONS") }
     }
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) {
@@ -82,8 +84,9 @@ object QualityFeature : Feature {
         val controller = project.extensions.getByType(StonecutterControllerExtension::class.java)
         val nodes = project.provider { controller.versions.map { it.project } }
 
-        val wildcard = registerWildcardImports(project, project.fileTree("src") { include("**/*.java", "**/*.kt") }, warnOnly)
-        PolyCheck.check(project, wildcard, CheckTier.SOURCE)
+        val sources = project.fileTree("src") { include("**/*.java", "**/*.kt") }
+        PolyCheck.check(project, registerWildcardImports(project, sources, warnOnly), CheckTier.SOURCE)
+        PolyCheck.check(project, registerSuppressionReasons(project, sources, warnOnly), CheckTier.SOURCE)
 
         val unused = project.tasks.register(UNUSED_IMPORTS, UnusedImportCheckTask::class.java) {
             group = PolyCheck.GROUP
@@ -126,6 +129,29 @@ object QualityFeature : Feature {
         this.warnOnly.set(warnOnly)
         summary.set(project.layout.buildDirectory.file("polyfrost/wildcard-imports.txt"))
         problems.set(PolyCheck.problemsFile(project, WILDCARD_IMPORTS))
+    }
+
+    /**
+     * Registers the check that every `@SuppressWarnings` and `@Suppress` in [sources] and the project's build scripts
+     * carries a comment.
+     */
+    fun registerSuppressionReasons(
+        project: Project,
+        sources: Any,
+        warnOnly: Provider<Boolean> = warnOnly(project),
+    ): TaskProvider<SuppressionReasonCheckTask> = project.tasks.register(SUPPRESSION_REASONS, SuppressionReasonCheckTask::class.java) {
+        group = PolyCheck.GROUP
+        description = "Fails on @SuppressWarnings and @Suppress without a comment that says why."
+        this.sources.from(
+            sources,
+            project.fileTree(project.projectDir) { include("*.gradle.kts") },
+            project.fileTree("gradle") { include("**/*.gradle.kts") },
+            project.fileTree("buildSrc") { include("*.gradle.kts", "src/**/*.java", "src/**/*.kt") },
+        )
+        rootDir.set(project.rootProject.layout.projectDirectory)
+        this.warnOnly.set(warnOnly)
+        summary.set(project.layout.buildDirectory.file("polyfrost/suppression-reasons.txt"))
+        problems.set(PolyCheck.problemsFile(project, SUPPRESSION_REASONS))
     }
 
     fun warnOnly(project: Project): Provider<Boolean> =

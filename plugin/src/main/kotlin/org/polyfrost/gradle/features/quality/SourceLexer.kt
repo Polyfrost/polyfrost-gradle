@@ -1,6 +1,6 @@
 package org.polyfrost.gradle.features.quality
 
-class LexedSource(val code: String, val docReferences: Set<String>)
+class LexedSource(val code: String, val docReferences: Set<String>, val comments: List<IntRange>)
 
 object SourceLexer {
     private val javaDocTag = Regex("""(?:\{@(?:link|linkplain|value)\s+|@(?:see|throws|exception)\s+)([\w$.#]+)""")
@@ -27,13 +27,14 @@ object SourceLexer {
     private abstract class Lexer(protected val source: String, private val language: SourceLanguage) {
         protected val out = StringBuilder(source.length)
         protected val docs = linkedSetOf<String>()
+        private val comments = mutableListOf<IntRange>()
         protected var pos = 0
 
         abstract fun step()
 
         fun run(): LexedSource {
             while (pos < source.length) step()
-            return LexedSource(out.toString(), docs)
+            return LexedSource(out.toString(), docs, comments)
         }
 
         protected fun at(text: String): Boolean = source.startsWith(text, pos)
@@ -50,7 +51,9 @@ object SourceLexer {
         }
 
         protected fun lineComment() {
+            val start = pos
             while (pos < source.length && source[pos] != '\n') blank()
+            comments += start until pos
         }
 
         protected fun blockComment(nested: Boolean) {
@@ -72,6 +75,7 @@ object SourceLexer {
                 }
             }
             if (doc) docs.addAll(docReferences(source.substring(start, pos), language))
+            comments += start until pos
         }
 
         protected fun quoted(quote: Char, keepContent: Boolean) {

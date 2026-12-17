@@ -17,6 +17,7 @@ object QualityRules {
     const val DETEKT_GENERAL = "quality.detekt"
     const val UNUSED_IMPORT = "quality.unused-import"
     const val WILDCARD_IMPORT = "quality.wildcard-import"
+    const val SUPPRESSION_REASON = "quality.suppression-reason"
 
     const val RESOURCES = "/org/polyfrost/gradle/quality"
     private const val MIXIN_RULES = "$RESOURCES/mixin-lint-rules.json"
@@ -128,6 +129,13 @@ object QualityRules {
             Severity.ERROR,
             "Wildcard imports hide where a name comes from and break when a new Minecraft version adds a clashing class.",
             "Import each name on its own line.",
+        ),
+        Rule(
+            SUPPRESSION_REASON,
+            POLYFROST,
+            Severity.ERROR,
+            "Every @SuppressWarnings and @Suppress needs a comment saying why the warning is wrong there, including ones in Stonecutter-disabled code and build scripts.",
+            "Change the code so the suppression is not needed, or put a short comment on the line above it or at the end of its line.",
         ),
     )
 

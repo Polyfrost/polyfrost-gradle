@@ -2,7 +2,6 @@ package org.polyfrost.gradle.features.quality
 
 import java.io.File
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -94,55 +93,18 @@ abstract class UnusedImportCheckTask : DefaultTask() {
 }
 
 @CacheableTask
-abstract class WildcardImportCheckTask : DefaultTask() {
-    @get:InputFiles
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val sources: ConfigurableFileCollection
+abstract class WildcardImportCheckTask : SourceCheckTask() {
+    override fun what(): String = "wildcard import(s)"
 
-    @get:Internal
-    abstract val rootDir: DirectoryProperty
-
-    @get:Input
-    abstract val warnOnly: Property<Boolean>
-
-    @get:OutputFile
-    abstract val summary: RegularFileProperty
-
-    @get:OutputFile
-    abstract val problems: RegularFileProperty
-
-    @TaskAction
-    fun check() {
-        val root = rootDir.get().asFile
-        val found = sources.files.sorted().flatMap { file ->
-            val path = file.relativeTo(root).invariantSeparatorsPath
-            WildcardImports.find(file.readText(Charsets.UTF_8)).map { import ->
-                Problem(
-                    path,
-                    import.line,
-                    "polyfrost",
-                    QualityRules.WILDCARD_IMPORT,
-                    Severity.ERROR,
-                    "${import.text} is a wildcard import.",
-                    "Import each name on its own line.",
-                )
-            }
-        }
-        ProblemReports.write(problems.get().asFile, found)
-        val lines = found.map { "${it.path}:${it.line}: [${it.tool}:${it.rule}] ${it.message} -> ${it.fix}" }
-        summary.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(lines.joinToString("\n", postfix = if (lines.isEmpty()) "" else "\n"), Charsets.UTF_8)
-        }
-        report(lines, warnOnly.get(), "wildcard import(s)")
+    override fun scan(path: String, file: File): List<Problem> = WildcardImports.find(file.readText(Charsets.UTF_8)).map { import ->
+        Problem(
+            path,
+            import.line,
+            "polyfrost",
+            QualityRules.WILDCARD_IMPORT,
+            Severity.ERROR,
+            "${import.text} is a wildcard import.",
+            "Import each name on its own line.",
+        )
     }
-}
-
-private fun DefaultTask.report(lines: List<String>, warnOnly: Boolean, what: String) {
-    if (lines.isEmpty()) return
-    if (warnOnly) {
-        lines.forEach { logger.warn("w: $it") }
-        return
-    }
-    throw GradleException("Found ${lines.size} $what:\n${lines.joinToString("\n")}")
 }

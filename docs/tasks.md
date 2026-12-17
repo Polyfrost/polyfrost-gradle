@@ -41,6 +41,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | Task | Project | What it does |
 |---|---|---|
 | `polyfrostWildcardImports` | root | Fails on wildcard imports in `src/`, including commented-out ones. Every node's `check` depends on it. |
+| `polyfrostSuppressionReasons` | root | Fails on `@SuppressWarnings` and `@Suppress` without a comment that says why, in `src/`, commented-out code and build scripts. Every node's `check` depends on it. |
 | `polyfrostForgePackages` | root | Fails on `net.minecraftforge.` names and `MinecraftForge.EVENT_BUS` in `src/` while `forgePackages()` is on and the mod has Forge nodes. Finds nothing while a Forge node is active. Every node's `check` depends on it. |
 | `polyfrostUnusedImports` | root | Fails on imports unused on every node. Depends on every node's report. |
 | `polyfrostUnusedImportReport` | node | Writes the imports unused on that node from its Stonecutter-processed sources. |

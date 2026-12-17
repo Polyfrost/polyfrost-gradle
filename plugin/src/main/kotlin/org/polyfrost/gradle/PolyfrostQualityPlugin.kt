@@ -64,6 +64,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
             FormatFeature.configureProjectSpotless(project, tier, ratchetFrom(project, ext), imports = controller == null)
             val sources = project.fileTree("src") { include("**/*.java", "**/*.kt") }
             PolyCheck.check(project, QualityFeature.registerWildcardImports(project, sources), tier)
+            PolyCheck.check(project, QualityFeature.registerSuppressionReasons(project, sources), tier)
         }
         if (root) FormatFeature.configureEditorconfig(project)
     }
