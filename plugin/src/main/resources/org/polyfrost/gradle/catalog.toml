@@ -4,6 +4,7 @@ deps.errorprone = "2.53.0"
 deps.compose_rules = "0.6.10"
 deps.mixinextras = "0.5.5"
 deps.mixin = "0.8.7"
+deps.mixinconstraints = "1.2.0"
 
 [fabric]
 deps.fabric_loader = "0.19.3"

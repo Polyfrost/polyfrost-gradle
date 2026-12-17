@@ -13,8 +13,24 @@ object MixinsFeature : Feature {
     override val name: String = "mixins"
 
     private const val FLETCHING_TABLE_MIXIN = "dev.kikugie.fletching-table.mixin"
+    private const val MIXIN_CONSTRAINTS = "com.moulberry:mixinconstraints"
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
+        registerMixins(project, ext, ctx)
+        val bundle = if (ctx.isForgeLike) "jarJar" else "include"
+        for (configuration in listOf("implementation", bundle)) {
+            project.configurations.named(configuration) {
+                dependencies.addAllLater(
+                    project.provider {
+                        if (!ext.mixinConstraintsEnabled.get()) return@provider emptyList()
+                        listOf(project.dependencies.create("$MIXIN_CONSTRAINTS:${ctx.requireProp("deps.mixinconstraints")}"))
+                    },
+                )
+            }
+        }
+    }
+
+    private fun registerMixins(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         project.pluginManager.apply(FLETCHING_TABLE_MIXIN)
         val fletchingTable = project.extensions.getByType(FTBaseExtension::class.java) as ExtensionAware
         val mixins = fletchingTable.extensions.getByType(FTMixinExtension::class.java)

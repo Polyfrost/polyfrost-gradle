@@ -18,6 +18,7 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     val oneconfigEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val oneconfigModules: ListProperty<String> = objects.listProperty(String::class.java)
     val fabricApi: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
+    val mixinConstraintsEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val apiEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val integrations: MapProperty<String, Boolean> = objects.mapProperty(String::class.java, Boolean::class.javaObjectType)
     val javaSource: Property<Int> = objects.property(Int::class.javaObjectType)
@@ -35,6 +36,14 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     fun oneconfig(vararg modules: String) {
         oneconfigEnabled.set(true)
         oneconfigModules.addAll(*modules)
+    }
+
+    /**
+     * Bundles Moulberry's MixinConstraints, so `@IfModLoaded`, `@IfModAbsent`, `@IfMinecraftVersion` and
+     * `@IfDevEnvironment` gate mixins once a config sets `"plugin": "com.moulberry.mixinconstraints.ConstraintsMixinPlugin"`.
+     */
+    fun mixinConstraints() {
+        mixinConstraintsEnabled.set(true)
     }
 
     private val apiActions = mutableListOf<Action<PolyfrostExtension>>()

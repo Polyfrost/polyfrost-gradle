@@ -29,6 +29,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.compose_rules` | global | `0.6.10` |
 | `deps.mixinextras` | global | `0.5.5` |
 | `deps.mixin` | global | `0.8.7`, the Mixin annotation processor for Forge 1.20.1 |
+| `deps.mixinconstraints` | global | `1.2.0` |
 | `deps.mcp_config`, `mod.pack_format` | `1.20.1` | `1.20.1-20230612.114412`, `15` |
 | `deps.fabric_loader` | `fabric`, `ornithe` | `0.19.3` |
 | `deps.neoforge` | each version from 1.21.1 | e.g. `21.1.268`, `26.3.0.118` |
@@ -62,6 +63,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.kotlinforforge_kotlin` | mod or catalog | Kotlin version that Kotlin for Forge bundles, which caps the Kotlin `apiVersion`. Read from the Kotlin for Forge POM when unset. |
 | `deps.mixinextras` | mod or catalog | MixinExtras for Forge 1.20.1. |
 | `deps.mixin`, `deps.mcp_config` | mod or catalog | Mixin processor and MCPConfig for Forge 1.20.1. |
+| `deps.mixinconstraints` | mod or catalog | MixinConstraints when `mixinConstraints()` is called. |
 | `mod.pack_format` | mod or catalog | `pack_format` of the generated `pack.mcmeta` on Forge 1.20.1. |
 | `deps.oneconfig` | mod or catalog | OneConfig and `${oneconfig_version}`. |
 | `deps.feather_build` (or `feather_build`) | mod or catalog | Feather build on Ornithe. |
