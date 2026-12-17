@@ -79,7 +79,7 @@ plugins {
     id("org.polyfrost.mod.root")
 }
 
-stonecutter active "26.3-fabric" /* [SC] DO NOT EDIT */
+stonecutter active "26.4-fabric" /* [SC] DO NOT EDIT */
 
 polyfrost {
     replacements {

@@ -7,17 +7,14 @@ Default node list (`PolyfrostSettingsExtension.DEFAULT_VERSIONS`):
 ```
 1.8.9-ornithe
 1.21.1-fabric
-1.21.4-fabric
-1.21.5-fabric
-1.21.8-fabric
-1.21.10-fabric
 1.21.11-fabric
 26.1-fabric
 26.2-fabric
 26.3-fabric
+26.4-fabric
 ```
 
-The list is every Minecraft version in `minecraft` crossed with every loader in `loaders`, minus `exclude(...)`. Ornithe only builds 1.8.9, and Fabric builds everything else. NeoForge and Forge never build 1.8.9, and only build a version when the catalog has `deps.neoforge` or `deps.forge` for it. NeoForge builds every version from 1.21.1 to 26.3. Forge builds 1.20.1 only. 1.20.1 has no NeoForge node.
+The list is every Minecraft version in `minecraft` crossed with every loader in `loaders`, minus `exclude(...)`. Ornithe only builds 1.8.9, and Fabric builds everything else. NeoForge and Forge never build 1.8.9, and only build a version when the catalog has `deps.neoforge` or `deps.forge` for it. NeoForge builds 1.21.1 only. Forge builds 1.20.1 only. 1.20.1 has no NeoForge node.
 
 Nodes listed by hand with `versions(...)` are checked too. A Forge node for any version other than 1.20.1 fails in settings and points to the NeoForge node. A NeoForge or Forge node on 1.8.9 fails and points to `1.8.9-ornithe`.
 
@@ -41,7 +38,7 @@ polyfrost {
 }
 ```
 
-`vcsVersion` defaults to the Fabric node with the newest Minecraft version (`26.3-fabric` for the default list). If there is no Fabric node, it falls back to the last node.
+`vcsVersion` defaults to the Fabric node with the newest Minecraft version (`26.4-fabric` for the default list). If there is no Fabric node, it falls back to the last node.
 
 | Loader | Suffix | Build |
 |---|---|---|

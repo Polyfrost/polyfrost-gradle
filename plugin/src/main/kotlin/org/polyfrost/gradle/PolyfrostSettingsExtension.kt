@@ -57,14 +57,11 @@ abstract class PolyfrostSettingsExtension @Inject constructor(objects: ObjectFac
         val DEFAULT_MINECRAFT: List<String> = listOf(
             ORNITHE_VERSION,
             "1.21.1",
-            "1.21.4",
-            "1.21.5",
-            "1.21.8",
-            "1.21.10",
             "1.21.11",
             "26.1",
             "26.2",
             "26.3",
+            "26.4",
         )
 
         val DEFAULT_LOADERS: List<String> = listOf(ModLoader.ORNITHE.id, ModLoader.FABRIC.id)

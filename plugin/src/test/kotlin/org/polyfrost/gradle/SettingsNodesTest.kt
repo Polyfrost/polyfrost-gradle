@@ -66,9 +66,9 @@ class SettingsNodesTest {
     }
 
     @Test
-    fun `the shipped catalog has a neoforge and forge version wherever it lists fabric api except 1_8_9`() {
-        val modern = PolyfrostSettingsExtension.DEFAULT_MINECRAFT - PolyfrostSettingsExtension.ORNITHE_VERSION
-        val missing = modern.filterNot { PolyfrostSettingsExtension.supports(ModLoader.NEOFORGE, it) }
-        assertTrue(missing.isEmpty(), "No NeoForge version in catalog.toml for $missing")
+    fun `the shipped catalog only has neoforge on 1_21_1 and forge on 1_20_1`() {
+        val versions = PolyfrostSettingsExtension.DEFAULT_MINECRAFT + PolyfrostSettingsExtension.FORGE_VERSION
+        assertEquals(listOf("1.21.1"), versions.filter { PolyfrostSettingsExtension.supports(ModLoader.NEOFORGE, it) })
+        assertEquals(listOf("1.20.1"), versions.filter { PolyfrostSettingsExtension.supports(ModLoader.FORGE, it) })
     }
 }

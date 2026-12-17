@@ -5,7 +5,7 @@
 | Member | Type | Default | Meaning |
 |---|---|---|---|
 | `loaders(vararg ids: String)` | function | `ornithe`, `fabric` | The loaders to build: any of `fabric`, `ornithe`, `neoforge` and `forge`. An unknown ID fails. |
-| `minecraft(vararg versions: String)` | function | 1.8.9, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3 | The Minecraft versions to build. |
+| `minecraft(vararg versions: String)` | function | 1.8.9, 1.21.1, 1.21.11, 26.1, 26.2, 26.3, 26.4 | The Minecraft versions to build. |
 | `exclude(vararg nodes: String)` | function | none | Drops nodes from the generated list. |
 | `versions(vararg nodes: String)` | function | standard list | Sets the nodes. The Minecraft version is the node name minus the loader suffix. |
 | `versions(nodes: Map<String, String>)` | function | standard list | Sets nodes with an explicit Minecraft version per node, e.g. `mapOf("26.3-fabric" to "26.3")`. |
@@ -15,7 +15,7 @@
 `minecraft`, `loaders` and `excluded` are also public as properties. The standard list pairs every version in `minecraft` with every loader in `loaders` that builds it, minus the `exclude` nodes:
 
 - Ornithe builds 1.8.9 only, and Fabric builds every other version.
-- NeoForge builds the versions the plugin's catalog has `deps.neoforge` for, which are 1.21.1 to 26.3.
+- NeoForge builds the versions the plugin's catalog has `deps.neoforge` for, which is only 1.21.1.
 - Forge builds 1.20.1 only. 1.20.1 is not in the default `minecraft` list, so a Forge node needs `minecraft(...)` with 1.20.1 in it, or `versions(...)`.
 
 These fail with a message that says how to fix them:

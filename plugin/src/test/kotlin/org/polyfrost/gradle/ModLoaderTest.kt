@@ -44,7 +44,7 @@ class ModLoaderTest {
 
     @Test
     fun `vcs version defaults to the newest fabric node`() {
-        assertEquals("26.3-fabric", PolyfrostSettingsExtension.newestFabricNode(PolyfrostSettingsExtension.DEFAULT_VERSIONS))
+        assertEquals("26.4-fabric", PolyfrostSettingsExtension.newestFabricNode(PolyfrostSettingsExtension.DEFAULT_VERSIONS))
         val nodes = linkedMapOf("1.21.11-fabric" to "1.21.11", "26.3-neoforge" to "26.3", "1.8.9-ornithe" to "1.8.9")
         assertEquals("1.21.11-fabric", PolyfrostSettingsExtension.newestFabricNode(nodes))
         assertEquals("1.8.9-ornithe", PolyfrostSettingsExtension.newestFabricNode(mapOf("1.8.9-ornithe" to "1.8.9")))

@@ -16,9 +16,9 @@ The three projects share the version in `VERSION` and are published to repo.poly
 
 Nodes are named `<minecraft version>-<loader>`, like `1.21.11-fabric`. You pick the loaders and the plugin builds the node list from the versions it knows.
 
-- Fabric on 1.21.1 to 26.3 (and 1.20.1 when you add it), through Fabric Loom
+- Fabric on 1.21.1, 1.21.11 and 26.1 to 26.4 (and 1.20.1 when you add it), through Fabric Loom
 - Ornithe on 1.8.9, through Ploceus and Feather mappings
-- NeoForge on 1.21.1 to 26.3, through ModDevGradle
+- NeoForge on 1.21.1, through ModDevGradle
 - Forge on 1.20.1 only, through ModDevGradle's `legacyforge` plugin with SRG reobf. Newer versions use NeoForge.
 
 `fabric.mod.json` stays the only metadata file a mod writes. On NeoForge and Forge the plugin generates `mods.toml` from it, turns the class tweaker into an access transformer, adds Kotlin for Forge for Kotlin mods and checks that a class carries `@Mod`. Sources share Stonecutter conditions like `//? if neoforge {` and `//? if forgelike {`.
@@ -44,7 +44,7 @@ plugins {
     id("org.polyfrost.mod.root")
 }
 
-stonecutter active "26.3-fabric" /* [SC] DO NOT EDIT */
+stonecutter active "26.4-fabric" /* [SC] DO NOT EDIT */
 ```
 
 In `build.gradle.kts`:

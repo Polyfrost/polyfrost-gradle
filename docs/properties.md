@@ -32,16 +32,15 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.mixinconstraints` | global | `1.2.0` |
 | `deps.mcp_config`, `mod.pack_format` | `1.20.1` | `1.20.1-20230612.114412`, `15` |
 | `deps.fabric_loader` | `fabric`, `ornithe` | `0.19.3` |
-| `deps.neoforge` | each version from 1.21.1 | e.g. `21.1.268`, `26.3.0.118` |
+| `deps.neoforge` | 1.21.1 | `21.1.268` |
 | `deps.forge` | 1.20.1 | `47.4.29` |
-| `deps.kotlinforforge` | each `<mc>-neoforge`, and `1.20.1-forge` | `4.13.0` on Forge 1.20.1, `5.13.0` up to 1.21.8, then `6.5.0` |
+| `deps.kotlinforforge` | `1.21.1-neoforge` and `1.20.1-forge` | `5.13.0` on NeoForge 1.21.1, `4.13.0` on Forge 1.20.1 |
 | `deps.kotlinforforge_kotlin` | `1.20.1-forge` | `2.4.21`, the Kotlin that Kotlin for Forge 4.13.0 bundles |
-| `mod.mc_compat`, `mod.mc_releases` | `26.1-neoforge` | `26.1.2` |
 | `deps.feather_build` | `1.8.9` | `2` |
 | `deps.osl_entrypoints` | `1.8.9` | `0.6.1+mc13w16a-mc1.14.4` |
-| `mod.mc_compat` | each version | e.g. `~26.3`, `>=1.21.9 <=1.21.10` |
+| `mod.mc_compat` | each version | e.g. `~26.4`, `1.21.11` |
 | `mod.mc_releases` | each version | e.g. `["26.1", "26.1.1", "26.1.2"]` |
-| `deps.fabric_api` | each Fabric version | e.g. `0.160.3+26.3` |
+| `deps.fabric_api` | each Fabric version | e.g. `0.169.4+26.4` |
 
 ## Keys the plugin reads
 
