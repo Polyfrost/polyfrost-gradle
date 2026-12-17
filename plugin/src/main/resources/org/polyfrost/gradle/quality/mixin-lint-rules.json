@@ -39,7 +39,7 @@
     "id": "OriginalCall",
     "severity": "ERROR",
     "summary": "@WrapOperation and @WrapMethod handlers must call original.call(...) on at least one path and at most once on each path. A call inside a loop is a warning.",
-    "fix": "Call original.call(...) once, store the result in a local and reuse it. To skip a void call on purpose, use @WrapWithCondition."
+    "fix": "Call original.call(...) once, store the result in a local and reuse it. Calls in separate if/else or switch branches are fine, so restructure the handler that way first. To skip a void call on purpose, use @WrapWithCondition."
   },
   {
     "id": "NamedLocalOnObfuscated",
