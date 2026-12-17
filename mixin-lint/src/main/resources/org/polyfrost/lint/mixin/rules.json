@@ -57,7 +57,7 @@
     "id": "VanillaAccessor",
     "severity": "ERROR",
     "summary": "@Accessor and @Invoker on Minecraft classes (net.minecraft, com.mojang) take a mixin where the class tweaker can open up the member directly.",
-    "fix": "Check for a public getter first. Otherwise add an accessible entry (plus mutable to assign a final field) to <modid>.ct and use the member directly. Keep accessors for classes outside Minecraft."
+    "fix": "Check for a public getter first. Otherwise add an accessible entry (plus mutable to assign a final field) to <modid>.ct and use the member directly. Keep accessors for classes outside Minecraft. An accessible private method also becomes final, so keep the invoker (with @AllowInjector.VanillaAccessor) when a subclass declares the same method."
   },
   {
     "id": "DuckInterface",

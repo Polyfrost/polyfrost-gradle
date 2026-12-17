@@ -24,7 +24,8 @@ public final class VanillaAccessor extends BugChecker implements MethodTreeMatch
     static final String MESSAGE = "%s on %s: Minecraft classes can be opened up with the class tweaker instead."
             + " Check for a public getter first, then add an accessible entry for the member (plus mutable to assign"
             + " a final field) to <modid>.ct and use the member directly. Keep accessors for classes outside"
-            + " Minecraft.";
+            + " Minecraft. An accessible private method also becomes final, so if a subclass declares the same"
+            + " method, keep the invoker and say so in @AllowInjector.VanillaAccessor.";
 
     @Override
     public Description matchMethod(MethodTree tree, VisitorState state) {
