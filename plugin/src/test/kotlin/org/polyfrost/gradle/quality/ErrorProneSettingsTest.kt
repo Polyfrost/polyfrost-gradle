@@ -15,7 +15,7 @@ class ErrorProneSettingsTest {
         disabled: Set<String> = emptySet(),
         modId: String? = "polysprint",
         warnOnly: Boolean = false,
-    ): List<String> = ErrorProneSettings.args(modId, "1.21.11", errors, warnings, disabled, warnOnly)
+    ): List<String> = ErrorProneSettings.args(modId, "1.21.11", "fabric", errors, warnings, disabled, warnOnly)
 
     private fun severityFlags(args: List<String>): List<String> = args.filter { it.startsWith("-Xep:") }
 
@@ -87,10 +87,11 @@ class ErrorProneSettingsTest {
     }
 
     @Test
-    fun `mod id and minecraft version go to mixin lint`() {
+    fun `mod id, minecraft version and loader go to mixin lint`() {
         val all = args()
         assertTrue("-XepOpt:Polyfrost:ModId=polysprint" in all)
         assertTrue("-XepOpt:Polyfrost:McVersion=1.21.11" in all)
+        assertTrue("-XepOpt:Polyfrost:Loader=fabric" in all)
         assertFalse(args(modId = null).any { it.startsWith("-XepOpt:Polyfrost:ModId") })
     }
 

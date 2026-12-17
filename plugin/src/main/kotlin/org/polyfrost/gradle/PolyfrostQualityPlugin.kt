@@ -49,6 +49,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
         val target = QualityTarget(
             ext.modId,
             sc?.current?.version,
+            sc?.current?.project?.substringAfterLast('-'),
             { predicate -> sc != null && sc.eval(sc.current.version, predicate) },
             sc == null || sc.active?.project == sc.current.project || PolyCheck.allNodesRequested(project),
             sc == null || sc.active?.project == sc.current.project,

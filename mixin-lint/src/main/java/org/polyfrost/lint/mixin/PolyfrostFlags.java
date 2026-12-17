@@ -6,11 +6,16 @@ import java.util.Optional;
 public final class PolyfrostFlags {
     public static final String MOD_ID = "Polyfrost:ModId";
     public static final String MC_VERSION = "Polyfrost:McVersion";
+    public static final String LOADER = "Polyfrost:Loader";
 
     private PolyfrostFlags() {}
 
     public static Optional<String> modId(ErrorProneFlags flags) {
         return flags.get(MOD_ID).map(String::trim).filter(id -> !id.isEmpty());
+    }
+
+    public static Optional<String> loader(ErrorProneFlags flags) {
+        return flags.get(LOADER).map(String::trim).filter(id -> !id.isEmpty());
     }
 
     public static Optional<McVersion> mcVersion(ErrorProneFlags flags) {

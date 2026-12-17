@@ -50,7 +50,7 @@ Error Prone runs on the Java compile task of every source set (`compileJava`, `c
 - Default checks stay on. These are added as ERROR: `UnnecessarilyFullyQualified`, `MissingOverride`, `UnusedVariable`, `UnusedMethod`, `ReferenceEquality`, `DefaultCharset`, `StringCaseLocaleUsage`.
 - `DoNotCallSuggester` is off. Static `@Accessor` and `@Invoker` stubs in mixin interfaces must throw, and `@DoNotCall` would break every caller. `lint { warn("DoNotCallSuggester") }` turns it back on.
 - Mixin handler annotations are exempt from `UnusedMethod` and from unused-parameter checks: `@Inject`, `@ModifyArg`, `@ModifyArgs`, `@ModifyConstant`, `@ModifyVariable`, `@Redirect`, `@Overwrite` and the MixinExtras injectors. So are OneConfig's command `@Handler` and event `@Subscribe` methods, which OneConfig calls through reflection. Nested `@Command` subcommand classes still trip `UnusedNestedClass`, which has no exemption option; suppress it on the class.
-- `mixin-lint` is on the `errorprone` path and `annotations` is `compileOnly`. The plugin passes `-XepOpt:Polyfrost:ModId=<mod.id>` and `-XepOpt:Polyfrost:McVersion=<mc>`.
+- `mixin-lint` is on the `errorprone` path and `annotations` is `compileOnly`. The plugin passes `-XepOpt:Polyfrost:ModId=<mod.id>`, `-XepOpt:Polyfrost:McVersion=<mc>` and `-XepOpt:Polyfrost:Loader=<loader>`.
 - Warnings in generated code are off.
 - `lint { error/warn/disable }` become `-Xep:<check>:<ERROR|WARN|OFF>`. A check listed under two of them fails the build.
 - `-Ppolyfrost.lint.warnOnly=true` adds `-XepAllErrorsAsWarnings`, drops `-Werror` and Kotlin warnings-as-errors, and lets Detekt and the import checks pass with findings.

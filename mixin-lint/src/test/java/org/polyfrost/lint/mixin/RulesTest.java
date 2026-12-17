@@ -57,6 +57,8 @@ class RulesTest {
             OriginalCall.class,
             NamedLocalOnObfuscated.class,
             MixinOverride.class,
+            VanillaAccessor.class,
+            DuckInterface.class,
             AllowInjectorReason.class);
 
     private static final Pattern OBJECT = Pattern.compile("\\{([^{}]*)}");

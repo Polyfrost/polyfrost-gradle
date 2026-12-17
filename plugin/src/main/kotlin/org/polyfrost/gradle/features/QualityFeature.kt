@@ -34,6 +34,7 @@ import org.polyfrost.gradle.features.quality.WildcardImportCheckTask
 class QualityTarget(
     val modId: Provider<String>,
     val mcVersion: String?,
+    val loader: String?,
     val eval: (String) -> Boolean,
     val detektActive: Boolean,
     val activeNode: Boolean,
@@ -68,6 +69,7 @@ object QualityFeature : Feature {
         val target = QualityTarget(
             project.provider { ctx.modId },
             ctx.mcVersion,
+            ctx.loader.id,
             ctx::eval,
             ctx.isActive || PolyCheck.allNodesRequested(project),
             ctx.isActive,
@@ -175,6 +177,7 @@ object QualityFeature : Feature {
             ErrorProneSettings.args(
                 target.modId.orNull,
                 target.mcVersion,
+                target.loader,
                 target.lint.errors.get(),
                 target.lint.warnings.get(),
                 target.lint.disabled.get(),

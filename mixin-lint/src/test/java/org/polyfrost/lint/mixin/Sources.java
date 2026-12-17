@@ -70,6 +70,21 @@ final class Sources {
             }
             """);
 
+    static final String[] MINECRAFT = lines("""
+            package net.minecraft.client;
+            public class Minecraft {
+              private int fps;
+              private void tick() {}
+            }
+            """);
+
+    static final String[] OPTIONS = lines("""
+            package net.minecraft.client;
+            public class Options implements test.Duck {
+              public int testmod$size() { return 0; }
+            }
+            """);
+
     private Sources() {}
 
     static String[] lines(String text) {
@@ -82,6 +97,8 @@ final class Sources {
 
     static CompilationTestHelper helper(Class<? extends BugChecker> checker, Class<?> test) {
         return CompilationTestHelper.newInstance(checker, test)
+                .addSourceLines("net/minecraft/client/Minecraft.java", MINECRAFT)
+                .addSourceLines("net/minecraft/client/Options.java", OPTIONS)
                 .addSourceLines("test/Parent.java", PARENT)
                 .addSourceLines("test/Target.java", TARGET)
                 .addSourceLines("test/Sized.java", SIZED)

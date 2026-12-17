@@ -14,9 +14,13 @@ import com.sun.tools.javac.code.Symbol;
 import com.sun.tools.javac.code.Symbol.ClassSymbol;
 import com.sun.tools.javac.code.Symbol.TypeSymbol;
 import com.sun.tools.javac.code.Type;
+import com.google.errorprone.util.MoreAnnotations;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javax.lang.model.type.TypeMirror;
 import org.jspecify.annotations.Nullable;
 
 public final class MixinTrees {
@@ -108,6 +112,34 @@ public final class MixinTrees {
         }
         Symbol owner = member.owner;
         return owner instanceof ClassSymbol classSymbol && isMixin(classSymbol, state) ? classSymbol : null;
+    }
+
+    /**
+     * A class a mixin targets, by binary name, with its symbol when the compile classpath has it.
+     */
+    public record MixinTarget(String name, @Nullable ClassSymbol symbol) {
+        public boolean isVanilla() {
+            return name.startsWith("net.minecraft.") || name.startsWith("com.mojang.");
+        }
+    }
+
+    public static List<MixinTarget> targets(Symbol mixin, VisitorState state) {
+        List<MixinTarget> targets = new ArrayList<>();
+        MoreAnnotations.getAnnotation(mixin, MixinNames.MIXIN).ifPresent(annotation -> {
+            for (TypeMirror type : MoreAnnotations.getTypes(annotation, "value")) {
+                if (type instanceof Type javacType
+                        && !javacType.isErroneous()
+                        && javacType.tsym instanceof ClassSymbol symbol) {
+                    targets.add(new MixinTarget(symbol.flatName().toString(), symbol));
+                }
+            }
+            for (String name : MoreAnnotations.getStrings(annotation, "targets")) {
+                String binary = name.replace('/', '.');
+                Symbol symbol = state.getSymbolFromString(binary);
+                targets.add(new MixinTarget(binary, symbol instanceof ClassSymbol classSymbol ? classSymbol : null));
+            }
+        });
+        return targets;
     }
 
     public static boolean isType(@Nullable Type type, String name) {

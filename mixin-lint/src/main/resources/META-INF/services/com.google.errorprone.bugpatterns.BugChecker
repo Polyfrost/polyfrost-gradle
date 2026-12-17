@@ -7,4 +7,6 @@ org.polyfrost.lint.mixin.MixinMemberPrefix
 org.polyfrost.lint.mixin.OriginalCall
 org.polyfrost.lint.mixin.NamedLocalOnObfuscated
 org.polyfrost.lint.mixin.MixinOverride
+org.polyfrost.lint.mixin.VanillaAccessor
+org.polyfrost.lint.mixin.DuckInterface
 org.polyfrost.lint.mixin.AllowInjectorReason

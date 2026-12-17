@@ -68,6 +68,7 @@ object ErrorProneSettings {
     fun args(
         modId: String?,
         mcVersion: String?,
+        loader: String?,
         errors: Set<String>,
         warnings: Set<String>,
         disabled: Set<String>,
@@ -79,6 +80,7 @@ object ErrorProneSettings {
         add("-XepOpt:Unused:methodAnnotationsExemptingParameters=$handlers,$SHADOW")
         if (modId != null) add("-XepOpt:Polyfrost:ModId=$modId")
         if (mcVersion != null) add("-XepOpt:Polyfrost:McVersion=$mcVersion")
+        if (loader != null) add("-XepOpt:Polyfrost:Loader=$loader")
         if (warnOnly) add("-XepAllErrorsAsWarnings")
     }
 }

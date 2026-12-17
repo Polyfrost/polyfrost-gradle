@@ -54,6 +54,18 @@
     "fix": "Mix into the parent class's method instead and check `this instanceof Target` there."
   },
   {
+    "id": "VanillaAccessor",
+    "severity": "ERROR",
+    "summary": "@Accessor and @Invoker on Minecraft classes (net.minecraft, com.mojang) take a mixin where the class tweaker can open up the member directly.",
+    "fix": "Check for a public getter first. Otherwise add an accessible entry (plus mutable to assign a final field) to <modid>.ct and use the member directly. Keep accessors for classes outside Minecraft."
+  },
+  {
+    "id": "DuckInterface",
+    "severity": "ERROR",
+    "summary": "A mixin on a Minecraft class adds an interface the class does not have at compile time, so callers have to cast to reach it. Skipped on NeoForge and Forge, which have no class tweaker interface injection.",
+    "fix": "Add `inject-interface <target> <interface>` (internal names) to the class tweaker. The mixin keeps implementing the interface, and the casts go away."
+  },
+  {
     "id": "AllowInjectorReason",
     "severity": "ERROR",
     "summary": "@AllowInjector.<Check> needs a reason of at most 100 characters. Each @AllowInjector.<Check> turns off only that check on the method or field it marks; @SuppressWarnings does not.",

@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 /**
  * Suppressions for single mixin-lint checks.
  *
- * <p>Each annotation turns off only the check it is named after, on the method or field it marks. Its reason
+ * <p>Each annotation turns off only the check it is named after, on the element it marks. Its reason
  * says why the safer option does not work there, in at most 100 characters.
  */
 public final class AllowInjector {
@@ -93,6 +93,25 @@ public final class AllowInjector {
     @Retention(RetentionPolicy.SOURCE)
     @Target(ElementType.METHOD)
     public @interface MixinOverride {
+        String reason();
+    }
+
+    /**
+     * Allows an {@code @Accessor} or {@code @Invoker} on a Minecraft class ({@code VanillaAccessor}).
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @Target(ElementType.METHOD)
+    public @interface VanillaAccessor {
+        String reason();
+    }
+
+    /**
+     * Allows a mixin to add an interface to a Minecraft class without class tweaker interface injection
+     * ({@code DuckInterface}).
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @Target(ElementType.TYPE)
+    public @interface DuckInterface {
         String reason();
     }
 }

@@ -13,6 +13,8 @@ The checks run inside Error Prone on every Java compile. Each check's default se
 | `OriginalCall` | ERROR | `@WrapOperation` and `@WrapMethod` handlers must call `original.call(...)` on at least one path and at most once per path. A call inside a loop is a WARNING. | Call it once, store the result and reuse it, or move the calls into separate `if`/`else` branches. To skip a void call on purpose, use `@WrapWithCondition`. |
 | `NamedLocalOnObfuscated` | ERROR | `@Local(name = ...)` and `@ModifyVariable(name = ...)` work in dev but fail silently in production below 26.1. Runs only with `-XepOpt:Polyfrost:McVersion`. | Use `ordinal = <n>`, or `argsOnly = true` for a parameter. |
 | `MixinOverride` | WARNING | A mixin method that overrides a superclass method adds an override to the target, and two mods doing the same clash. | Mix into the parent's method and check `this instanceof Target` there. |
+| `VanillaAccessor` | ERROR | `@Accessor` and `@Invoker` on a Minecraft class (`net.minecraft`, `com.mojang`) need a mixin where the class tweaker can open up the member. | Check for a public getter first, then add an `accessible` (plus `mutable` for a final field you assign) entry to `<modid>.ct` and use the member directly. Accessors stay for classes outside Minecraft. |
+| `DuckInterface` | ERROR | A mixin on a Minecraft class adds an interface the class does not have at compile time, so callers cast to reach it. Skipped on NeoForge and Forge, which have no class tweaker interface injection (`-XepOpt:Polyfrost:Loader`). | Add `inject-interface <target> <interface>` (internal names, as the message prints them) to the class tweaker. The mixin keeps implementing the interface. |
 | `AllowInjectorReason` | ERROR | `@AllowInjector.<Check>` needs a reason of at most 100 characters. | Name the one fact that rules out the safer option. |
 
 The WARNING cases inside `CancellableInject`, `MixinMemberPrefix` and `OriginalCall` stay warnings even when the check is set to ERROR with `lint { error(...) }`.
@@ -45,8 +47,10 @@ private void polysprint$skipTick(Foo foo) {
 | `OriginalCall` | `@AllowInjector.OriginalCall` |
 | `NamedLocalOnObfuscated` | `@AllowInjector.NamedLocalOnObfuscated` |
 | `MixinOverride` | `@AllowInjector.MixinOverride` |
+| `VanillaAccessor` | `@AllowInjector.VanillaAccessor` |
+| `DuckInterface` | `@AllowInjector.DuckInterface` (on the mixin class) |
 
-- Each one turns off only its own check, on the method (or, for `MixinMemberPrefix`, the field) it marks. They cannot go on a class. They have SOURCE retention.
+- Each one turns off only its own check, on the method (or, for `MixinMemberPrefix`, the field) it marks. Only `DuckInterface` goes on a class. They have SOURCE retention.
 - The `reason` says why the safer option does not work, in at most 100 characters. A blank or longer reason fails with `AllowInjectorReason`, which nothing suppresses.
 - Allocation is no reason for a cancellable `@Inject` over a wrap. On a hot path, name the wrap handler `<modid>$inline$<name>` and call `original.call(...)` once: Polydium's OperationInliner then removes the `Operation` allocation.
 - `OriginalCall` already accepts one call in each branch of an `if`/`else` or `switch`. Restructure the handler that way before reaching for `@AllowInjector.OriginalCall`.
