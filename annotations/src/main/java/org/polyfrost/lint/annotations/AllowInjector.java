@@ -114,4 +114,13 @@ public final class AllowInjector {
     public @interface DuckInterface {
         String reason();
     }
+
+    /**
+     * Allows {@code @Local} for a parameter of the enclosing method ({@code LocalArgument}).
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @Target(ElementType.METHOD)
+    public @interface LocalArgument {
+        String reason();
+    }
 }

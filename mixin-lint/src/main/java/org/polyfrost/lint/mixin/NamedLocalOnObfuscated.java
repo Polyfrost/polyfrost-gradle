@@ -62,6 +62,7 @@ public final class NamedLocalOnObfuscated extends BugChecker implements MethodTr
     private String message(String annotation) {
         return annotation + "(name = ...) works in a dev run but silently fails in production on Minecraft "
                 + version.orElseThrow() + ", because obfuscated builds have no local variable names. Use"
-                + " ordinal = <n> (the n-th local of that type) instead, or argsOnly = true for a method parameter.";
+                + " ordinal = <n> (the n-th local of that type) instead. For a parameter of the enclosing method, take it"
+                + " after the handler's own parameters where the injector allows that, or use argsOnly = true.";
     }
 }

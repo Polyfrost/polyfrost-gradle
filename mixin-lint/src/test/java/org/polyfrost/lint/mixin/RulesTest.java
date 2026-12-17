@@ -60,6 +60,7 @@ class RulesTest {
             VanillaAccessor.class,
             DuckInterface.class,
             InlineWrap.class,
+            LocalArgument.class,
             AllowInjectorReason.class);
 
     private static final Pattern OBJECT = Pattern.compile("\\{([^{}]*)}");

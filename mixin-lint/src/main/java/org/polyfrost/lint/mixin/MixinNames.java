@@ -36,6 +36,7 @@ public final class MixinNames {
     public static final String LOCAL = "com.llamalad7.mixinextras.sugar.Local";
     public static final String SHARE = "com.llamalad7.mixinextras.sugar.Share";
     public static final String CANCELLABLE = "com.llamalad7.mixinextras.sugar.Cancellable";
+    public static final String LOCAL_REF_PACKAGE = "com.llamalad7.mixinextras.sugar.ref";
     public static final String MIXINEXTRAS_INJECTOR_PACKAGE = "com.llamalad7.mixinextras.injector";
 
     public static final String ALLOW_INJECTOR = AllowInjector.class.getName();
@@ -57,6 +58,17 @@ public final class MixinNames {
             WRAP_WITH_CONDITION_V2);
 
     public static final Set<String> SUGAR = Set.of(LOCAL, SHARE, CANCELLABLE);
+
+    /**
+     * MixinExtras injectors whose handlers can take the enclosing method's parameters after their own.
+     */
+    public static final Set<String> TRAILING_ARGS_INJECTORS = Set.of(
+            WRAP_OPERATION,
+            MODIFY_EXPRESSION_VALUE,
+            MODIFY_RECEIVER,
+            MODIFY_RETURN_VALUE,
+            WRAP_WITH_CONDITION,
+            WRAP_WITH_CONDITION_V2);
 
     private MixinNames() {}
 }

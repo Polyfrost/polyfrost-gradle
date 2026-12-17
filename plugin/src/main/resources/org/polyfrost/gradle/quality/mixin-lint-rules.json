@@ -72,6 +72,12 @@
     "fix": "Work out the arguments first and call original.call(...) once, or drop $inline$ from the name."
   },
   {
+    "id": "LocalArgument",
+    "severity": "WARNING",
+    "summary": "@Local for a parameter of the enclosing method on @WrapOperation, @ModifyExpressionValue, @ModifyReceiver, @ModifyReturnValue or @WrapWithCondition costs an allocation those injectors avoid. Caught for argsOnly = true, and for ordinal, index or a type that matches the target method's parameters.",
+    "fix": "Drop @Local and append the enclosing method's parameters, up to the one you need, at the end of the handler."
+  },
+  {
     "id": "AllowInjectorReason",
     "severity": "ERROR",
     "summary": "@AllowInjector.<Check> needs a reason of at most 100 characters, and allocation is no reason for @AllowInjector.CancellableInject. Each @AllowInjector.<Check> turns off only that check on the element it marks; @SuppressWarnings does not.",

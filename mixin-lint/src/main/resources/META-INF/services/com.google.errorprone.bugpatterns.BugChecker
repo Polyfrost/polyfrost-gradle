@@ -10,4 +10,5 @@ org.polyfrost.lint.mixin.MixinOverride
 org.polyfrost.lint.mixin.VanillaAccessor
 org.polyfrost.lint.mixin.DuckInterface
 org.polyfrost.lint.mixin.InlineWrap
+org.polyfrost.lint.mixin.LocalArgument
 org.polyfrost.lint.mixin.AllowInjectorReason

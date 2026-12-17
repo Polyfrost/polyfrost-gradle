@@ -47,6 +47,10 @@ class SuppressionTest {
                         @ModifyVariable(method = "compute", at = @At("TAIL"), name = "y")
                         private int testmod$y(int y) { return y; }
                         """),
+                Arguments.of(LocalArgument.class, "LocalArgument", """
+                        @ModifyExpressionValue(method = "compute", at = @At(value = "CONSTANT", args = "intValue=5"))
+                        private int testmod$five(int original, @Local(argsOnly = true) int x) { return original; }
+                        """),
                 Arguments.of(MixinOverride.class, "MixinOverride", """
                         @Override
                         public void render() {}
