@@ -2,6 +2,7 @@ package org.polyfrost.gradle.features
 
 import dev.kikugie.fletching_table.FTBaseExtension
 import dev.kikugie.fletching_table.FTMixinExtension
+import java.io.File
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.tasks.SourceSetContainer
@@ -14,9 +15,10 @@ object MixinsFeature : Feature {
 
     private const val FLETCHING_TABLE_MIXIN = "dev.kikugie.fletching-table.mixin"
     private const val MIXIN_CONSTRAINTS = "com.moulberry:mixinconstraints"
+    private val mixinConfigKeys = Regex(""""(?:minVersion|compatibilityLevel)"\s*:""")
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
-        registerMixins(project, ext, ctx)
+        registerMixins(project)
         val bundle = if (ctx.isForgeLike) "jarJar" else "include"
         for (configuration in listOf("implementation", bundle)) {
             project.configurations.named(configuration) {
@@ -30,20 +32,24 @@ object MixinsFeature : Feature {
         }
     }
 
-    private fun registerMixins(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
+    private fun registerMixins(project: Project) {
         project.pluginManager.apply(FLETCHING_TABLE_MIXIN)
         val fletchingTable = project.extensions.getByType(FTBaseExtension::class.java) as ExtensionAware
         val mixins = fletchingTable.extensions.getByType(FTMixinExtension::class.java)
         mixins.backend.set(FTMixinExtension.MixinBackend.JAVA)
-        project.afterEvaluate {
-            val resources = project.rootProject.file("src/main/resources")
-            val configs = ValidationFeature.mixinConfigs(project, ext, ctx).filter { resources.resolve(it).isFile }
-            if (configs.isEmpty()) return@afterEvaluate
-            val main = project.extensions.getByType(SourceSetContainer::class.java).getByName("main")
-            val repositories = project.repositories.toList()
-            mixins.configure(main) { configs.forEach { mixin(it, it) } }
-            // Fletching Table adds an unfiltered mavenLocal() and its own snapshot repo; ModRepositories covers both
-            project.repositories.removeIf { it !in repositories }
-        }
+        val configs = project.rootProject.file("src/main/resources").listFiles { file -> isMixinConfig(file) }.orEmpty().map { it.name }.sorted()
+        if (configs.isEmpty()) return
+        val main = project.extensions.getByType(SourceSetContainer::class.java).getByName("main")
+        val repositories = project.repositories.toList()
+        // this runs at apply time because Fletching Table adds its dependencies on the first mixin() call
+        mixins.configure(main) { configs.forEach { mixin(it, it) } }
+        // Fletching Table adds an unfiltered mavenLocal() and its own snapshot repo; ModRepositories covers both
+        project.repositories.removeIf { it !in repositories }
+    }
+
+    private fun isMixinConfig(file: File): Boolean {
+        if (!file.isFile || file.extension != "json") return false
+        val text = file.readText(Charsets.UTF_8)
+        return "\"package\"" in text && mixinConfigKeys.containsMatchIn(text)
     }
 }
