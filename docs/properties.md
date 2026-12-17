@@ -31,7 +31,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.mixin` | global | `0.8.7`, the Mixin annotation processor for Forge 1.20.1 |
 | `deps.mixinconstraints` | global | `1.2.0` |
 | `deps.mcp_config`, `mod.pack_format` | `1.20.1` | `1.20.1-20230612.114412`, `15` |
-| `deps.fabric_loader` | `fabric`, `ornithe` | `0.19.3` |
+| `deps.fabric_loader` | `fabric`, `ornithe`; `26.4` | `0.19.3`; `0.20.1` on 26.4 |
 | `deps.neoforge` | 1.21.1 | `21.1.268` |
 | `deps.forge` | 1.20.1 | `47.4.29` |
 | `deps.kotlinforforge` | `1.21.1-neoforge` and `1.20.1-forge` | `5.13.0` on NeoForge 1.21.1, `4.13.0` on Forge 1.20.1 |
