@@ -21,7 +21,7 @@
     "id": "CancellableInject",
     "severity": "ERROR",
     "summary": "Cancelling an injection skips every later injection in the method. An error when it cancels at HEAD on every call, a warning otherwise. Covers cancellable = true and @Cancellable.",
-    "fix": "To replace a method, use @WrapMethod. To skip or change a call or a result, use @WrapOperation, @WrapWithCondition or @ModifyReturnValue. Only cancel to stop the method at a point in the middle."
+    "fix": "To replace a method, use @WrapMethod. To skip or change a call or a result, use @WrapOperation, @WrapWithCondition or @ModifyReturnValue. Only cancel to stop the method at a point in the middle. On a hot path, name the wrap handler <modid>$inline$<name> so Polydium's OperationInliner removes the Operation allocation."
   },
   {
     "id": "ModifyArgs",

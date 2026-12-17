@@ -116,6 +116,28 @@ class CancellableInjectTest {
     }
 
     @Test
+    void pointsHotPathsAtInlineWraps() {
+        helper.setArgs("-XepOpt:Polyfrost:ModId=test-mod")
+                .addSourceLines("test/TargetMixin.java", Sources.mixin("""
+                @Mixin(Target.class)
+                abstract class TargetMixin {
+                  // BUG: Diagnostic contains: test_mod$inline$
+                  @Inject(method = "run", at = @At("HEAD"), cancellable = true)
+                  private void testmod$skip(CallbackInfo ci) {
+                    ci.cancel();
+                  }
+                  // BUG: Diagnostic contains: test_mod$inline$
+                  @Inject(method = "run", at = @At("TAIL"), cancellable = true)
+                  private void testmod$tail(CallbackInfo ci) {
+                    ci.cancel();
+                  }
+                }
+                """))
+                .expectResult(Result.ERROR)
+                .doTest();
+    }
+
+    @Test
     void configuredWarningDowngradesTheError() {
         helper.setArgs("-Xep:CancellableInject:WARN")
                 .addSourceLines("test/TargetMixin.java", Sources.mixin("""

@@ -3,6 +3,7 @@ package org.polyfrost.lint.mixin;
 import com.google.errorprone.BugPattern;
 import com.google.errorprone.BugPattern.LinkType;
 import com.google.errorprone.BugPattern.SeverityLevel;
+import com.google.errorprone.ErrorProneFlags;
 import com.google.errorprone.VisitorState;
 import com.google.errorprone.bugpatterns.BugChecker;
 import com.google.errorprone.bugpatterns.BugChecker.MethodTreeMatcher;
@@ -54,6 +55,20 @@ public final class CancellableInject extends BugChecker implements MethodTreeMat
             + " other mods after this point never run. Only cancel when you must stop the method at a point in the"
             + " middle. To skip or replace a call or a result, use @WrapOperation, @WrapWithCondition,"
             + " @ModifyReturnValue or @WrapMethod instead.";
+    static final String INLINE_HINT = " Allocation is no reason to cancel: on a hot path, name the wrap handler"
+            + " %sinline$<name> and call original.call(...) once, so Polydium's OperationInliner removes the"
+            + " Operation allocation.";
+
+    private final String inlineHint;
+
+    public CancellableInject() {
+        this(ErrorProneFlags.empty());
+    }
+
+    public CancellableInject(ErrorProneFlags flags) {
+        String prefix = PolyfrostFlags.modId(flags).map(MixinTrees::prefix).orElse("<modid>$");
+        this.inlineHint = String.format(INLINE_HINT, prefix);
+    }
 
     @Override
     public Description matchMethod(MethodTree tree, VisitorState state) {
@@ -83,9 +98,10 @@ public final class CancellableInject extends BugChecker implements MethodTreeMat
                 && tree.getBody() != null
                 && alwaysCancels(tree.getBody().getStatements(), callback);
         if (always) {
-            return buildDescription(position).setMessage(ALWAYS_MESSAGE).build();
+            return buildDescription(position).setMessage(ALWAYS_MESSAGE + inlineHint).build();
         }
-        return MixinTrees.softSeverity(buildDescription(position).setMessage(SOMETIMES_MESSAGE), this, state)
+        return MixinTrees.softSeverity(
+                        buildDescription(position).setMessage(SOMETIMES_MESSAGE + inlineHint), this, state)
                 .build();
     }
 
