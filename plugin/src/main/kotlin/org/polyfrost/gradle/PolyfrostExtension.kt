@@ -21,6 +21,7 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     val mixinConstraintsEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val apiEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val integrations: MapProperty<String, Boolean> = objects.mapProperty(String::class.java, Boolean::class.javaObjectType)
+    val integrationGroups: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
     val javaSource: Property<Int> = objects.property(Int::class.javaObjectType)
     val jarName: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_JAR_NAME)
     val jarVersion: Property<String> = objects.property(String::class.java)
@@ -58,8 +59,13 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
         if (apiEnabled.get()) action.execute(this) else apiActions += action
     }
 
-    fun integration(modid: String, optional: Boolean = false) {
+    /**
+     * Builds against [modid]'s API and runs with the full mod in dev. The artifacts are looked up under [group], which
+     * defaults to this build's default group (see `polyfrost.group`).
+     */
+    fun integration(modid: String, optional: Boolean = false, group: String? = null) {
         integrations.put(modid, optional)
+        if (group != null) integrationGroups.put(modid, group)
     }
 
     fun modJson(action: Action<ModJsonSpec>) = action.execute(modJson)

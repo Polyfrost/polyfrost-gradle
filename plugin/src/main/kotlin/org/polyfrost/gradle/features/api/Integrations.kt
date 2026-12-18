@@ -1,6 +1,7 @@
 package org.polyfrost.gradle.features.api
 
 import org.gradle.api.GradleException
+import org.polyfrost.gradle.ModContext
 
 data class IntegrationDependencies(
     val modId: String,
@@ -14,6 +15,8 @@ object Integrations {
         integrations: Map<String, Boolean>,
         mcVersion: String,
         loader: String,
+        groups: Map<String, String> = emptyMap(),
+        defaultGroup: () -> String = { ModContext.DEFAULT_GROUP },
         version: (String) -> String?,
     ): List<IntegrationDependencies> {
         val versions = integrations.keys.associateWith { version(ApiCoordinates.integrationKey(it))?.trim().orEmpty() }
@@ -21,11 +24,12 @@ object Integrations {
         if (missing.isNotEmpty()) throw GradleException(missingMessage(missing, mcVersion))
         return integrations.map { (modId, optional) ->
             val v = versions.getValue(modId)
+            val group = groups[modId]?.trim()?.takeIf(String::isNotEmpty) ?: defaultGroup()
             IntegrationDependencies(
                 modId,
                 optional,
-                "${ApiCoordinates.GROUP}:${ApiCoordinates.apiArtifactId(modId, mcVersion, loader)}:$v",
-                "${ApiCoordinates.GROUP}:${ApiCoordinates.modArtifactId(modId, mcVersion, loader)}:$v",
+                "$group:${ApiCoordinates.apiArtifactId(modId, mcVersion, loader)}:$v",
+                "$group:${ApiCoordinates.modArtifactId(modId, mcVersion, loader)}:$v",
             )
         }
     }

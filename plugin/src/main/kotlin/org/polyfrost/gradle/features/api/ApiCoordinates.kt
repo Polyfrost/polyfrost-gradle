@@ -1,7 +1,6 @@
 package org.polyfrost.gradle.features.api
 
 object ApiCoordinates {
-    const val GROUP = "org.polyfrost"
     const val SOURCE_SET = "api"
     const val PUBLICATION = "api"
     const val ABI_DIR = "abi"

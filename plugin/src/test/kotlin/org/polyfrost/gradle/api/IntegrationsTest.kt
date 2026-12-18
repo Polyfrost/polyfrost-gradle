@@ -12,7 +12,7 @@ class IntegrationsTest {
     @Test
     fun `an integration resolves the api and the full mod at the toml version`() {
         val toml = mapOf("integration.polynametag" to "1.2.0")
-        val deps = Integrations.resolve(mapOf("polynametag" to true), "1.21.11", "fabric", toml::get)
+        val deps = Integrations.resolve(mapOf("polynametag" to true), "1.21.11", "fabric", version = toml::get)
         assertEquals(
             listOf(
                 IntegrationDependencies(
@@ -37,7 +37,7 @@ class IntegrationsTest {
     fun `a missing version names every missing key and how to add it`() {
         val toml = mapOf("integration.polynametag" to "1.2.0")
         val error = assertThrows<GradleException> {
-            Integrations.resolve(mapOf("polynametag" to true, "evergreenhud" to true, "chatting" to false), "26.3", "fabric", toml::get)
+            Integrations.resolve(mapOf("polynametag" to true, "evergreenhud" to true, "chatting" to false), "26.3", "fabric", version = toml::get)
         }
         val message = error.message.orEmpty()
         assertTrue(message.contains("[polyfrost:api.integration-version]"), message)
@@ -57,5 +57,24 @@ class IntegrationsTest {
     fun `no integrations resolve to nothing without reading the toml`() {
         val deps = Integrations.resolve(emptyMap(), "26.3", "fabric") { error("read $it") }
         assertTrue(deps.isEmpty())
+    }
+
+    @Test
+    fun `an integration uses its own group, else the build's default group`() {
+        val deps = Integrations.resolve(
+            mapOf("examplemod" to true, "polynametag" to true),
+            "26.3",
+            "fabric",
+            groups = mapOf("polynametag" to "org.polyfrost"),
+            defaultGroup = { "com.example" },
+        ) { "1.0.0" }
+        assertEquals("com.example:examplemod-api-26.3-fabric:1.0.0", deps.first { it.modId == "examplemod" }.api)
+        assertEquals("org.polyfrost:polynametag-api-26.3-fabric:1.0.0", deps.first { it.modId == "polynametag" }.api)
+    }
+
+    @Test
+    fun `the default group is only asked for when an integration needs it`() {
+        val deps = Integrations.resolve(mapOf("polynametag" to true), "26.3", "fabric", mapOf("polynametag" to "org.polyfrost"), { error("asked") }) { "1.0.0" }
+        assertEquals("org.polyfrost:polynametag-26.3-fabric:1.0.0", deps.single().mod)
     }
 }

@@ -53,7 +53,7 @@ These fail with a message that says how to fix them:
 | `classTweaker` | `<mod.id>.ct` | File name of the class tweaker in `src/main/resources`. Stonecutter processes it and Loom uses it as the access widener. Point `accessWidener` in `fabric.mod.json` at the same file; `validateModJson` fails when the file it names is missing. Only Fabric and Ornithe nodes read it: NeoForge and Forge nodes always convert `<mod.id>.ct`, and fail when this names another file. |
 | `buildInfo` | `true` | Writes `<mod.id>-build.properties` into the jar. See [Beta builds](releasing.md#beta-builds). |
 | `api()` | off | Sets up the `src/api` source set. See [API and integrations](api.md). |
-| `integration(modid, optional = false)` | none | Compiles against another mod's API. See [API and integrations](api.md). |
+| `integration(modid, optional = false, group = null)` | none | Compiles against another mod's API. See [API and integrations](api.md). |
 | `modJson { }` | empty | Loader-conditional `fabric.mod.json` entries and extra expand properties. |
 | `publishing { }` | see below | Modrinth, CurseForge, GitHub and Maven publishing. |
 | `lint { }` | see below | Error Prone severities and warnings-as-errors switches. |
