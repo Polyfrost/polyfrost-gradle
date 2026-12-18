@@ -44,6 +44,7 @@ class PolyProperties(
             PublishTargets.CURSEFORGE_TOKEN,
             PublishTargets.GITHUB_TOKEN,
             PolyfrostMaven.URL_PROPERTY,
+            PolyfrostMaven.BASE_PROPERTY,
             PolyfrostMaven.USERNAME,
             PolyfrostMaven.TOKEN,
         )

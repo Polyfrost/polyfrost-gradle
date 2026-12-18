@@ -12,27 +12,38 @@ object PolyfrostMaven {
     const val REPOSITORY = "polyfrost"
     const val BASE = "https://repo.polyfrost.org"
     const val URL_PROPERTY = "polyfrost.maven.url"
+    const val BASE_PROPERTY = "polyfrost.maven.base"
     const val USERNAME = "polyfrost.maven.username"
     const val TOKEN = "polyfrost.maven.token"
     const val DRY_RUN_DIR = "polyfrost-maven-dry-run"
 
     data class Target(val url: URI, val dryRun: Boolean, val reason: String?)
 
-    /** The URL a repository publishes to: the URL property, else repo.polyfrost.org/<name> (`releases` for the default repository). */
-    fun url(properties: PolyProperties, name: String? = null): String =
-        properties[URL_PROPERTY]?.takeIf(String::isNotBlank) ?: "$BASE/${name ?: "releases"}"
+    /**
+     * The URL a repository publishes to: the URL property, else `<base>/<name>` (`<base>/releases` for the default
+     * repository). Without a namespace the base defaults to repo.polyfrost.org; with one, it must be set.
+     */
+    fun url(properties: PolyProperties, name: String? = null): String? {
+        properties[URL_PROPERTY]?.takeIf(String::isNotBlank)?.let { return it }
+        val base = properties[BASE_PROPERTY]?.trim()?.trimEnd('/')?.takeIf(String::isNotEmpty)
+            ?: BASE.takeIf { properties.namespace == null }
+            ?: return null
+        return "$base/${name ?: "releases"}"
+    }
 
     fun target(project: Project, forceDryRun: Boolean, name: String? = null): Target {
         val properties = PolyProperties.of(project)
-        val url = URI(url(properties, name))
-        if (url.scheme == "file") return Target(url, false, null)
+        val configured = url(properties, name)
+        val url = configured?.let(::URI)
+        if (url?.scheme == "file") return Target(url, false, null)
         val missing = listOf(USERNAME, TOKEN).filter { properties[it].isNullOrBlank() }.map(properties::key)
         val reason = when {
             forceDryRun -> "-P${properties.key(PublishTargets.DRY_RUN_PROPERTY)}=true is set"
+            url == null -> "neither ${properties.key(URL_PROPERTY)} nor ${properties.key(BASE_PROPERTY)} is set"
             missing.isNotEmpty() -> "the Gradle properties ${missing.joinToString(" and ")} are not set"
             else -> null
         }
-        if (reason == null) return Target(url, false, null)
+        if (reason == null && url != null) return Target(url, false, null)
         val local = project.rootProject.layout.buildDirectory.dir(if (name == null) DRY_RUN_DIR else "$DRY_RUN_DIR/$name").get().asFile.toURI()
         return Target(local, true, reason)
     }
@@ -53,7 +64,7 @@ object PolyfrostMaven {
     fun logDryRuns(project: Project, targets: List<Pair<String, Target>>) {
         val properties = PolyProperties.of(project)
         targets.filter { it.second.dryRun }.forEach { (name, target) ->
-            val real = url(properties, name.takeUnless { it == REPOSITORY })
+            val real = url(properties, name.takeUnless { it == REPOSITORY }) ?: "an unset Maven URL"
             val suffix = "To${name.replaceFirstChar(Char::uppercaseChar)}Repository"
             project.tasks.withType(PublishToMavenRepository::class.java).matching { it.name.endsWith(suffix) }.configureEach {
                 doFirst { logger.lifecycle("Maven dry run (${target.reason}): $path publishes to ${target.url} instead of $real.") }

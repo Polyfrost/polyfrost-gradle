@@ -148,7 +148,7 @@ object ApiSetup {
             if (!target.dryRun || ext.publishing.maven.get()) return@afterEvaluate
             val localUrls = targets.joinToString { it.second.url.toString() }
             val properties = PolyProperties.of(project)
-            val realUrls = targets.joinToString { (name, _) -> PolyfrostMaven.url(properties, name.takeUnless { it == PolyfrostMaven.REPOSITORY }) }
+            val realUrls = targets.joinToString { (name, _) -> PolyfrostMaven.url(properties, name.takeUnless { it == PolyfrostMaven.REPOSITORY }) ?: "an unset Maven URL" }
             project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
                 val task = this
                 if (task.name.startsWith("publish${publication.name.replaceFirstChar(Char::uppercase)}Publication")) {

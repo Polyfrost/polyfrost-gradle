@@ -109,7 +109,8 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.publish.dryRun` | unset | Forces a dry run for Modrinth, CurseForge, GitHub and Maven. |
 | `polyfrost.release.branch` | `origin/HEAD` | Default branch for `releasePreflight`. It wins over `origin/HEAD`. Without either, the plugin asks `git ls-remote --symref origin HEAD`. |
 | `polyfrost.release.noPush` | unset | `tagRelease` creates the tag but does not push it. |
-| `polyfrost.maven.url` | `https://repo.polyfrost.org/releases` | Maven target. A `file:` URL publishes there without credentials and is never a dry run. |
+| `polyfrost.maven.url` | `<maven.base>/releases` | Maven target. A `file:` URL publishes there without credentials and is never a dry run. |
+| `polyfrost.maven.base` | `https://repo.polyfrost.org`, none in a namespaced build | Base URL. The default repository publishes to `<base>/releases`, and `publishing { mavenRepositories("a", "b") }` to `<base>/a` and `<base>/b`. `maven.url` wins over it. |
 | `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
 | `autoWorld` | unset | Dev runs join this singleplayer world. |
 | `polyfrost.modrinth.token` / `polyfrost.curseforge.token` / `polyfrost.github.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. |
@@ -133,7 +134,11 @@ polyfrost.namespace=acme
 
 The plugin then reads every `polyfrost.<name>` property on this page as `acme.<name>` instead, like `-Pacme.publish.dryRun` and `-Pacme.allNodes=true`. It never falls back to the `polyfrost.*` key. When a `polyfrost.<name>` flag is set anyway, the build ignores it and warns once, naming the `acme.<name>` key to set. Messages, dry-run reasons and the pre-commit hook from `installGitHooks` use the namespaced names, so re-run `installGitHooks` after changing the namespace.
 
-The user `gradle.properties` is shared by every build on the machine, so it can hold Polyfrost's tokens and your own side by side. The upload tokens, the Maven login and `maven.url` are ignored without a warning, so an `acme` build never uploads with Polyfrost's tokens.
+The user `gradle.properties` is shared by every build on the machine, so it can hold Polyfrost's tokens and your own side by side. The upload tokens, the Maven login, `maven.url` and `maven.base` are ignored without a warning, so an `acme` build never uploads with Polyfrost's tokens or to Polyfrost's repository.
+
+What else changes in a namespaced build:
+
+- Maven: without `acme.maven.url` or `acme.maven.base`, Maven publishing is a dry run. There is no default repository.
 
 `polyfrost.namespace` itself is never namespaced. `polyfrost` or an empty value means no namespace. The value takes letters, digits, `-`, `_` and dots between parts, and anything else fails the build. Keys without the `polyfrost.` prefix, like `autoWorld`, `publish.*` and `mod.*`, are not affected.
 

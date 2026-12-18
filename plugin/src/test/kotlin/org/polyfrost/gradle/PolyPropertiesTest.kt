@@ -51,10 +51,12 @@ class PolyPropertiesTest {
             PublishTargets.MODRINTH_TOKEN to "polyfrost-token",
             PolyfrostMaven.USERNAME to "polyfrost-user",
             PolyfrostMaven.URL_PROPERTY to "https://repo.polyfrost.org/private",
+            PolyfrostMaven.BASE_PROPERTY to "https://repo.polyfrost.org",
         )
         assertNull(props[PublishTargets.MODRINTH_TOKEN])
         assertNull(props[PolyfrostMaven.USERNAME])
         assertNull(props[PolyfrostMaven.URL_PROPERTY])
+        assertNull(props[PolyfrostMaven.BASE_PROPERTY])
         assertEquals("acme.modrinth.token", props.key(PublishTargets.MODRINTH_TOKEN))
         assertTrue(warnings.isEmpty(), warnings.joinToString())
     }
@@ -82,11 +84,12 @@ class PolyPropertiesTest {
     }
 
     @Test
-    fun `maven urls come from the namespaced url, else repo polyfrost org`() {
+    fun `maven urls come from the url, then the base, then repo polyfrost org without a namespace`() {
         assertEquals("https://repo.polyfrost.org/releases", PolyfrostMaven.url(properties(null)))
         assertEquals("https://repo.polyfrost.org/snapshots", PolyfrostMaven.url(properties(null), "snapshots"))
-        assertEquals("file:/tmp/repo", PolyfrostMaven.url(properties("acme", "acme.maven.url" to "file:/tmp/repo"), "snapshots"))
-        assertEquals("https://repo.polyfrost.org/releases", PolyfrostMaven.url(properties("acme", "polyfrost.maven.url" to "file:/tmp/repo")))
+        assertEquals("https://maven.example.com/releases", PolyfrostMaven.url(properties("acme", "acme.maven.base" to "https://maven.example.com/")))
+        assertEquals("file:/tmp/repo", PolyfrostMaven.url(properties("acme", "acme.maven.url" to "file:/tmp/repo", "acme.maven.base" to "https://x"), "snapshots"))
+        assertNull(PolyfrostMaven.url(properties("acme")))
     }
 
     @Test

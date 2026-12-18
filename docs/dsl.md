@@ -94,7 +94,7 @@ polyfrost {
 |---|---|---|
 | `modrinth { requires(vararg); optional(vararg) }` | none | Extra Modrinth dependency slugs. |
 | `curseforge { requires(vararg); optional(vararg) }` | none | Extra CurseForge dependency slugs. |
-| `maven` | `false` | Publishes `<mod.group>:<artifact ID>:<version>` (mod jar plus sources jar) to repo.polyfrost.org, or to `-Ppolyfrost.maven.url`. `mod.group` defaults to `org.polyfrost`. |
+| `maven` | `false` | Publishes `<mod.group>:<artifact ID>:<version>` (mod jar plus sources jar) to `polyfrost.maven.url`, or `<polyfrost.maven.base>/releases` (repo.polyfrost.org by default). `mod.group` defaults to `org.polyfrost`. |
 | `mavenRepositories(vararg names)` | none | Publishes to `https://repo.polyfrost.org/<name>` for each name, as a repository with that name that sends the credentials with basic authentication, instead of the one `polyfrost` repository at `/releases`. `mavenRepositories("releases", "snapshots")` publishes every release to both. A dry run writes each one to root `build/polyfrost-maven-dry-run/<name>/`. |
 | `mavenPublication` | `mod` | Name of the Maven publication, which names the tasks too, like `publishModPublicationToPolyfrostRepository`. |
 | `mavenArtifactId` | `{id}-{mc}-{loaderId}` | Maven artifact ID. PolyPlus, for example, publishes as plain `{id}`. |
