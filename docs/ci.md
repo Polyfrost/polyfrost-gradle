@@ -37,6 +37,7 @@ jobs:
 | `smoke-test` | `false` | Also runs `prodSmokeTest` under xvfb on every Fabric, Ornithe and Forge node. |
 | `upload-sarif` | `true` | Uploads `build/polyfrost/polyfrost.sarif` to GitHub code scanning. Needs `security-events: write` from the caller. |
 | `beta` | `false` | Builds [beta builds](releasing.md#beta-builds), uploaded as `beta-jars-<node>`. |
+| `namespace` | `''` | The mod's `polyfrost.namespace`. Leave it empty for Polyfrost mods. See [Mods with a property namespace](#mods-with-a-property-namespace). |
 | `all-branches` | `false` | Builds pushes to every branch. Off, a push builds only on the default branch. |
 | `timeout-minutes` | `60` | Time limit for each node job. |
 
@@ -44,12 +45,34 @@ Jobs:
 
 | Job | Runs |
 |---|---|
-| `versions` | `./gradlew printVersions` to build the matrix. Fails with an error annotation when the output is not a non-empty JSON array. 20 minute limit. |
+| `versions` | `./gradlew printVersions` to build the matrix. Fails with an error annotation when the output is not a non-empty JSON array. Then checks the `namespace` input against `gradle.properties` and picks the beta variable. 20 minute limit. |
 | `node` | Per node: `writeProblemMatcher`, then `./gradlew --continue ":<node>:polyCheckNode" ":<node>:build"`, then `prodSmokeTest` when enabled. Uploads the jars (without the sources and dev jars) as `jars-<node>`, and the summary and SARIF as `polyfrost-report-<node>`. When the smoke test fails, its logs go up as `smoke-logs-<node>`. |
 | `bundle` | Merges every node's jars into one artifact named after the repository, with `-beta` for beta builds. It runs even when some nodes failed. 10 minute limit. |
 | `source` | `writeProblemMatcher`, then `./gradlew --continue polyCheckSource` with full git history, so `changelogLint` sees the tags and `changelogRequireEntry` sees the base branch. Uploads the summary, the SARIF and the import reports as `polyfrost-report-source`. 30 minute limit. |
 
-All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The workflow sets `POLYFROST_BETA` from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations. The SARIF upload does not fail the job, so a repo without code scanning still passes.
+All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations. The SARIF upload does not fail the job, so a repo without code scanning still passes.
+
+### Mods with a property namespace
+
+A mod with a [property namespace](tasks.md#property-namespace) reads `<NAMESPACE>_BETA` instead of `POLYFROST_BETA`, so the workflow has to know the namespace. Pass the same value as in the mod's `gradle.properties`:
+
+```properties
+# gradle.properties
+polyfrost.namespace=acme
+```
+
+```yaml
+jobs:
+  ci:
+    uses: Polyfrost/polyfrost-gradle/.github/workflows/mod-ci.yml@v1
+    with:
+      namespace: acme
+      beta: ${{ github.event_name == 'workflow_dispatch' }}
+```
+
+- The `versions` job reads the last `polyfrost.namespace` line of `gradle.properties` and fails with an error annotation when it differs from the `namespace` input. An unset key, an empty value and `polyfrost` all mean no namespace. This way a `beta` input never goes unread.
+- The `node` and `source` jobs then set `ACME_BETA` to the `beta` input. The variable name follows the plugin: the namespace upper-cased, with every other character turned into `_`, so `my-org.mods` sets `MY_ORG_MODS_BETA`.
+- The workflow never sets `POLYFROST_BETA` for a namespaced mod. The workflow never publishes, so it needs no tokens.
 
 ## This repo
 
