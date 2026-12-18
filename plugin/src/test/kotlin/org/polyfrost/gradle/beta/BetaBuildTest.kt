@@ -40,8 +40,8 @@ class BetaBuildTest {
     }
 
     @Test
-    fun `a namespaced release problem names the namespaced properties`() {
+    fun `a namespaced release problem names the namespaced property and variable`() {
         val text = BetaBuild.releaseProblem("1.3.5", PolyProperties("acme", { null })).format()
-        assertTrue("-Pacme.beta" in text && "-Pacme.publish.dryRun" in text, text)
+        assertTrue("-Pacme.beta" in text && "ACME_BETA" in text && "-Pacme.publish.dryRun" in text, text)
     }
 }

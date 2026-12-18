@@ -23,7 +23,7 @@ object BetaFeature : Feature {
             "polyfrost",
             Severity.ERROR,
             "Beta builds go to testers privately: releasePreflight and tagRelease refuse them unless the release is a dry run.",
-            "Build without -P${BetaBuild.PROPERTY} and ${BetaBuild.ENV} to release.",
+            "Build without -P${BetaBuild.PROPERTY} and POLYFROST_${BetaBuild.ENV_SUFFIX} (or their namespaced names) to release.",
         ),
     )
 
@@ -45,7 +45,7 @@ object BetaFeature : Feature {
         if (!BetaBuild.enabled(project)) return
         val properties = PolyProperties.of(project)
         project.logger.lifecycle(
-            "This is a beta build for testers (-P${properties.key(BetaBuild.PROPERTY)} or ${BetaBuild.ENV}). It cannot be released.",
+            "This is a beta build for testers (-P${properties.key(BetaBuild.PROPERTY)} or ${properties.envName(BetaBuild.ENV_SUFFIX)}). It cannot be released.",
         )
         project.tasks.matching { it.name == Release.TAG_TASK }.configureEach {
             doFirst {

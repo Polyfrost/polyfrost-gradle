@@ -12,8 +12,8 @@ import org.polyfrost.gradle.features.publish.PublishTargets
 class PolyPropertiesTest {
     private val warnings = mutableListOf<String>()
 
-    private fun properties(namespace: String?, vararg values: Pair<String, String>) =
-        PolyProperties(PolyProperties.namespace(namespace), mapOf(*values)::get, warnings::add)
+    private fun properties(namespace: String?, vararg values: Pair<String, String>, env: Map<String, String> = emptyMap()) =
+        PolyProperties(PolyProperties.namespace(namespace), mapOf(*values)::get, env::get, warnings::add)
 
     @Test
     fun `without a namespace only polyfrost keys are read`() {
@@ -81,6 +81,23 @@ class PolyPropertiesTest {
         assertThrows<GradleException> { PolyProperties.namespace("acme.") }
         assertThrows<GradleException> { PolyProperties.namespace("1abc") }
         assertThrows<GradleException> { PolyProperties.namespace("has space") }
+    }
+
+    @Test
+    fun `environment variables follow the namespace and never fall back`() {
+        assertEquals("POLYFROST_BETA", properties(null).envName("BETA"))
+        assertEquals("MY_ORG_MODS_BETA", properties("my-org.mods").envName("BETA"))
+
+        val props = properties("acme", env = mapOf("POLYFROST_BETA" to "true"))
+        assertNull(props.env("BETA"))
+        assertTrue(warnings.single().contains("ACME_BETA"), warnings.joinToString())
+    }
+
+    @Test
+    fun `a false polyfrost environment variable is ignored quietly`() {
+        val props = properties("acme", env = mapOf("POLYFROST_BETA" to "false", "ACME_BETA" to "true"))
+        assertEquals("true", props.env("BETA"))
+        assertTrue(warnings.isEmpty(), warnings.joinToString())
     }
 
     @Test

@@ -18,6 +18,7 @@ import org.polyfrost.gradle.features.publish.PublishTargets
 class PolyProperties(
     val namespace: String?,
     private val raw: (String) -> String?,
+    private val rawEnv: (String) -> String? = { null },
     private val warn: (String) -> Unit = {},
 ) {
     /** The key this build reads [name] from, and the one to name in messages. */
@@ -32,6 +33,20 @@ class PolyProperties(
         return raw(key)
     }
 
+    /** The environment variable this build reads in place of `POLYFROST_<suffix>`, like `ACME_BETA`. */
+    fun envName(suffix: String): String = (namespace ?: DEFAULT).uppercase().replace(NON_ENV, "_") + "_" + suffix
+
+    /** Reads [envName]. `POLYFROST_<suffix>` is ignored in a namespaced build, with a warning unless it is empty or `false`. */
+    fun env(suffix: String): String? {
+        val name = envName(suffix)
+        val default = DEFAULT.uppercase() + "_" + suffix
+        val ignored = rawEnv(default)?.trim()
+        if (name != default && !ignored.isNullOrEmpty() && !ignored.equals("false", ignoreCase = true)) {
+            warn("The environment variable $default is ignored, because this build reads its properties as $namespace.* ($NAMESPACE=$namespace). Set $name instead.")
+        }
+        return rawEnv(name)
+    }
+
     companion object {
         const val NAMESPACE = "polyfrost.namespace"
         const val GROUP = "polyfrost.group"
@@ -39,6 +54,7 @@ class PolyProperties(
         private const val DEFAULT = "polyfrost"
         private const val WARNED = "polyfrost.namespace.warned"
         private val VALID = Regex("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*")
+        private val NON_ENV = Regex("[^A-Z0-9]")
 
         val PER_NAMESPACE: Set<String> = setOf(
             PublishTargets.MODRINTH_TOKEN,
@@ -63,6 +79,7 @@ class PolyProperties(
         fun of(project: Project): PolyProperties = PolyProperties(
             namespace(project.providers.gradleProperty(NAMESPACE).orNull),
             { project.providers.gradleProperty(it).orNull },
+            { project.providers.environmentVariable(it).orNull },
         ) { message -> if (warnedOnce(project, message)) project.logger.warn("warning: $message") }
 
         fun get(project: Project, name: String): String? = of(project)[name]

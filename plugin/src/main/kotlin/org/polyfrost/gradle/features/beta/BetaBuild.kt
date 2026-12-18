@@ -15,7 +15,7 @@ import org.polyfrost.gradle.features.publish.ReleaseProblem
 
 object BetaBuild {
     const val PROPERTY = "polyfrost.beta"
-    const val ENV = "POLYFROST_BETA"
+    const val ENV_SUFFIX = "BETA"
     const val SUFFIX = "-beta"
     const val RULE = "release.beta-build"
     const val GENERATE_TASK = "generateBuildInfo"
@@ -23,10 +23,10 @@ object BetaBuild {
     fun enabled(property: String?, env: String?): Boolean =
         (property ?: env)?.trim()?.equals("true", ignoreCase = true) == true
 
-    fun enabled(project: Project): Boolean = enabled(
-        PolyProperties.get(project, PROPERTY),
-        project.providers.environmentVariable(ENV).orNull,
-    )
+    fun enabled(project: Project): Boolean {
+        val properties = PolyProperties.of(project)
+        return enabled(properties[PROPERTY], properties.env(ENV_SUFFIX))
+    }
 
     fun version(modVersion: String, beta: Boolean): String = if (beta) "$modVersion$SUFFIX" else modVersion
 
@@ -36,10 +36,11 @@ object BetaBuild {
 
     fun releaseProblem(version: String, properties: PolyProperties): ReleaseProblem {
         val beta = properties.key(PROPERTY)
+        val env = properties.envName(ENV_SUFFIX)
         return ReleaseProblem(
             RULE,
-            "This is a beta build of $version (-P$beta or $ENV is true), and beta builds are only for testers.",
-            "Build without -P$beta and $ENV to release, or add -P${properties.key(PublishTargets.DRY_RUN_PROPERTY)} to check the release.",
+            "This is a beta build of $version (-P$beta or $env is true), and beta builds are only for testers.",
+            "Build without -P$beta and $env to release, or add -P${properties.key(PublishTargets.DRY_RUN_PROPERTY)} to check the release.",
         )
     }
 }

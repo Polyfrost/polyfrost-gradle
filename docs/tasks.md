@@ -100,7 +100,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | Property | Default | Effect |
 |---|---|---|
 | `polyfrost.namespace` | unset | Reads this build's `polyfrost.*` properties under another prefix. See [Property namespace](#property-namespace). |
-| `polyfrost.beta` | `false` | `true` makes a [beta build](releasing.md#beta-builds). `POLYFROST_BETA=true` does the same. |
+| `polyfrost.beta` | `false` | `true` makes a [beta build](releasing.md#beta-builds). `POLYFROST_BETA=true` (or `<NAMESPACE>_BETA`) does the same. |
 | `polyfrost.allNodes` | `false` | `true` makes `polyCheck` and `polyFix` cover every node. |
 | `polyfrost.lint.warnOnly` | `false` | `true` turns failures into warnings: no `-Werror`, no Kotlin `allWarningsAsErrors`, `-XepAllErrorsAsWarnings`, Detekt `ignoreFailures`, and import checks that only warn. For migration only. |
 | `polyfrost.format.files` | unset | Comma- or newline-separated list of `.kt` and `.java` files under `src/` for Spotless to check. The pre-commit hook sets it. |
@@ -141,7 +141,8 @@ What else changes in a namespaced build:
 
 - Maven: without `acme.maven.url` or `acme.maven.base`, Maven publishing is a dry run. There is no default repository.
 - Group: a mod without `mod.group` uses `acme.group`, and the build fails when neither is set. Integrations use the same default group (see [API and integrations](api.md)).
+- Beta builds: the environment variable is `ACME_BETA`. The namespace is upper-cased and every other character becomes `_`, so `my-org.mods` reads `MY_ORG_MODS_BETA`. `POLYFROST_BETA` is ignored, with a warning unless it is empty or `false`.
 
 `polyfrost.namespace` itself is never namespaced. `polyfrost` or an empty value means no namespace. The value takes letters, digits, `-`, `_` and dots between parts, and anything else fails the build. Keys without the `polyfrost.` prefix, like `autoWorld`, `publish.*` and `mod.*`, are not affected.
 
-Environment variables the plugin reads: `POLYFROST_BETA` (see [Beta builds](releasing.md#beta-builds)), `CI` (`true` makes `polyCheck` cover every node and skips the running-client guard of `prodSmokeTest`), `GITHUB_ACTIONS` (prints GitHub annotations and registers the problem matcher), `GITHUB_BASE_REF`, and `DISPLAY` (on Linux, the Forge `prodSmokeTest` runs under `xvfb-run` when it is empty).
+Environment variables the plugin reads: `POLYFROST_BETA`, or `<NAMESPACE>_BETA` in a namespaced build (see [Beta builds](releasing.md#beta-builds)), `CI` (`true` makes `polyCheck` cover every node and skips the running-client guard of `prodSmokeTest`), `GITHUB_ACTIONS` (prints GitHub annotations and registers the problem matcher), `GITHUB_BASE_REF`, and `DISPLAY` (on Linux, the Forge `prodSmokeTest` runs under `xvfb-run` when it is empty).
