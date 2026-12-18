@@ -34,7 +34,8 @@ class ModContext(
     val modVersion: String by lazy { requireLocal("mod.version") }
     val isBeta: Boolean = BetaBuild.enabled(project)
     val buildVersion: String by lazy { BetaBuild.version(modVersion, isBeta) }
-    val modGroup: String by lazy { lookup.local("mod.group") ?: DEFAULT_GROUP }
+    val defaultGroup: String by lazy { PolyProperties.defaultGroup(project) }
+    val modGroup: String by lazy { lookup.local("mod.group") ?: defaultGroup }
     val modDescription: String by lazy { lookup.local("mod.description").orEmpty() }
 
     fun compareMc(other: String): Int = sc.current.parsed.compareTo(other)

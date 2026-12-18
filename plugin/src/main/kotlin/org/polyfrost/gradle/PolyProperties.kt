@@ -34,6 +34,7 @@ class PolyProperties(
 
     companion object {
         const val NAMESPACE = "polyfrost.namespace"
+        const val GROUP = "polyfrost.group"
         private const val PREFIX = "polyfrost."
         private const val DEFAULT = "polyfrost"
         private const val WARNED = "polyfrost.namespace.warned"
@@ -73,6 +74,17 @@ class PolyProperties(
             // Reading the key once warns now about an ignored polyfrost.* key.
             properties[name]
             return project.providers.gradleProperty(properties.key(name))
+        }
+
+        /** The Maven group for this build when a mod sets none: `<namespace>.group`, or org.polyfrost without a namespace. */
+        fun defaultGroup(project: Project): String {
+            val properties = of(project)
+            properties[GROUP]?.trim()?.takeIf(String::isNotEmpty)?.let { return it }
+            if (properties.namespace == null) return ModContext.DEFAULT_GROUP
+            throw GradleException(
+                "This build has no Maven group: mod.group is not set and neither is ${properties.key(GROUP)}. " +
+                    "Set mod.group in ${ModContext.MOD_TOML}, or ${properties.key(GROUP)} in gradle.properties.",
+            )
         }
 
         @Synchronized

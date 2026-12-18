@@ -111,6 +111,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.release.noPush` | unset | `tagRelease` creates the tag but does not push it. |
 | `polyfrost.maven.url` | `<maven.base>/releases` | Maven target. A `file:` URL publishes there without credentials and is never a dry run. |
 | `polyfrost.maven.base` | `https://repo.polyfrost.org`, none in a namespaced build | Base URL. The default repository publishes to `<base>/releases`, and `publishing { mavenRepositories("a", "b") }` to `<base>/a` and `<base>/b`. `maven.url` wins over it. |
+| `polyfrost.group` | `org.polyfrost`, none in a namespaced build | Maven group for a mod without `mod.group`. |
 | `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
 | `autoWorld` | unset | Dev runs join this singleplayer world. |
 | `polyfrost.modrinth.token` / `polyfrost.curseforge.token` / `polyfrost.github.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. |
@@ -139,6 +140,7 @@ The user `gradle.properties` is shared by every build on the machine, so it can 
 What else changes in a namespaced build:
 
 - Maven: without `acme.maven.url` or `acme.maven.base`, Maven publishing is a dry run. There is no default repository.
+- Group: a mod without `mod.group` uses `acme.group`, and the build fails when neither is set.
 
 `polyfrost.namespace` itself is never namespaced. `polyfrost` or an empty value means no namespace. The value takes letters, digits, `-`, `_` and dots between parts, and anything else fails the build. Keys without the `polyfrost.` prefix, like `autoWorld`, `publish.*` and `mod.*`, are not affected.
 

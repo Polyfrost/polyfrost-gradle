@@ -49,7 +49,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `mod.id` | mod only, required | Mod ID, `archivesName`, `<modid>$` mixin prefix, lang key prefix. |
 | `mod.name` | mod only, required | Root project name, `@MOD_NAME@`. |
 | `mod.version` | mod only, required | Version, changelog section, tag `v<mod.version>`. |
-| `mod.group` | mod only | Maven group of the mod and its API. Defaults to `org.polyfrost`. |
+| `mod.group` | mod only | Maven group of the mod and its API. Defaults to the Gradle property `polyfrost.group`, then `org.polyfrost`. A [namespaced build](tasks.md#property-namespace) has no `org.polyfrost` default and fails without one of them. |
 | `mod.description` | mod only | `${mod_description}` in `fabric.mod.json`. Empty when unset. |
 | `mod.mc_compat` | mod or catalog, required | `${minecraft_version_range}` in `fabric.mod.json`. |
 | `mod.mc_releases` | mod or catalog | Game versions on Modrinth and CurseForge. Falls back to the node's Minecraft version. |
