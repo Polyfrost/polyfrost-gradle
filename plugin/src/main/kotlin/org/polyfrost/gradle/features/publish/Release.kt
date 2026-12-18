@@ -4,6 +4,7 @@ import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.polyfrost.gradle.Catalog
+import org.polyfrost.gradle.PolyProperties
 
 data class ReleaseProblem(val rule: String, val message: String, val fix: String) {
     fun format(): String = "[polyfrost:$rule] $message -> $fix"
@@ -28,7 +29,7 @@ object Release {
     fun tagName(version: String): String = "v$version"
 
     fun flag(project: Project, name: String): Boolean =
-        project.providers.gradleProperty(name).orNull?.let { !it.equals("false", ignoreCase = true) } ?: false
+        PolyProperties.get(project, name)?.let { !it.equals("false", ignoreCase = true) } ?: false
 
     fun rootLookup(root: Project): (String) -> String? {
         val file = root.file(TOML)
@@ -58,20 +59,25 @@ object Release {
         )
     }
 
-    fun targets(project: Project, local: (String) -> String?): PublishTargets = PublishTargets.resolve(
-        local,
-        { project.providers.gradleProperty(it).orNull },
-        flag(project, PublishTargets.DRY_RUN_PROPERTY),
-        GithubRelease.originRepository(project),
-    )
+    fun targets(project: Project, local: (String) -> String?): PublishTargets {
+        val properties = PolyProperties.of(project)
+        return PublishTargets.resolve(
+            local,
+            properties::get,
+            flag(project, PublishTargets.DRY_RUN_PROPERTY),
+            GithubRelease.originRepository(project),
+            properties::key,
+        )
+    }
 
     fun warnRenamedProperties(root: Project) {
+        val properties = PolyProperties.of(root)
         PublishTargets.RENAMED_PROPERTIES.forEach { (old, new) ->
-            if (root.providers.gradleProperty(old).isPresent && !root.providers.gradleProperty(new).isPresent) {
+            if (root.providers.gradleProperty(old).isPresent && properties[new] == null) {
                 val problem = ReleaseProblem(
                     RENAMED_PROPERTY,
                     "The Gradle property $old is no longer read, so it does not count as set.",
-                    "Rename it to $new in the user gradle.properties.",
+                    "Rename it to ${properties.key(new)} in the user gradle.properties.",
                 )
                 root.logger.warn("warning: ${problem.format()}")
             }
@@ -119,7 +125,7 @@ object Release {
         }
     }
 
-    fun preflight(dir: File, version: String, branchOverride: String?): List<ReleaseProblem> {
+    fun preflight(dir: File, version: String, branchOverride: String?, branchKey: String = BRANCH_PROPERTY): List<ReleaseProblem> {
         val problems = mutableListOf<ReleaseProblem>()
         val git = Git(dir)
         if (!git.isRepository) {
@@ -129,13 +135,19 @@ object Release {
                 "Release from a clone of the mod's repository.",
             )
         } else {
-            gitProblems(git, version, branchOverride, problems)
+            gitProblems(git, version, branchOverride, branchKey, problems)
         }
         problems += sectionProblems(dir.resolve(KeepAChangelog.FILE), version)
         return problems
     }
 
-    private fun gitProblems(git: Git, version: String, branchOverride: String?, problems: MutableList<ReleaseProblem>) {
+    private fun gitProblems(
+        git: Git,
+        version: String,
+        branchOverride: String?,
+        branchKey: String,
+        problems: MutableList<ReleaseProblem>,
+    ) {
         val status = git.status()
         if (status.isNotEmpty()) {
             val shown = status.take(STATUS_LINES).joinToString(", ") { it.drop(3) }
@@ -156,7 +168,7 @@ object Release {
             problems += ReleaseProblem(
                 NOT_ON_DEFAULT,
                 "Could not find the default branch of origin.",
-                "Run git remote set-head origin --auto, or pass -P$BRANCH_PROPERTY=<branch>.",
+                "Run git remote set-head origin --auto, or pass -P$branchKey=<branch>.",
             )
         } else {
             val remoteBranch = "origin/$branch"
@@ -164,7 +176,7 @@ object Release {
                 git.commitOf("refs/remotes/$remoteBranch") == null -> problems += ReleaseProblem(
                     NOT_ON_DEFAULT,
                     "$remoteBranch does not exist in this clone.",
-                    "Run git fetch origin, or pass -P$BRANCH_PROPERTY=<branch> if the default branch is not $branch.",
+                    "Run git fetch origin, or pass -P$branchKey=<branch> if the default branch is not $branch.",
                 )
                 !git.isAncestor(head, "refs/remotes/$remoteBranch") -> problems += ReleaseProblem(
                     NOT_ON_DEFAULT,
@@ -212,7 +224,14 @@ object Release {
         )
     }
 
-    fun tag(dir: File, version: String, message: String, push: Boolean, log: (String) -> Unit) {
+    fun tag(
+        dir: File,
+        version: String,
+        message: String,
+        push: Boolean,
+        log: (String) -> Unit,
+        noPushKey: String = NO_PUSH_PROPERTY,
+    ) {
         val git = Git(dir)
         val tag = tagName(version)
         val head = git.head()
@@ -242,7 +261,7 @@ object Release {
             return
         }
         if (!push) {
-            log("Not pushing $tag: pushing is off (release { push = false } or -P$NO_PUSH_PROPERTY).")
+            log("Not pushing $tag: pushing is off (release { push = false } or -P$noPushKey).")
             return
         }
         val result = git.run("push", "origin", "refs/tags/$tag")

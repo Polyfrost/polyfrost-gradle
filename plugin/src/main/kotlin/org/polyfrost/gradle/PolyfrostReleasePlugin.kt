@@ -100,11 +100,12 @@ class PolyfrostReleasePlugin : Plugin<Project> {
             val task = this
             val changelogOut = publisher.layout.buildDirectory.file("publishMods/${task.name}-changelog.md")
             val forcedDryRun = publisher.provider { Release.flag(publisher, PublishTargets.DRY_RUN_PROPERTY) }
+            val dryRunKey = PolyProperties.key(publisher, PublishTargets.DRY_RUN_PROPERTY)
             dependsOn(preflight)
             doFirst {
                 if (forcedDryRun.get() && !task.dryRun.get()) {
                     throw GradleException(
-                        "-P${PublishTargets.DRY_RUN_PROPERTY}=true is set, but ${task.path} would upload for real. " +
+                        "-P$dryRunKey=true is set, but ${task.path} would upload for real. " +
                             "Make publishMods { dryRun } follow that property, or drop it to publish.",
                     )
                 }

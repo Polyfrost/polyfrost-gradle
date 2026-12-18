@@ -67,4 +67,10 @@ class GitHooksTest {
         assertTrue("--relative='mods/it'\\''s/' -- 'mods/it'\\''s/src/*.kt'" in nested, nested)
         assertTrue("cd 'mods/it'\\''s' && exec ./gradlew" in nested, nested)
     }
+
+    @Test
+    fun `the hook passes the staged files under the build's property namespace`() {
+        val namespaced = GitHooks.line("", "acme.format.files")
+        assertTrue("\"-Pacme.format.files=\$files\"" in namespaced, namespaced)
+    }
 }

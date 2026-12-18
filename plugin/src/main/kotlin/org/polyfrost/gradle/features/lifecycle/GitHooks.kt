@@ -8,6 +8,7 @@ import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
@@ -37,7 +38,7 @@ object GitHooks {
         }
     }
 
-    fun line(projectDir: String): String {
+    fun line(projectDir: String, filesKey: String = FormatFeature.FILES_PROPERTY): String {
         val diff = buildList {
             add("git diff --cached --name-only --diff-filter=ACMR")
             if (projectDir.isNotEmpty()) add("--relative=${quote("$projectDir/")}")
@@ -48,7 +49,7 @@ object GitHooks {
         }.joinToString(" ")
         val cd = if (projectDir.isEmpty()) "" else "cd ${quote(projectDir)} && "
         return "(files=\$($diff | tr '\\n' ',') && ${cd}exec ./gradlew --console=plain -q $TASK " +
-            "\"-P${FormatFeature.FILES_PROPERTY}=\$files\") || exit \$?"
+            "\"-P$filesKey=\$files\") || exit \$?"
     }
 
     fun plan(existing: String?, line: String, symlink: Boolean = false): Plan {
@@ -86,6 +87,9 @@ abstract class InstallGitHooksTask @Inject constructor(private val exec: ExecOpe
     @get:Internal
     abstract val rootDir: DirectoryProperty
 
+    @get:Internal
+    abstract val filesKey: Property<String>
+
     @TaskAction
     fun install() {
         val root = rootDir.get().asFile.canonicalFile
@@ -104,7 +108,7 @@ abstract class InstallGitHooksTask @Inject constructor(private val exec: ExecOpe
         val hook = hooks.resolve(GitHooks.PRE_COMMIT)
         val symlink = Files.isSymbolicLink(hook.toPath())
         val existing = if (symlink || hook.isFile) runCatching { hook.readText() }.getOrNull() else null
-        val plan = GitHooks.plan(existing, GitHooks.line(root.relativeTo(top).invariantSeparatorsPath), symlink)
+        val plan = GitHooks.plan(existing, GitHooks.line(root.relativeTo(top).invariantSeparatorsPath, filesKey.get()), symlink)
         if (plan == GitHooks.Plan.Keep) {
             logger.lifecycle("${hook.path} is a symlink to a hook that already runs ${GitHooks.TASK}, so it was left alone.")
             if (shared != null) warnShared(shared.first, File(shared.second))

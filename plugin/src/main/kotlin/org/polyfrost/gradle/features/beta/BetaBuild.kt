@@ -9,6 +9,8 @@ import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
+import org.polyfrost.gradle.PolyProperties
+import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.ReleaseProblem
 
 object BetaBuild {
@@ -22,7 +24,7 @@ object BetaBuild {
         (property ?: env)?.trim()?.equals("true", ignoreCase = true) == true
 
     fun enabled(project: Project): Boolean = enabled(
-        project.providers.gradleProperty(PROPERTY).orNull,
+        PolyProperties.get(project, PROPERTY),
         project.providers.environmentVariable(ENV).orNull,
     )
 
@@ -32,11 +34,14 @@ object BetaBuild {
 
     fun properties(beta: Boolean, version: String): String = "beta=$beta\nversion=$version\n"
 
-    fun releaseProblem(version: String): ReleaseProblem = ReleaseProblem(
-        RULE,
-        "This is a beta build of $version (-P$PROPERTY or $ENV is true), and beta builds are only for testers.",
-        "Build without -P$PROPERTY and $ENV to release, or add -Ppolyfrost.publish.dryRun to check the release.",
-    )
+    fun releaseProblem(version: String, properties: PolyProperties): ReleaseProblem {
+        val beta = properties.key(PROPERTY)
+        return ReleaseProblem(
+            RULE,
+            "This is a beta build of $version (-P$beta or $ENV is true), and beta builds are only for testers.",
+            "Build without -P$beta and $ENV to release, or add -P${properties.key(PublishTargets.DRY_RUN_PROPERTY)} to check the release.",
+        )
+    }
 }
 
 @CacheableTask

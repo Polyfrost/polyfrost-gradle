@@ -99,6 +99,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 
 | Property | Default | Effect |
 |---|---|---|
+| `polyfrost.namespace` | unset | Reads this build's `polyfrost.*` properties under another prefix. See [Property namespace](#property-namespace). |
 | `polyfrost.beta` | `false` | `true` makes a [beta build](releasing.md#beta-builds). `POLYFROST_BETA=true` does the same. |
 | `polyfrost.allNodes` | `false` | `true` makes `polyCheck` and `polyFix` cover every node. |
 | `polyfrost.lint.warnOnly` | `false` | `true` turns failures into warnings: no `-Werror`, no Kotlin `allWarningsAsErrors`, `-XepAllErrorsAsWarnings`, Detekt `ignoreFailures`, and import checks that only warn. For migration only. |
@@ -112,7 +113,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
 | `autoWorld` | unset | Dev runs join this singleplayer world. |
 | `polyfrost.modrinth.token` / `polyfrost.curseforge.token` / `polyfrost.github.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. |
-| `polyfrost.maven.username` / `polyfrost.maven.token` | unset | repo.polyfrost.org credentials. |
+| `polyfrost.maven.username` / `polyfrost.maven.token` | unset | Maven credentials. |
 | `publish.modrinth.compose-bundle` / `publish.curseforge.compose-bundle.slug` | unset | Compose bundle slug to require, when the Compose compiler plugin is applied. |
 | `kotlin.daemon.jvmargs` | the Gradle daemon's `-Xmx`, or `-Xmx4G` | JVM arguments for the Kotlin daemon. The plugin swaps any garbage collector flag in it for its own G1 flags. |
 | `detekt.use.worker.api` | unset | Anything but `true` makes the root print a `core.daemon-args` warning, because Detekt then runs inside the Gradle daemon. |
@@ -121,5 +122,19 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 `polyfrost.skipChangelog`, `polyfrost.publish.dryRun` and `polyfrost.release.noPush` count as on for any value except `false`. `-Ppolyfrost.publish.dryRun` alone turns it on. The other boolean properties need `true`.
 
 The `core.daemon-args` warning also lists any G1, `--add-exports` and `--add-opens` flags missing from `org.gradle.jvmargs`, with the line to paste.
+
+## Property namespace
+
+A build outside Polyfrost can keep its own settings, tokens and Maven target apart from Polyfrost's. Set a namespace in the project's `gradle.properties`:
+
+```properties
+polyfrost.namespace=acme
+```
+
+The plugin then reads every `polyfrost.<name>` property on this page as `acme.<name>` instead, like `-Pacme.publish.dryRun` and `-Pacme.allNodes=true`. It never falls back to the `polyfrost.*` key. When a `polyfrost.<name>` flag is set anyway, the build ignores it and warns once, naming the `acme.<name>` key to set. Messages, dry-run reasons and the pre-commit hook from `installGitHooks` use the namespaced names, so re-run `installGitHooks` after changing the namespace.
+
+The user `gradle.properties` is shared by every build on the machine, so it can hold Polyfrost's tokens and your own side by side. The upload tokens, the Maven login and `maven.url` are ignored without a warning, so an `acme` build never uploads with Polyfrost's tokens.
+
+`polyfrost.namespace` itself is never namespaced. `polyfrost` or an empty value means no namespace. The value takes letters, digits, `-`, `_` and dots between parts, and anything else fails the build. Keys without the `polyfrost.` prefix, like `autoWorld`, `publish.*` and `mod.*`, are not affected.
 
 Environment variables the plugin reads: `POLYFROST_BETA` (see [Beta builds](releasing.md#beta-builds)), `CI` (`true` makes `polyCheck` cover every node and skips the running-client guard of `prodSmokeTest`), `GITHUB_ACTIONS` (prints GitHub annotations and registers the problem matcher), `GITHUB_BASE_REF`, and `DISPLAY` (on Linux, the Forge `prodSmokeTest` runs under `xvfb-run` when it is empty).

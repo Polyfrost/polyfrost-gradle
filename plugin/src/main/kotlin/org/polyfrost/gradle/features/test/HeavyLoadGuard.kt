@@ -25,17 +25,21 @@ object RunningClients {
 
     fun executable(command: String): String = command.substringAfterLast('/').substringAfterLast('\\')
 
-    fun message(task: String, clients: List<ProcessSummary>): String {
+    fun message(task: String, clients: List<ProcessSummary>, forceKey: String = FORCE_PROPERTY): String {
         val list = clients.joinToString(", ") { "pid ${it.pid} ${executable(it.command)}".trim() }
         return "$task did not launch Minecraft because another game client is already running ($list). " +
-            "Close it and run $task again, or pass -P$FORCE_PROPERTY=true to launch anyway."
+            "Close it and run $task again, or pass -P$forceKey=true to launch anyway."
     }
 }
 
-class HeavyLoadGuard(private val ci: Provider<Boolean>, private val force: Provider<Boolean>) : Action<Task> {
+class HeavyLoadGuard(
+    private val ci: Provider<Boolean>,
+    private val force: Provider<Boolean>,
+    private val forceKey: String = RunningClients.FORCE_PROPERTY,
+) : Action<Task> {
     override fun execute(task: Task) {
         if (ci.get() || force.get()) return
         val clients = RunningClients.find(RunningClients.current(), ProcessHandle.current().pid())
-        if (clients.isNotEmpty()) throw GradleException(RunningClients.message(task.name, clients))
+        if (clients.isNotEmpty()) throw GradleException(RunningClients.message(task.name, clients, forceKey))
     }
 }

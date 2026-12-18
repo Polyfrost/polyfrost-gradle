@@ -108,7 +108,7 @@ object PolyCheck {
     }
 
     fun allNodesRequested(project: Project): Boolean {
-        val flag = project.providers.gradleProperty(ALL_NODES_PROPERTY).orNull?.toBoolean() ?: false
+        val flag = PolyProperties.get(project, ALL_NODES_PROPERTY)?.toBoolean() ?: false
         val ci = project.providers.environmentVariable("CI").orNull?.toBoolean() ?: false
         return flag || ci
     }

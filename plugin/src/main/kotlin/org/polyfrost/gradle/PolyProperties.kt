@@ -1,0 +1,85 @@
+package org.polyfrost.gradle
+
+import org.gradle.api.GradleException
+import org.gradle.api.Project
+import org.gradle.api.plugins.ExtensionAware
+import org.gradle.api.provider.Provider
+import org.polyfrost.gradle.features.publish.PolyfrostMaven
+import org.polyfrost.gradle.features.publish.PublishTargets
+
+/**
+ * Reads the plugin's `polyfrost.*` Gradle properties under the namespace a build picks with `polyfrost.namespace`.
+ *
+ * With `polyfrost.namespace=acme`, `polyfrost.publish.dryRun` is read only from `acme.publish.dryRun`. The
+ * `polyfrost.*` key is never used as a fallback: when it is set it is ignored with a warning, so a flag meant for this
+ * build is not lost without notice. Keys in [PER_NAMESPACE] are ignored without a warning, because they live in the
+ * user `gradle.properties` that every build on the machine shares.
+ */
+class PolyProperties(
+    val namespace: String?,
+    private val raw: (String) -> String?,
+    private val warn: (String) -> Unit = {},
+) {
+    /** The key this build reads [name] from, and the one to name in messages. */
+    fun key(name: String): String =
+        if (namespace == null || !name.startsWith(PREFIX)) name else namespace + "." + name.removePrefix(PREFIX)
+
+    operator fun get(name: String): String? {
+        val key = key(name)
+        if (key != name && name !in PER_NAMESPACE && raw(name) != null) {
+            warn("The Gradle property $name is ignored, because this build reads its properties as $namespace.* ($NAMESPACE=$namespace). Set $key instead.")
+        }
+        return raw(key)
+    }
+
+    companion object {
+        const val NAMESPACE = "polyfrost.namespace"
+        private const val PREFIX = "polyfrost."
+        private const val DEFAULT = "polyfrost"
+        private const val WARNED = "polyfrost.namespace.warned"
+        private val VALID = Regex("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*")
+
+        val PER_NAMESPACE: Set<String> = setOf(
+            PublishTargets.MODRINTH_TOKEN,
+            PublishTargets.CURSEFORGE_TOKEN,
+            PublishTargets.GITHUB_TOKEN,
+            PolyfrostMaven.URL_PROPERTY,
+            PolyfrostMaven.USERNAME,
+            PolyfrostMaven.TOKEN,
+        )
+
+        fun namespace(value: String?): String? {
+            val trimmed = value?.trim()?.takeIf(String::isNotEmpty) ?: return null
+            if (!VALID.matches(trimmed)) {
+                throw GradleException(
+                    "$NAMESPACE is \"$trimmed\", which can't start a Gradle property name. Use letters, digits, '-' and '_', like $NAMESPACE=mynamespace.",
+                )
+            }
+            return trimmed.takeUnless { it == DEFAULT }
+        }
+
+        fun of(project: Project): PolyProperties = PolyProperties(
+            namespace(project.providers.gradleProperty(NAMESPACE).orNull),
+            { project.providers.gradleProperty(it).orNull },
+        ) { message -> if (warnedOnce(project, message)) project.logger.warn("warning: $message") }
+
+        fun get(project: Project, name: String): String? = of(project)[name]
+
+        fun key(project: Project, name: String): String = of(project).key(name)
+
+        fun provider(project: Project, name: String): Provider<String> {
+            val properties = of(project)
+            // Reading the key once warns now about an ignored polyfrost.* key.
+            properties[name]
+            return project.providers.gradleProperty(properties.key(name))
+        }
+
+        @Synchronized
+        private fun warnedOnce(project: Project, message: String): Boolean {
+            val extra = (project.gradle as ExtensionAware).extensions.extraProperties
+            @Suppress("UNCHECKED_CAST")
+            val warned = (if (extra.has(WARNED)) extra.get(WARNED) else mutableSetOf<String>().also { extra.set(WARNED, it) }) as MutableSet<String>
+            return warned.add(message)
+        }
+    }
+}

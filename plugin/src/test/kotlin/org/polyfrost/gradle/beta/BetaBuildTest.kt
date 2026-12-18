@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.features.beta.BetaBuild
 
 class BetaBuildTest {
@@ -33,8 +34,14 @@ class BetaBuildTest {
 
     @Test
     fun `the release problem names the rule and how to release instead`() {
-        val text = BetaBuild.releaseProblem("1.3.5").format()
+        val text = BetaBuild.releaseProblem("1.3.5", PolyProperties(null, { null })).format()
         assertTrue(text.startsWith("[polyfrost:${BetaBuild.RULE}]"), text)
-        assertTrue("-P${BetaBuild.PROPERTY}" in text && BetaBuild.ENV in text, text)
+        assertTrue("-P${BetaBuild.PROPERTY}" in text && "POLYFROST_BETA" in text, text)
+    }
+
+    @Test
+    fun `a namespaced release problem names the namespaced properties`() {
+        val text = BetaBuild.releaseProblem("1.3.5", PolyProperties("acme", { null })).format()
+        assertTrue("-Pacme.beta" in text && "-Pacme.publish.dryRun" in text, text)
     }
 }

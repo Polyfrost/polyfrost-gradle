@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.polyfrost.gradle.CheckTier
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyCheck
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
 import org.polyfrost.gradle.features.PublishFeature
@@ -146,7 +147,8 @@ object ApiSetup {
             val target = targets.first().second
             if (!target.dryRun || ext.publishing.maven.get()) return@afterEvaluate
             val localUrls = targets.joinToString { it.second.url.toString() }
-            val realUrls = targets.joinToString { (name, _) -> if (name == PolyfrostMaven.REPOSITORY) PolyfrostMaven.RELEASES else "${PolyfrostMaven.BASE}/$name" }
+            val properties = PolyProperties.of(project)
+            val realUrls = targets.joinToString { (name, _) -> PolyfrostMaven.url(properties, name.takeUnless { it == PolyfrostMaven.REPOSITORY }) }
             project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
                 val task = this
                 if (task.name.startsWith("publish${publication.name.replaceFirstChar(Char::uppercase)}Publication")) {

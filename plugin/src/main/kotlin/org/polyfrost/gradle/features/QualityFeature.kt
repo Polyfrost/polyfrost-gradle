@@ -19,6 +19,7 @@ import org.polyfrost.gradle.LintSpec
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PluginInfo
 import org.polyfrost.gradle.PolyCheck
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
@@ -157,7 +158,7 @@ object QualityFeature : Feature {
     }
 
     fun warnOnly(project: Project): Provider<Boolean> =
-        project.providers.gradleProperty(WARN_ONLY_PROPERTY).map(String::toBoolean).orElse(false)
+        PolyProperties.provider(project, WARN_ONLY_PROPERTY).map(String::toBoolean).orElse(false)
 
     private fun unusedImportReportDir(project: Project) =
         project.rootProject.layout.buildDirectory.dir("polyfrost/unused-imports")

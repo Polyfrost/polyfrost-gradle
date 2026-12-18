@@ -22,6 +22,7 @@ import org.gradle.process.CommandLineArgumentProvider
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.ModLoader
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.features.loader.ForgeLike
@@ -171,7 +172,8 @@ object TestFeature : Feature {
         val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
         val cacheDir = project.gradle.gradleUserHomeDir.resolve("caches")
         val ci = project.providers.environmentVariable("CI").map(String::toBoolean).orElse(false)
-        val force = project.providers.gradleProperty(RunningClients.FORCE_PROPERTY).map(String::toBoolean).orElse(false)
+        val force = PolyProperties.provider(project, RunningClients.FORCE_PROPERTY).map(String::toBoolean).orElse(false)
+        val forceKey = PolyProperties.key(project, RunningClients.FORCE_PROPERTY)
         project.tasks.register(PROD_SMOKE, ForgeProductionRunTask::class.java) {
             group = VERIFICATION
             description = "Installs Forge $minecraft-$forge, launches the reobfuscated mod jar in it with a smoke mod that audits every mixin, then exits."
@@ -185,7 +187,7 @@ object TestFeature : Feature {
             sharedAssetsDir.set(cacheDir.resolve("neoformruntime/assets"))
             runDir.set(project.layout.buildDirectory.dir("polyfrost/$PROD_SMOKE/run"))
             javaLauncher.set(toolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(ctx.requiredJava.majorVersion)) })
-            doFirst(HeavyLoadGuard(ci, force))
+            doFirst(HeavyLoadGuard(ci, force, forceKey))
         }
     }
 
@@ -247,14 +249,15 @@ object TestFeature : Feature {
         intermediary: Configuration?,
     ) {
         val ci = project.providers.environmentVariable("CI").map(String::toBoolean).orElse(false)
-        val force = project.providers.gradleProperty(RunningClients.FORCE_PROPERTY).map(String::toBoolean).orElse(false)
+        val force = PolyProperties.provider(project, RunningClients.FORCE_PROPERTY).map(String::toBoolean).orElse(false)
+        val forceKey = PolyProperties.key(project, RunningClients.FORCE_PROPERTY)
         val runDirectory = project.layout.buildDirectory.dir("polyfrost/$name/run")
         val configure: ClientProductionRunTask.() -> Unit = {
             group = VERIFICATION
             this.description = description
             mods.from(smokeJar)
             runDir.set(runDirectory)
-            doFirst(HeavyLoadGuard(ci, force))
+            doFirst(HeavyLoadGuard(ci, force, forceKey))
         }
         if (intermediary == null) {
             project.tasks.register(name, ClientProductionRunTask::class.java) { configure(this) }

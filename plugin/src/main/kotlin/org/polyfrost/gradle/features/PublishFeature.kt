@@ -13,6 +13,7 @@ import org.gradle.api.publish.maven.plugins.MavenPublishPlugin
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
@@ -196,6 +197,7 @@ object PublishFeature : Feature {
         root.allprojects {
             val publisher = this
             val forcedDryRun = publisher.provider { Release.flag(publisher, PublishTargets.DRY_RUN_PROPERTY) }
+            val dryRunKey = PolyProperties.key(publisher, PublishTargets.DRY_RUN_PROPERTY)
             publisher.tasks.withType(PublishToMavenRepository::class.java).configureEach {
                 val task = this
                 val repositoryUrl = publisher.provider { task.repository?.url?.toString() }
@@ -204,7 +206,7 @@ object PublishFeature : Feature {
                     val url = repositoryUrl.orNull?.let(::URI)
                     if (forcedDryRun.get() && url?.scheme != "file") {
                         throw GradleException(
-                            "-P${PublishTargets.DRY_RUN_PROPERTY}=true is set, but ${task.path} would publish to $url. " +
+                            "-P$dryRunKey=true is set, but ${task.path} would publish to $url. " +
                                 "Point that repository at a local folder on a dry run, or drop the property to publish.",
                         )
                     }
@@ -217,12 +219,15 @@ object PublishFeature : Feature {
         val dir = project.rootDir
         val versionValue = project.provider { modVersion() }
         val dryRunReasons = project.provider { Release.targets(project, lookup).let { if (it.dryRun) it.reasons else null } }
-        val branchValue = project.providers.gradleProperty(Release.BRANCH_PROPERTY)
+        val branchValue = PolyProperties.provider(project, Release.BRANCH_PROPERTY)
         val beta = project.provider { BetaBuild.enabled(project) }
         val liveUpload = project.objects.property(Boolean::class.javaObjectType).convention(false)
         val allUploadsDry = project.objects.property(Boolean::class.javaObjectType).convention(false)
         val localMaven = project.objects.listProperty(String::class.java)
         val dryRunDir = project.rootProject.layout.buildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).get().asFile.toPath().normalize()
+        val polyProperties = PolyProperties.of(project)
+        val branchKey = PolyProperties.key(project, Release.BRANCH_PROPERTY)
+        val mavenLogin = PolyProperties.of(project).let { "${it.key(PolyfrostMaven.USERNAME)} and ${it.key(PolyfrostMaven.TOKEN)}" }
         project.gradle.taskGraph.whenReady {
             val uploads = allTasks.filterIsInstance<PublishModTask>()
             val maven = allTasks.filterIsInstance<PublishToMavenRepository>()
@@ -256,15 +261,15 @@ object PublishFeature : Feature {
                     Release.remoteTagProblems(dir, version) + localMaven.get().map { path ->
                         ReleaseProblem(
                             Release.MAVEN_LOCAL,
-                            "$path publishes to the local dry-run folder because the Polyfrost Maven credentials are missing, but this is a live release.",
-                            "Set ${PolyfrostMaven.USERNAME} and ${PolyfrostMaven.TOKEN} in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
+                            "$path publishes to the local dry-run folder because the Maven credentials are missing, but this is a live release.",
+                            "Set $mavenLogin in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
                         )
                     }
                 } else {
                     emptyList()
                 }
-                val problems = Release.preflight(dir, version, branchValue.orNull) +
-                    listOfNotNull(BetaBuild.releaseProblem(version).takeIf { beta.get() }) + strictProblems
+                val problems = Release.preflight(dir, version, branchValue.orNull, branchKey) +
+                    listOfNotNull(BetaBuild.releaseProblem(version, polyProperties).takeIf { beta.get() }) + strictProblems
                 if (reasons != null) {
                     logger.lifecycle("Release preflight for v$version is a dry run (${reasons.joinToString("; ")}), so problems are warnings.")
                     problems.forEach { logger.warn("warning: ${it.format()}") }

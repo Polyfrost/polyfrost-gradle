@@ -33,12 +33,13 @@ data class PublishTargets(
             gradle: (String) -> String?,
             forceDryRun: Boolean,
             originRepository: String? = null,
+            propertyKey: (String) -> String = { it },
         ): PublishTargets {
             val reasons = mutableListOf<String>()
-            if (forceDryRun) reasons += "-P$DRY_RUN_PROPERTY=true is set"
-            val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, reasons)
-            val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, reasons)
-            val github = target(GITHUB, GITHUB_TOKEN, local, gradle, reasons, originRepository)
+            if (forceDryRun) reasons += "-P${propertyKey(DRY_RUN_PROPERTY)}=true is set"
+            val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, propertyKey, reasons)
+            val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, propertyKey, reasons)
+            val github = target(GITHUB, GITHUB_TOKEN, local, gradle, propertyKey, reasons, originRepository)
             return PublishTargets(modrinth, curseforge, github, reasons.isNotEmpty(), reasons)
         }
 
@@ -47,6 +48,7 @@ data class PublishTargets(
             tokenKey: String,
             local: (String) -> String?,
             gradle: (String) -> String?,
+            propertyKey: (String) -> String,
             reasons: MutableList<String>,
             fallback: String? = null,
         ): PublishTarget {
@@ -59,7 +61,7 @@ data class PublishTargets(
                 val origin = if (platform == GITHUB) ", and origin is not a GitHub repository" else ""
                 reasons += "$key is not set in stonecutter.properties.toml or gradle.properties$origin"
             }
-            if (token == null) reasons += "the Gradle property $tokenKey is not set"
+            if (token == null) reasons += "the Gradle property ${propertyKey(tokenKey)} is not set"
             return PublishTarget(true, raw?.trim(), token)
         }
     }

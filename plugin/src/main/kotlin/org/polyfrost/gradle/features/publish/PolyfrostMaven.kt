@@ -6,11 +6,11 @@ import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.authentication.http.BasicAuthentication
+import org.polyfrost.gradle.PolyProperties
 
 object PolyfrostMaven {
     const val REPOSITORY = "polyfrost"
     const val BASE = "https://repo.polyfrost.org"
-    const val RELEASES = "$BASE/releases"
     const val URL_PROPERTY = "polyfrost.maven.url"
     const val USERNAME = "polyfrost.maven.username"
     const val TOKEN = "polyfrost.maven.token"
@@ -18,15 +18,17 @@ object PolyfrostMaven {
 
     data class Target(val url: URI, val dryRun: Boolean, val reason: String?)
 
+    /** The URL a repository publishes to: the URL property, else repo.polyfrost.org/<name> (`releases` for the default repository). */
+    fun url(properties: PolyProperties, name: String? = null): String =
+        properties[URL_PROPERTY]?.takeIf(String::isNotBlank) ?: "$BASE/${name ?: "releases"}"
+
     fun target(project: Project, forceDryRun: Boolean, name: String? = null): Target {
-        val configured = project.providers.gradleProperty(URL_PROPERTY).orNull?.takeIf(String::isNotBlank)
-            ?: name?.let { "$BASE/$it" }
-            ?: RELEASES
-        val url = URI(configured)
+        val properties = PolyProperties.of(project)
+        val url = URI(url(properties, name))
         if (url.scheme == "file") return Target(url, false, null)
-        val missing = listOf(USERNAME, TOKEN).filter { project.providers.gradleProperty(it).orNull.isNullOrBlank() }
+        val missing = listOf(USERNAME, TOKEN).filter { properties[it].isNullOrBlank() }.map(properties::key)
         val reason = when {
-            forceDryRun -> "-P${PublishTargets.DRY_RUN_PROPERTY}=true is set"
+            forceDryRun -> "-P${properties.key(PublishTargets.DRY_RUN_PROPERTY)}=true is set"
             missing.isNotEmpty() -> "the Gradle properties ${missing.joinToString(" and ")} are not set"
             else -> null
         }
@@ -49,9 +51,9 @@ object PolyfrostMaven {
     }
 
     fun logDryRuns(project: Project, targets: List<Pair<String, Target>>) {
-        val override = project.providers.gradleProperty(URL_PROPERTY).orNull?.takeIf(String::isNotBlank)
+        val properties = PolyProperties.of(project)
         targets.filter { it.second.dryRun }.forEach { (name, target) ->
-            val real = override ?: if (name == REPOSITORY) RELEASES else "$BASE/$name"
+            val real = url(properties, name.takeUnless { it == REPOSITORY })
             val suffix = "To${name.replaceFirstChar(Char::uppercaseChar)}Repository"
             project.tasks.withType(PublishToMavenRepository::class.java).matching { it.name.endsWith(suffix) }.configureEach {
                 doFirst { logger.lifecycle("Maven dry run (${target.reason}): $path publishes to ${target.url} instead of $real.") }
@@ -66,9 +68,10 @@ object PolyfrostMaven {
         repository.url = target.url
         repository.authentication.clear()
         if (target.url.scheme != "file") {
+            val properties = PolyProperties.of(project)
             repository.credentials {
-                username = project.providers.gradleProperty(USERNAME).orNull
-                password = project.providers.gradleProperty(TOKEN).orNull
+                username = properties[USERNAME]
+                password = properties[TOKEN]
             }
             if (basicAuth) repository.authentication.create("basic", BasicAuthentication::class.java)
         }

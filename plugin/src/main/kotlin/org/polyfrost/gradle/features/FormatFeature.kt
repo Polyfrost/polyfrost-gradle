@@ -7,6 +7,7 @@ import org.gradle.api.provider.Provider
 import org.polyfrost.gradle.CheckTier
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.PolyCheck
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.Severity
@@ -84,7 +85,7 @@ object FormatFeature : Feature {
         project.pluginManager.apply(SpotlessPlugin::class.java)
         val spotless = project.extensions.getByType(SpotlessExtension::class.java)
         spotless.isEnforceCheck = false
-        val staged = project.providers.gradleProperty(FILES_PROPERTY).orNull
+        val staged = PolyProperties.get(project, FILES_PROPERTY)
         spotless.kotlin {
             if (staged == null) {
                 target(KOTLIN_GLOB)

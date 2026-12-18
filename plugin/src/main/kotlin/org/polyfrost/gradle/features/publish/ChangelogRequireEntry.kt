@@ -18,12 +18,17 @@ object ChangelogRequireEntry {
         return BUILD_SRC !in dirs && SOURCE_DIR in dirs
     }
 
-    fun check(dir: File, baseRef: String): ChangelogFinding? {
+    fun check(
+        dir: File,
+        baseRef: String,
+        baseRefKey: String = BASE_REF_PROPERTY,
+        skipKey: String = SKIP_PROPERTY,
+    ): ChangelogFinding? {
         val git = Git(dir)
         val base = listOf(baseRef, "origin/$baseRef").firstNotNullOfOrNull(git::commitOf)
             ?: throw GradleException(
                 "The base ref \"$baseRef\" does not exist in this clone, so the changelog entry cannot be checked. " +
-                    "Fetch it first (git fetch origin $baseRef), or pass -P$BASE_REF_PROPERTY=<ref> with a ref that exists.",
+                    "Fetch it first (git fetch origin $baseRef), or pass -P$baseRefKey=<ref> with a ref that exists.",
             )
         val mergeBase = git.output("merge-base", base, "HEAD")
         val changed = git.output("diff", "--name-only", "--relative", mergeBase).lines() +
@@ -44,7 +49,7 @@ object ChangelogRequireEntry {
             Severity.ERROR,
             "Files in a $SOURCE_DIR/ directory changed since $baseRef, but the ## [${KeepAChangelog.UNRELEASED}] section did not.",
             "Add an entry under ## [${KeepAChangelog.UNRELEASED}] in ${KeepAChangelog.FILE}, " +
-                "or pass -P$SKIP_PROPERTY when the change needs no entry.",
+                "or pass -P$skipKey when the change needs no entry.",
         )
     }
 

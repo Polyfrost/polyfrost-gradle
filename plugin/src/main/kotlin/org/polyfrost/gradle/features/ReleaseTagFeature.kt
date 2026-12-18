@@ -7,6 +7,7 @@ import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.polyfrost.gradle.Feature
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.Severity
@@ -84,7 +85,7 @@ object ReleaseTagFeature : Feature {
                         ).format(),
                     )
                 val push = pushTag.get() && !Release.flag(project, Release.NO_PUSH_PROPERTY)
-                Release.tag(dir, version, message, push, logger::lifecycle)
+                Release.tag(dir, version, message, push, logger::lifecycle, PolyProperties.key(project, Release.NO_PUSH_PROPERTY))
             }
         }
     }

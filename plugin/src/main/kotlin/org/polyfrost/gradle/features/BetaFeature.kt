@@ -5,6 +5,7 @@ import org.gradle.api.Project
 import org.gradle.language.jvm.tasks.ProcessResources
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
@@ -42,11 +43,14 @@ object BetaFeature : Feature {
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) {
         if (!BetaBuild.enabled(project)) return
-        project.logger.lifecycle("This is a beta build for testers (-P${BetaBuild.PROPERTY} or ${BetaBuild.ENV}). It cannot be released.")
+        val properties = PolyProperties.of(project)
+        project.logger.lifecycle(
+            "This is a beta build for testers (-P${properties.key(BetaBuild.PROPERTY)} or ${BetaBuild.ENV}). It cannot be released.",
+        )
         project.tasks.matching { it.name == Release.TAG_TASK }.configureEach {
             doFirst {
                 val targets = Release.targets(project, Release.releaseLookup(project))
-                if (!targets.dryRun) throw GradleException(BetaBuild.releaseProblem(Release.modVersion(project)).format())
+                if (!targets.dryRun) throw GradleException(BetaBuild.releaseProblem(Release.modVersion(project), properties).format())
             }
         }
     }

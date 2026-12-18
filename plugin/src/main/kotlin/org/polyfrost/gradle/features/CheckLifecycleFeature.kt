@@ -6,6 +6,7 @@ import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PluginInfo
 import org.polyfrost.gradle.PolyCheck
+import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.features.lifecycle.GitHooks
@@ -61,6 +62,7 @@ object CheckLifecycleFeature : Feature {
             group = PolyCheck.GROUP
             description = "Adds ./gradlew ${GitHooks.TASK} to the git pre-commit hook, keeping any hook already there. Opt-in: run it once per clone."
             rootDir.set(project.layout.projectDirectory)
+            filesKey.set(PolyProperties.key(project, FormatFeature.FILES_PROPERTY))
         }
     }
 }
