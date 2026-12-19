@@ -232,9 +232,10 @@ object CoreFeature : Feature {
     private fun configureJar(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val license = LICENSE_FILES.map(project.rootProject::file).firstOrNull { it.isFile } ?: project.rootProject.file("LICENSE")
         val licenseFiles = ext.jarLicense.map { if (it) listOf(license) else emptyList() }
+        val modId = ctx.modId
         project.tasks.named("jar", Jar::class.java) {
-            inputs.property("archivesName", ctx.modId)
-            from(licenseFiles) { rename { "${it}_${ctx.modId}" } }
+            inputs.property("archivesName", modId)
+            from(licenseFiles) { rename { "${it}_$modId" } }
         }
     }
 
