@@ -61,6 +61,8 @@ object TestFeature : Feature {
     private const val FORGE_INSTALLER = "net.minecraftforge:forge"
     private const val FORGE_SMOKE_HEAP = "-Xmx2G"
     private val modConfigurations = listOf("modImplementation", "modApi", "modRuntimeOnly", "modLocalRuntime")
+    private val gameAndLoaderLibraries = listOf("minecraftRuntimeLibraries", "loaderLibraries")
+    private const val FABRIC_LOADER = "net.fabricmc:fabric-loader"
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val platform = TestPlatform.of(ctx.loader.id, ctx.mcVersion)
@@ -236,18 +238,26 @@ object TestFeature : Feature {
         }
     }
 
-    private fun runtimeModCopies(project: Project, transitive: Boolean): List<Dependency> = modConfigurations
-        .mapNotNull(project.configurations::findByName)
-        .flatMap { it.dependencies }
-        .filterIsInstance<ExternalModuleDependency>()
-        .filterNot { it.group == "net.fabricmc" && it.name == "fabric-loader" }
-        .distinctBy { "${it.group}:${it.name}" }
-        .map { dependency ->
-            dependency.copy().apply {
-                isTransitive = transitive
-                if (transitive) exclude(mapOf("group" to "net.fabricmc", "module" to "fabric-loader"))
+    private fun runtimeModCopies(project: Project, transitive: Boolean): List<Dependency> {
+        // the game and Fabric Loader already bring these, so the smoke run must not add them as mods
+        val provided = (gameAndLoaderLibraries.mapNotNull(project.configurations::findByName).flatMap { it.dependencies } +
+            project.dependencies.create(FABRIC_LOADER))
+            .filterIsInstance<ExternalModuleDependency>()
+            .map { it.group to it.name }
+            .distinct()
+        return modConfigurations
+            .mapNotNull(project.configurations::findByName)
+            .flatMap { it.dependencies }
+            .filterIsInstance<ExternalModuleDependency>()
+            .filterNot { (it.group to it.name) in provided }
+            .distinctBy { "${it.group}:${it.name}" }
+            .map { dependency ->
+                dependency.copy().apply {
+                    isTransitive = transitive
+                    if (transitive) provided.forEach { (group, name) -> exclude(mapOf("group" to group, "module" to name)) }
+                }
             }
-        }
+    }
 
     private fun ornitheIntermediary(project: Project, ctx: ModContext): Configuration =
         project.configurations.create(ORNITHE_INTERMEDIARY) {
