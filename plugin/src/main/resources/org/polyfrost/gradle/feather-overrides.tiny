@@ -296,9 +296,9 @@ c	net/minecraft/unmapped/C_87542771$35042002	net/minecraft/world/entity/player/I
 c	net/minecraft/unmapped/C_40996800	net/minecraft/world/entity/player/Player
 	f	Lnet/minecraft/unmapped/C_46053237;	f_25936683	containerMenu
 	f	Lnet/minecraft/unmapped/C_46053237;	f_67740326	inventoryMenu
-	f	Lnet/minecraft/unmapped/C_88708284;	f_80874821	useItem
 	m	()Lnet/minecraft/unmapped/C_21828899;	m_78327552	getFoodData
 	m	()Lnet/minecraft/unmapped/C_88708284;	m_01577449	getMainHandItem
+	m	()Lnet/minecraft/unmapped/C_88708284;	m_60923905	getUseItem
 	m	()Z	m_27409739	isReducedDebugInfo
 c	net/minecraft/unmapped/C_40996800$28691489	net/minecraft/world/entity/player/Player$28691489
 c	net/minecraft/unmapped/C_40996800$C_35685693	net/minecraft/world/entity/player/Player$SleepAllowedStatus
