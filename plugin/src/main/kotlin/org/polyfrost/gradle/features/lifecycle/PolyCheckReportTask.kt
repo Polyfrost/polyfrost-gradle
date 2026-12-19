@@ -2,13 +2,17 @@ package org.polyfrost.gradle.features.lifecycle
 
 import java.io.File
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import org.polyfrost.gradle.RuleCatalog
@@ -19,20 +23,19 @@ abstract class PolyCheckReportTask : DefaultTask() {
     @get:Internal
     abstract val rootDir: DirectoryProperty
 
-    @get:Internal
-    abstract val problemsDir: DirectoryProperty
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val reports: ConfigurableFileCollection
 
-    @get:Internal
-    abstract val sarifDir: DirectoryProperty
-
-    @get:Internal
+    @get:InputFiles
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val spotlessDir: DirectoryProperty
 
-    @get:Internal
+    @get:InputFiles
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val spotlessJavaDir: DirectoryProperty
-
-    @get:Input
-    abstract val scopes: ListProperty<String>
 
     @get:Input
     abstract val githubActions: Property<Boolean>
@@ -44,17 +47,18 @@ abstract class PolyCheckReportTask : DefaultTask() {
     abstract val summaryOutput: RegularFileProperty
 
     init {
-        outputs.upToDateWhen { false }
+        // while problems remain, every build prints them again, also when the checks that found them are up to date
+        outputs.upToDateWhen { summaryOutput.get().asFile.let { it.isFile && it.readText(Charsets.UTF_8) == "${Summary.footer(emptyList())}\n" } }
     }
 
     @TaskAction
     fun report() {
         val root = rootDir.get().asFile
-        val scopeNames = scopes.get()
-        val own = scopeNames.flatMap { scope -> jsonFiles(problemsDir.get().asFile.resolve(scope), "json") }.flatMap(ProblemReports::read) +
-            SpotlessProblems.find(root, spotlessDir.get().asFile) +
-            SpotlessProblems.find(root, spotlessJavaDir.get().asFile, SpotlessProblems.JAVA_RULE)
-        val external = scopeNames.flatMap { scope -> jsonFiles(sarifDir.get().asFile.resolve(scope), "sarif") }
+        val files = reports.files.filter(File::isFile).sortedBy { it.path }
+        val own = files.filter { it.extension == "json" }.flatMap(ProblemReports::read) +
+            spotlessDir.orNull?.let { SpotlessProblems.find(root, it.asFile) }.orEmpty() +
+            spotlessJavaDir.orNull?.let { SpotlessProblems.find(root, it.asFile, SpotlessProblems.JAVA_RULE) }.orEmpty()
+        val external = files.filter { it.extension == "sarif" }
             .mapNotNull { file -> runCatching { Sarif.read(file) }.onFailure { logger.warn("Skipping unreadable SARIF file $file: ${it.message}") }.getOrNull() }
         val ownSarif = Sarif.fromProblems(own, RuleCatalog.all)
         Sarif.write(sarifOutput.get().asFile, Sarif.merge(listOf(ownSarif) + external))
@@ -73,9 +77,6 @@ abstract class PolyCheckReportTask : DefaultTask() {
         }
         if (githubActions.get()) problems.forEach { println(GithubAnnotations.command(it)) }
     }
-
-    private fun jsonFiles(dir: File, extension: String): List<File> =
-        dir.walkTopDown().filter { it.isFile && it.extension == extension }.sortedBy { it.path }.toList()
 }
 
 object SpotlessProblems {

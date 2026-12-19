@@ -41,7 +41,7 @@ Two more things depend on the environment, and `-Ppolyfrost.allNodes` does not c
 | `build/polyfrost/unused-imports.txt` | `polyfrostUnusedImports` | Findings. |
 | `versions/<node>/build/reports/polyfrost/validation/<task>.txt` | validation tasks | Findings. |
 
-`polyCheckReport` also picks up Spotless differences from `build/spotless-clean/spotlessKotlin` (rule `format.ktlint`) and `build/spotless-clean/spotlessJava` (rule `format.java`). On GitHub Actions it prints each problem as an `::error` or `::warning` annotation.
+`polyCheckReport` also picks up Spotless differences from `build/spotless-clean/spotlessKotlin` (rule `format.ktlint`) and `build/spotless-clean/spotlessJava` (rule `format.java`). It only reads the files of the tasks in the current build, so a problem that a check found in an earlier build does not count unless that check runs (or is up to date) again. It is up to date when those files did not change and its last run found no problems. On GitHub Actions it prints each problem as an `::error` or `::warning` annotation.
 
 ## Quality
 

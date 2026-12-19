@@ -2,11 +2,14 @@ package org.polyfrost.gradle.lifecycle
 
 import java.io.File
 import org.gradle.testkit.runner.GradleRunner
+import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.polyfrost.gradle.PolyCheck
+import org.polyfrost.gradle.features.ForgePackages
 
 class LifecycleFunctionalTest {
     @TempDir
@@ -57,6 +60,12 @@ class LifecycleFunctionalTest {
             .filter { it.endsWith(" SKIPPED") }
             .map { it.removeSuffix(" SKIPPED") }
     }
+
+    private fun run(vararg args: String) = GradleRunner.create()
+        .withProjectDir(dir)
+        .withPluginClasspath()
+        .withEnvironment(System.getenv().filterKeys { it != "CI" && it != "GITHUB_ACTIONS" })
+        .withArguments(*args, "--configuration-cache", "--isolated-projects", "--stacktrace")
 
     private fun nodeChecks(tasks: List<String>, name: String) = tasks.filter { it.endsWith(":$name") && it.count { c -> c == ':' } == 2 }
 
@@ -120,5 +129,15 @@ class LifecycleFunctionalTest {
         project()
         val tasks = dryRun("polyCheck", "-Ppolyfrost.allNodes=false")
         assertEquals(listOf(":26.1-fabric:polyCheckNode"), nodeChecks(tasks, "polyCheckNode"))
+    }
+
+    @Test
+    fun `the report counts only the checks of this build and is up to date when they found nothing`() {
+        project()
+        // without an .editorconfig this fails and leaves its problem in build/polyfrost
+        run("editorconfigCheck").buildAndFail()
+        val output = run(ForgePackages.TASK).build().output
+        assertTrue("No problems found." in output, output)
+        assertEquals(TaskOutcome.UP_TO_DATE, run(ForgePackages.TASK).build().task(":${PolyCheck.REPORT}")?.outcome)
     }
 }

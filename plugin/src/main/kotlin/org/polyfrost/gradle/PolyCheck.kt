@@ -5,6 +5,7 @@ import org.gradle.api.Task
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
+import org.polyfrost.gradle.features.FormatFeature
 import org.polyfrost.gradle.features.lifecycle.PolyCheckReportTask
 
 enum class CheckTier { NODE, SOURCE }
@@ -25,6 +26,14 @@ object PolyCheck {
     fun check(project: Project, task: TaskProvider<out Task>, tier: CheckTier) {
         wire(project, task, tier, NODE_CHECK, SOURCE_CHECK)
         task.configure { finalizedBy(":$REPORT") }
+        reportIfScheduled(project, task.name, problemsFile(project, task.name), sarifFile(project, task.name))
+    }
+
+    // isolated projects let a project look up only its own tasks in the task graph
+    fun reportIfScheduled(project: Project, taskName: String, vararg files: RegularFile) {
+        val path = "${project.path.removeSuffix(":")}:$taskName"
+        val state = BuildState.of(project)
+        project.gradle.taskGraph.whenReady { if (hasTask(path)) state.checkReports.addAll(files) }
     }
 
     fun fix(project: Project, task: TaskProvider<out Task>, tier: CheckTier) =
@@ -68,17 +77,20 @@ object PolyCheck {
         val reports = root.rootBuildDirectory.dir(REPORTS_DIR)
         val report = root.tasks.register(REPORT, PolyCheckReportTask::class.java) {
             group = GROUP
-            description = "Prints one line per problem found by the Polyfrost checks and merges their SARIF reports."
+            description = "Prints one line per problem found by the Polyfrost checks of this build and merges their SARIF reports."
             rootDir.set(root.layout.projectDirectory)
-            problemsDir.set(reports.dir("problems"))
-            sarifDir.set(reports.dir("sarif"))
-            spotlessDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessKotlin"))
-            spotlessJavaDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessJava"))
-            scopes.set(selected.map { it + SOURCE_SCOPE })
-            scopes.addAll(others.map { paths -> paths.map(::pathScope) })
+            this.reports.from(root.provider { state.checkReports.toList() })
             githubActions.set(root.providers.environmentVariable("GITHUB_ACTIONS").map { it.toBoolean() }.orElse(false))
             sarifOutput.set(reports.file("polyfrost.sarif"))
             summaryOutput.set(reports.file("summary.txt"))
+        }
+        root.gradle.taskGraph.whenReady {
+            val kotlin = hasTask(":${FormatFeature.SPOTLESS_CHECK}")
+            val java = hasTask(":${FormatFeature.SPOTLESS_JAVA_CHECK}")
+            report.configure {
+                if (kotlin) spotlessDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessKotlin"))
+                if (java) spotlessJavaDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessJava"))
+            }
         }
         root.tasks.register(CHECK) {
             group = GROUP

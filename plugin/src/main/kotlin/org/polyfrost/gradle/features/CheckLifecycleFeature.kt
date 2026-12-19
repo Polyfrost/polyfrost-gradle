@@ -29,9 +29,10 @@ object CheckLifecycleFeature : Feature {
     fun configureDetektSarif(project: Project) {
         project.pluginManager.withPlugin(DETEKT_PLUGIN) {
             project.tasks.withType(Detekt::class.java).configureEach {
-                val taskName = name
+                val sarif = PolyCheck.sarifFile(project, name)
                 reports.sarif.required.set(true)
-                reports.sarif.outputLocation.set(PolyCheck.sarifFile(project, taskName))
+                reports.sarif.outputLocation.set(sarif)
+                PolyCheck.reportIfScheduled(project, name, sarif)
             }
         }
     }

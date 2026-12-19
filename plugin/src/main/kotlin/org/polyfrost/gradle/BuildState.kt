@@ -2,6 +2,7 @@ package org.polyfrost.gradle
 
 import java.util.concurrent.ConcurrentHashMap
 import org.gradle.api.Project
+import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
@@ -21,6 +22,9 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
     val unusedImportNodes: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     val warnings: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // the problem and SARIF files of the checks in this build's task graph, the only ones polyCheckReport reads
+    val checkReports: MutableSet<RegularFile> = ConcurrentHashMap.newKeySet()
 
     companion object {
         fun of(project: Project): BuildState =
