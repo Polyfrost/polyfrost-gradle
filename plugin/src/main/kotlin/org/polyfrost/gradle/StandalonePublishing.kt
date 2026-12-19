@@ -50,19 +50,18 @@ object StandalonePublishing {
     private const val ACTIVE = "polyfrost.standalonePublishing"
     private const val MAVEN_PUBLISH = "maven-publish"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
-    private const val MOD_ROOT = "org.polyfrost.mod.root"
 
     fun activate(project: Project, ext: PolyfrostStandaloneExtension) {
-        val rootPlugins = project.rootProject.pluginManager
+        val rootPlugins = BuildState.of(project).rootPlugins
         val where = "polyfrost { publishing { } } in ${project.path}"
-        if (!rootPlugins.hasPlugin(PolyfrostReleasePlugin.ID) && !rootPlugins.hasPlugin(MOD_ROOT)) {
+        if (PolyfrostReleasePlugin.ID !in rootPlugins && PolyfrostRootPlugin.ID !in rootPlugins) {
             throw GradleException(
                 "$where needs id(\"${PolyfrostReleasePlugin.ID}\") in the root project's build file, " +
                     "which sets up the uploads and the release checks.",
             )
         }
         if (ext.publishing.loader.isPresent) {
-            if (!rootPlugins.hasPlugin(PolyfrostReleasePlugin.ID)) {
+            if (PolyfrostReleasePlugin.ID !in rootPlugins) {
                 throw GradleException(
                     "$where sets a loader, but this is a mod build: the Stonecutter nodes already upload the mod. " +
                         "Use publishing { } here only for mavenRepositories.",

@@ -30,8 +30,9 @@ object PolyCheck {
     fun fix(project: Project, task: TaskProvider<out Task>, tier: CheckTier) =
         wire(project, task, tier, NODE_FIX, SOURCE_FIX)
 
-    fun scope(project: Project): String =
-        if (project == project.rootProject) SOURCE_SCOPE else project.path.removePrefix(":").replace(':', '.')
+    fun scope(project: Project): String = if (project == project.rootProject) SOURCE_SCOPE else pathScope(project.path)
+
+    private fun pathScope(path: String): String = path.removePrefix(":").replace(':', '.')
 
     fun problemsFile(project: Project, taskName: String): RegularFile =
         project.rootBuildDirectory.file("$REPORTS_DIR/problems/${scope(project)}/$taskName.json")
@@ -54,6 +55,8 @@ object PolyCheck {
         val selected = root.provider {
             selectNodes(nodes.get(), active.orNull, allNodesRequested(root))
         }
+        val state = BuildState.of(root)
+        val others = root.provider { state.checkedProjects.sorted() }
         val sourceCheck = root.tasks.register(SOURCE_CHECK) {
             group = GROUP
             description = "Runs the Polyfrost checks that read the shared sources once."
@@ -72,6 +75,7 @@ object PolyCheck {
             spotlessDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessKotlin"))
             spotlessJavaDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessJava"))
             scopes.set(selected.map { it + SOURCE_SCOPE })
+            scopes.addAll(others.map { paths -> paths.map(::pathScope) })
             githubActions.set(root.providers.environmentVariable("GITHUB_ACTIONS").map { it.toBoolean() }.orElse(false))
             sarifOutput.set(reports.file("polyfrost.sarif"))
             summaryOutput.set(reports.file("summary.txt"))
@@ -81,6 +85,7 @@ object PolyCheck {
             description = "Runs the Polyfrost checks for the active version and the shared sources (every version on CI)."
             dependsOn(sourceCheck)
             dependsOn(selected.map { list -> list.map { ":$it:$NODE_CHECK" } })
+            dependsOn(others.map { paths -> paths.map { "$it:$NODE_CHECK" } })
             finalizedBy(report)
         }
         root.tasks.register(FIX) {
@@ -88,17 +93,20 @@ object PolyCheck {
             description = "Applies the Polyfrost fixes for the active version and the shared sources (every version on CI)."
             dependsOn(sourceFix)
             dependsOn(selected.map { list -> list.map { ":$it:$NODE_FIX" } })
+            dependsOn(others.map { paths -> paths.map { "$it:$NODE_FIX" } })
         }
     }
 
     fun registerStandalone(project: Project) {
         val root = project.rootProject
-        if (root.tasks.findByName(CHECK) == null) registerRoot(root, root.provider { emptyList<String>() }, root.provider { "" })
+        val state = BuildState.of(project)
+        // a root without a Polyfrost plugin gets these tasks from its first subproject, which isolated projects forbid
+        if ((project == root || state.rootPlugins.isEmpty()) && root.tasks.findByName(CHECK) == null) {
+            registerRoot(root, root.provider { emptyList<String>() }, root.provider { "" })
+        }
         if (project == root) return
         registerNode(project)
-        root.tasks.named(CHECK) { dependsOn(project.tasks.named(NODE_CHECK)) }
-        root.tasks.named(FIX) { dependsOn(project.tasks.named(NODE_FIX)) }
-        root.tasks.named(REPORT, PolyCheckReportTask::class.java) { scopes.add(scope(project)) }
+        state.checkedProjects.add(project.path)
     }
 
     fun selectNodes(nodes: List<String>, active: String?, allNodes: Boolean): List<String> = when {

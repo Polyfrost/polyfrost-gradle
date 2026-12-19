@@ -39,6 +39,7 @@ abstract class PolyfrostStandaloneExtension @Inject constructor(objects: ObjectF
 class PolyfrostQualityPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         Standalone.requireAlone(project, ID)
+        if (project == project.rootProject) BuildState.of(project).rootPlugins.add(ID)
         val ext = Standalone.extension(project)
         ModRepositories.configure(project.repositories, exclusive = false)
         PolyCheck.registerStandalone(project)
@@ -71,13 +72,8 @@ class PolyfrostQualityPlugin : Plugin<Project> {
     }
 
     private fun ratchetFrom(project: Project, ext: PolyfrostStandaloneExtension): Provider<String> {
-        val root = project.rootProject
-        return ext.format.ratchetFrom.orElse(
-            project.provider {
-                root.extensions.findByType(PolyfrostRootExtension::class.java)?.format?.ratchetFrom?.orNull
-                    ?: root.takeIf { it != project }?.extensions?.findByType(PolyfrostStandaloneExtension::class.java)?.format?.ratchetFrom?.orNull
-            },
-        )
+        val state = BuildState.of(project)
+        return ext.format.ratchetFrom.orElse(project.provider { state.rootRatchetFrom?.orNull })
     }
 
     private fun catalogValue(key: String): String = Catalog.default.string(key)
@@ -96,9 +92,10 @@ object Standalone {
         project.extensions.findByType(PolyfrostStandaloneExtension::class.java)
             ?: project.extensions.create(EXTENSION, PolyfrostStandaloneExtension::class.java).also { ext ->
                 ext.onPublishing = { StandalonePublishing.activate(project, ext) }
+                if (project == project.rootProject) BuildState.of(project).rootRatchetFrom = ext.format.ratchetFrom
             }
 
-    private val modPlugins = listOf("org.polyfrost.mod", "org.polyfrost.mod.root")
+    private val modPlugins = listOf("org.polyfrost.mod", PolyfrostRootPlugin.ID)
     private val standalonePlugins = listOf(PolyfrostQualityPlugin.ID, PolyfrostReleasePlugin.ID)
 
     fun requireAlone(project: Project, id: String) {

@@ -13,6 +13,7 @@ import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.CheckTier
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.LintSpec
@@ -31,9 +32,9 @@ import org.polyfrost.gradle.features.quality.UnusedImportCheckTask
 import org.polyfrost.gradle.features.quality.UnusedImportReportTask
 import org.polyfrost.gradle.features.quality.VersionExemptions
 import org.polyfrost.gradle.features.quality.WildcardImportCheckTask
-
 import org.polyfrost.gradle.rootBuildDirectory
 import org.polyfrost.gradle.rootDirectory
+
 class QualityTarget(
     val modId: Provider<String>,
     val mcVersion: String?,
@@ -101,11 +102,8 @@ object QualityFeature : Feature {
             this.warnOnly.set(warnOnly)
             summary.set(project.layout.buildDirectory.file("polyfrost/unused-imports.txt"))
             problems.set(PolyCheck.problemsFile(project, UNUSED_IMPORTS))
-            dependsOn(
-                nodes.map { list ->
-                    list.mapNotNull { node -> project.findProject(":$node")?.tasks?.findByName(UNUSED_IMPORT_REPORT) }
-                },
-            )
+            val reporting = BuildState.of(project).unusedImportNodes
+            dependsOn(nodes.map { list -> list.filter(reporting::contains).map { node -> ":$node:$UNUSED_IMPORT_REPORT" } })
         }
         PolyCheck.check(project, unused, CheckTier.SOURCE)
     }
@@ -255,6 +253,7 @@ object QualityFeature : Feature {
     }
 
     private fun registerUnusedImportReport(project: Project, ctx: ModContext) {
+        BuildState.of(project).unusedImportNodes.add(ctx.nodeName)
         val generate = project.tasks.withType(Sync::class.java).matching { it.name.startsWith(STONECUTTER_GENERATE) }
         project.tasks.register(UNUSED_IMPORT_REPORT, UnusedImportReportTask::class.java) {
             group = PolyCheck.GROUP

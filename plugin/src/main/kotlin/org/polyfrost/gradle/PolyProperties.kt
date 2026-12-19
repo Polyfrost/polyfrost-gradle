@@ -2,7 +2,6 @@ package org.polyfrost.gradle
 
 import org.gradle.api.GradleException
 import org.gradle.api.Project
-import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
 import org.polyfrost.gradle.features.publish.PublishTargets
@@ -52,7 +51,6 @@ class PolyProperties(
         const val GROUP = "polyfrost.group"
         private const val PREFIX = "polyfrost."
         private const val DEFAULT = "polyfrost"
-        private const val WARNED = "polyfrost.namespace.warned"
         private val VALID = Regex("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*")
         private val NON_ENV = Regex("[^A-Z0-9]")
 
@@ -80,7 +78,7 @@ class PolyProperties(
             namespace(project.providers.gradleProperty(NAMESPACE).orNull),
             { project.providers.gradleProperty(it).orNull },
             { project.providers.environmentVariable(it).orNull },
-        ) { message -> if (warnedOnce(project, message)) project.logger.warn("warning: $message") }
+        ) { message -> if (BuildState.of(project).warnings.add(message)) project.logger.warn("warning: $message") }
 
         fun get(project: Project, name: String): String? = of(project)[name]
 
@@ -102,14 +100,6 @@ class PolyProperties(
                 "This build has no Maven group: mod.group is not set and neither is ${properties.key(GROUP)}. " +
                     "Set mod.group in ${ModContext.MOD_TOML}, or ${properties.key(GROUP)} in gradle.properties.",
             )
-        }
-
-        @Synchronized
-        private fun warnedOnce(project: Project, message: String): Boolean {
-            val extra = (project.gradle as ExtensionAware).extensions.extraProperties
-            @Suppress("UNCHECKED_CAST")
-            val warned = (if (extra.has(WARNED)) extra.get(WARNED) else mutableSetOf<String>().also { extra.set(WARNED, it) }) as MutableSet<String>
-            return warned.add(message)
         }
     }
 }

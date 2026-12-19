@@ -22,6 +22,7 @@ class PolyfrostReleasePlugin : Plugin<Project> {
             throw GradleException("$ID belongs in the root project's build file, not ${root.path}. It wires the publish tasks of every project.")
         }
         Standalone.requireAlone(root, ID)
+        BuildState.of(root).rootPlugins.add(ID)
         val ext = Standalone.extension(root)
         PolyCheck.registerStandalone(root)
 

@@ -21,6 +21,10 @@ class PolyfrostRootPlugin : Plugin<Project> {
                     "Apply id(\"org.polyfrost.mod.settings\") in settings.gradle.kts first.",
             )
         val ext = project.extensions.create(EXTENSION, PolyfrostRootExtension::class.java)
+        BuildState.of(project).apply {
+            rootPlugins.add(ID)
+            rootRatchetFrom = ext.format.ratchetFrom
+        }
         PolyCheck.registerRoot(
             project,
             project.provider { controller.versions.map { it.project } },
@@ -30,6 +34,7 @@ class PolyfrostRootPlugin : Plugin<Project> {
     }
 
     companion object {
+        const val ID = "org.polyfrost.mod.root"
         const val EXTENSION = "polyfrost"
     }
 }
