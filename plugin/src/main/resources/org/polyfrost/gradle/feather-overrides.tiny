@@ -231,6 +231,7 @@ c	net/minecraft/unmapped/C_70668269$47142767	net/minecraft/server/level/ServerLe
 c	net/minecraft/unmapped/C_70668269$C_54784176	net/minecraft/server/level/ServerLevel$BlockEventQueue
 c	net/minecraft/unmapped/C_45510667	net/minecraft/util/Mth
 c	net/minecraft/unmapped/C_05113611	net/minecraft/util/thread/BlockableEventLoop
+	m	(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;	m_78135006	execute
 	m	()Z	m_33616981	isSameThread
 c	net/minecraft/unmapped/C_43616774	net/minecraft/world/Container
 	m	()I	m_54518913	getContainerSize
@@ -241,8 +242,10 @@ c	net/minecraft/unmapped/C_42232651	net/minecraft/world/entity/Entity
 	f	I	f_11112215	id
 	f	I	f_41909716	tickCount
 	f	F	f_03549461	xRot
+	f	F	f_45219594	xRotO
 	f	D	f_09368719	xo
 	f	F	f_80130373	yRot
+	f	F	f_74900774	yRotO
 	f	D	f_93723721	yo
 	f	D	f_84066837	zo
 	m	()Lnet/minecraft/unmapped/C_82690114;	m_41837471	getBoundingBox
@@ -259,9 +262,11 @@ c	net/minecraft/unmapped/C_74425583	net/minecraft/world/entity/LivingEntity
 	f	I	f_51635995	hurtTime
 	m	()V	m_11642923	aiStep
 	m	()Ljava/util/Collection;	m_90679760	getActiveEffects
+	m	()Lnet/minecraft/unmapped/C_72624737;	m_00786958	getTeam
 c	net/minecraft/unmapped/C_74425583$08281551	net/minecraft/world/entity/LivingEntity$08281551
 c	net/minecraft/unmapped/C_21461336	net/minecraft/world/entity/Mob
 c	net/minecraft/unmapped/C_21461336$C_39333116	net/minecraft/world/entity/Mob$SpawnEnvironment
+c	net/minecraft/unmapped/C_70943525	net/minecraft/world/entity/MobCategory
 c	net/minecraft/unmapped/C_83946278	net/minecraft/world/entity/boss/enderdragon/EnderDragon
 c	net/minecraft/unmapped/C_32974152	net/minecraft/world/entity/decoration/ArmorStand
 c	net/minecraft/unmapped/C_49852638	net/minecraft/world/entity/decoration/HangingEntity
@@ -277,8 +282,10 @@ c	net/minecraft/unmapped/C_87542771$35042002	net/minecraft/world/entity/player/I
 c	net/minecraft/unmapped/C_40996800	net/minecraft/world/entity/player/Player
 	f	Lnet/minecraft/unmapped/C_46053237;	f_25936683	containerMenu
 	f	Lnet/minecraft/unmapped/C_46053237;	f_67740326	inventoryMenu
+	f	Lnet/minecraft/unmapped/C_88708284;	f_80874821	useItem
 	m	()Lnet/minecraft/unmapped/C_21828899;	m_78327552	getFoodData
 	m	()Lnet/minecraft/unmapped/C_88708284;	m_01577449	getMainHandItem
+	m	()Z	m_27409739	isReducedDebugInfo
 c	net/minecraft/unmapped/C_40996800$28691489	net/minecraft/world/entity/player/Player$28691489
 c	net/minecraft/unmapped/C_40996800$C_35685693	net/minecraft/world/entity/player/Player$SleepAllowedStatus
 c	net/minecraft/unmapped/C_29057998	net/minecraft/world/entity/projectile/AbstractArrow
@@ -292,6 +299,7 @@ c	net/minecraft/unmapped/C_21828899	net/minecraft/world/food/FoodData
 c	net/minecraft/unmapped/C_04419417	net/minecraft/world/inventory/ChestMenu
 	m	()Lnet/minecraft/unmapped/C_43616774;	m_95200425	getContainer
 c	net/minecraft/unmapped/C_71827890	net/minecraft/world/item/BlockItem
+c	net/minecraft/unmapped/C_76154632	net/minecraft/world/item/BowItem
 c	net/minecraft/unmapped/C_98888256	net/minecraft/world/item/Item
 	m	()Ljava/lang/String;	m_27822537	getDescriptionId
 c	net/minecraft/unmapped/C_98888256$01260895	net/minecraft/world/item/Item$01260895
