@@ -113,7 +113,7 @@ object FabricPlatform : LoaderPlatform {
         loom.fabricModJsonPath.set(root.resolve("src/main/resources/fabric.mod.json"))
         val classTweaker = ext.classTweakerName().map { root.resolve("src/main/resources/$it") }
         loom.accessWidenerPath.set(
-            project.layout.file(classTweaker.map { file -> if (file.exists()) ctx.sc.process(file, "build/processed.ct") else null }),
+            project.layout.file(classTweaker.map { file -> if (file.exists()) ctx.sc.process(file, PROCESSED_CLASS_TWEAKER) else null }),
         )
 
         loom.decompilerOptions.named("vineflower") {

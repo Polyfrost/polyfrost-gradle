@@ -42,7 +42,6 @@ object ForgeLike {
     const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
     const val KFF_KEY = "deps.kotlinforforge"
     private const val MOD_JSON = "fabric.mod.json"
-    private const val PROCESSED_CLASS_TWEAKER = "build/processed.ct"
     private const val PACK_FORMAT_KEY = "mod.pack_format"
     private const val PACK_MCMETA = "pack.mcmeta"
 

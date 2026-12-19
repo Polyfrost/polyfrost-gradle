@@ -81,6 +81,18 @@ class MixinTestFunctionalTest {
     }
 
     @Test
+    fun `a clean keeps the configuration cache entry reusable`() {
+        copyMod()
+        val args = listOf("-P${QualityFeature.WARN_ONLY_PROPERTY}=true", "--console=plain", "--configuration-cache")
+        val runner = GradleRunner.create().withProjectDir(dir).withPluginClasspath()
+        // Loom writes its mapped Minecraft jar during the first run, which invalidates that entry once
+        repeat(2) { runner.withArguments(listOf(":$node:processResources") + args).build() }
+        runner.withArguments(listOf(":$node:clean") + args).build()
+        val output = runner.withArguments(listOf(":$node:processResources") + args).build().output
+        assertTrue("Reusing configuration cache" in output, output)
+    }
+
+    @Test
     fun `the generated mixin test fails on a mixin whose target method does not exist`() {
         breakMixins(copyMod())
         val output = runner().buildAndFail().output

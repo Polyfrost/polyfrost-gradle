@@ -15,6 +15,7 @@ import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyCheck
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.Rule
+import org.polyfrost.gradle.features.loader.PROCESSED_CLASS_TWEAKER
 import org.polyfrost.gradle.features.validation.FabricVersions
 import org.polyfrost.gradle.features.validation.LoaderEntries
 import org.polyfrost.gradle.features.validation.MixinConfigChecks
@@ -43,7 +44,6 @@ object ValidationFeature : Feature {
     private const val LOOM_VALIDATE_ACCESS_WIDENER = "validateAccessWidener"
     private const val JAVA_PLACEHOLDER = "\${java}"
     private const val MOD_JSON = "fabric.mod.json"
-    private const val PROCESSED_CLASS_TWEAKER = "build/processed.ct"
     private const val COMPILE_CLASSPATH = "compileClasspath"
     private const val REMAPPED_GROUP = "remapped."
     private val remappedSuffix = Regex("-[0-9a-f]{8}$")

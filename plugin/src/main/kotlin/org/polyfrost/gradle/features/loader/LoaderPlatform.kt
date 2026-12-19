@@ -8,6 +8,9 @@ import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.ModLoader
 import org.polyfrost.gradle.PolyfrostExtension
 
+// outside build/, so a clean doesn't invalidate the configuration cache that reads it
+const val PROCESSED_CLASS_TWEAKER = ".gradle/polyfrost/processed.ct"
+
 interface LoaderPlatform {
     val compileOnlyModsConfiguration: String
 
