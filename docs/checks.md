@@ -97,7 +97,7 @@ Forge packages:
 | `validation.mixin-default-require` | `"injectors": { "defaultRequire": 1 }` or higher. |
 | `validation.mixin-compatibility-level` | `compatibilityLevel` is `JAVA_<n>` for the node. Write `"${java}"` and the plugin expands it. |
 | `validation.mixin-min-version` | `"minVersion": "0.8"`. |
-| `validation.mixin-unlisted` | Every `@Mixin` class (found with ASM) is in `mixins`, `client` or `server` of a loaded config. A mixin in the package of a config with a `plugin` is skipped when the compiled code names that mixin as a string (relative to the package), because the plugin's `getMixins()` adds it. A plugin that only filters with `shouldApplyMixin` gets no exemption. |
+| `validation.mixin-unlisted` | Every `@Mixin` class (found with ASM) is in `mixins`, `client` or `server` of a loaded config: one that `fabric.mod.json` lists, or one whose resource path the compiled code names as a string, such as for `Mixins.addConfiguration`. A mixin in the package of a config with a `plugin` is skipped when the compiled code names that mixin as a string (relative to the package), because the plugin's `getMixins()` adds it. A plugin that only filters with `shouldApplyMixin` gets no exemption. |
 | `validation.mixin-listed` | No mixin config in the root `src/main/resources` lists classes under `mixins`, `client` or `server`, since Fletching Table fills them in. |
 | `validation.mixin-missing-class` | Every listed class exists on that node. |
 | `validation.access-widener` | Loom's `validateAccessWidener`. Fabric and Ornithe only. |

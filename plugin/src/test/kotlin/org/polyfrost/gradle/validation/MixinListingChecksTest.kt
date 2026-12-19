@@ -52,4 +52,10 @@ class MixinListingChecksTest {
         assertTrue("org.example.mod.mixins.Mixin_Gone" in problems.single().message)
         assertEquals(11, problems.single().line)
     }
+
+    @Test
+    fun `a config that code registers by its path counts as loaded`() {
+        val resources = listOf("mixins.example.json", "mixins.example.late.json", "assets/example/lang/en_us.json")
+        assertEquals(listOf("mixins.example.late.json"), MixinListingChecks.registeredConfigs(resources, index()))
+    }
 }

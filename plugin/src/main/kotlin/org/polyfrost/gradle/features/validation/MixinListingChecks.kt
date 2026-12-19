@@ -5,6 +5,15 @@ class LoadedMixinConfig(val file: String, val doc: JsonDocument)
 object MixinListingChecks {
     private val sides = listOf("mixins", "client", "server")
 
+    /**
+     * Picks the mixin configs that code registers at runtime, such as with Mixins.addConfiguration, by finding
+     * their resource paths among the compiled string constants.
+     */
+    fun registeredConfigs(resources: Iterable<String>, index: ClassIndex): List<String> {
+        val constants = index.strings.mapTo(hashSetOf()) { it.value }
+        return resources.filter { it.endsWith(".json") && it in constants }
+    }
+
     fun check(configs: List<LoadedMixinConfig>, index: ClassIndex): List<Problem> {
         val problems = mutableListOf<Problem>()
         val listed = hashSetOf<String>()
