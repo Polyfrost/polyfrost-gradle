@@ -36,6 +36,22 @@ object KtlintSettings {
         "multiline-if-else",
         "function-signature",
         "fun-keyword-spacing",
+        // like the Eclipse settings, never move code to another line: that breaks the line a Stonecutter comment applies to
+        "annotation",
+        "argument-list-wrapping",
+        "binary-expression-wrapping",
+        "chain-wrapping",
+        "condition-wrapping",
+        "context-receiver-list-wrapping",
+        "context-receiver-wrapping",
+        "enum-wrapping",
+        "function-literal",
+        "multiline-loop",
+        "parameter-list-wrapping",
+        "parameter-wrapping",
+        "property-wrapping",
+        "statement-wrapping",
+        "wrapping",
     )
 
     val overrides: Map<String, String> = linkedMapOf(

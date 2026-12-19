@@ -98,4 +98,30 @@ class KotlinFormatTest {
         val shifted = expected.replace("    /*private", "        /*private")
         assertEquals(expected, format(shifted))
     }
+
+    @Test
+    fun `ktlint keeps the line a stonecutter comment applies to on one line`() {
+        val source = """
+            object A {
+                private val pipeline by lazy {
+                    //~ if >=26.4 'RenderPipelines.register(RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)' -> 'guiPipeline(RenderPipeline.builder(GUI_SNIPPET)'
+                    guiPipeline(RenderPipeline.builder(GUI_SNIPPET)
+                        .withLocation(location("particles"))
+                        .build())
+                }
+
+                fun draw(graphics: Graphics,
+                    //? if >=1.21.6
+                    pipeline: RenderPipeline,
+                    x: Int) {
+                    //? if >=26.2
+                    begin(); end()
+                }
+
+                //? if >1.8.9
+                @JvmStatic @JvmOverloads fun reset(force: Boolean = false) = Unit
+            }
+        """.trimIndent() + "\n"
+        assertEquals(source, format(source))
+    }
 }
