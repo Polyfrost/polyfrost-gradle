@@ -6,8 +6,10 @@ import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import net.ltgt.gradle.errorprone.ErrorProneOptions
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.Sync
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.compile.JavaCompile
@@ -243,8 +245,12 @@ object QualityFeature : Feature {
 
         val typeResolved = project.tasks.withType(Detekt::class.java)
             .matching { it.name != DETEKT_TASK && !it.name.endsWith("SourceSet") && !it.name.endsWith(SMOKE_DETEKT_SUFFIX) }
+        val sourceSets = project.extensions.findByType(SourceSetContainer::class.java)
         project.tasks.withType(Detekt::class.java).configureEach {
             if (!target.detektActive || name == DETEKT_TASK || name.endsWith("SourceSet") || name.endsWith(SMOKE_DETEKT_SUFFIX)) enabled = false
+            // the detekt plugin passes the source directories, which loses the source set's excludes
+            val sourceSet = sourceSets?.findByName(name.removePrefix(DETEKT_TASK).replaceFirstChar(Char::lowercaseChar))
+            (sourceSet?.extensions?.findByName("kotlin") as? SourceDirectorySet)?.let(::setSource)
             exclude { it.file.invariantSeparatorsPath.contains(KSP_OUTPUT) }
         }
         return project.tasks.named(DETEKT_TASK) {
