@@ -145,7 +145,7 @@ Every `Test` task logs full stack traces. At most two test tasks run at the same
 
 ### MixinTest
 
-Rule `test.mixin-test`. Each node generates a `MixinTest` and a `TestBootstrap` into `build/generated/polyfrost/mixinTest`. The test bootstraps Minecraft, turns off `REFMAP_REMAP` and calls `MixinEnvironment.audit()`, so a mixin that targets a missing class or method fails `test`.
+Rule `test.mixin-test`. Each node generates a `MixinTest` and a `TestBootstrap` into `build/generated/polyfrost/mixinTest`. The test bootstraps Minecraft, turns off `REFMAP_REMAP` and calls `MixinEnvironment.audit()`, so a mixin that targets a missing class or method fails `test`. A mod's own tests that need Minecraft bootstrapped should call `org.polyfrost.gradle.test.TestBootstrap.run()` too. It runs once per JVM, so OSL's entrypoints and `Bootstrap` don't run twice.
 
 - Ornithe 1.8.9 uses the OSL entrypoints bootstrap and gets a `log4j2.xml` stub.
 - Fabric 1.14.4 and newer uses the Mojang-mapped bootstrap.
