@@ -10,7 +10,7 @@ class ModContext(
     val project: Project,
     val sc: StonecutterBuildExtension,
     val catalog: Catalog = Catalog.default,
-    val modToml: Catalog? = Catalog.read(project.rootProject.file(MOD_TOML)),
+    val modToml: Catalog? = Catalog.read(project.rootDir.resolve(MOD_TOML)),
 ) {
     val mcVersion: String = sc.current.version
     val nodeName: String = sc.current.project

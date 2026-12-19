@@ -33,11 +33,11 @@ object PolyCheck {
     fun scope(project: Project): String =
         if (project == project.rootProject) SOURCE_SCOPE else project.path.removePrefix(":").replace(':', '.')
 
-    fun problemsFile(project: Project, taskName: String): Provider<RegularFile> =
-        project.rootProject.layout.buildDirectory.file("$REPORTS_DIR/problems/${scope(project)}/$taskName.json")
+    fun problemsFile(project: Project, taskName: String): RegularFile =
+        project.rootBuildDirectory.file("$REPORTS_DIR/problems/${scope(project)}/$taskName.json")
 
-    fun sarifFile(project: Project, taskName: String): Provider<RegularFile> =
-        project.rootProject.layout.buildDirectory.file("$REPORTS_DIR/sarif/${scope(project)}/$taskName.sarif")
+    fun sarifFile(project: Project, taskName: String): RegularFile =
+        project.rootBuildDirectory.file("$REPORTS_DIR/sarif/${scope(project)}/$taskName.sarif")
 
     fun registerNode(project: Project) {
         project.tasks.register(NODE_CHECK) {
@@ -62,19 +62,19 @@ object PolyCheck {
             group = GROUP
             description = "Applies the Polyfrost fixes that edit the shared sources."
         }
-        val reports = root.layout.buildDirectory.dir(REPORTS_DIR)
+        val reports = root.rootBuildDirectory.dir(REPORTS_DIR)
         val report = root.tasks.register(REPORT, PolyCheckReportTask::class.java) {
             group = GROUP
             description = "Prints one line per problem found by the Polyfrost checks and merges their SARIF reports."
             rootDir.set(root.layout.projectDirectory)
-            problemsDir.set(reports.map { it.dir("problems") })
-            sarifDir.set(reports.map { it.dir("sarif") })
+            problemsDir.set(reports.dir("problems"))
+            sarifDir.set(reports.dir("sarif"))
             spotlessDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessKotlin"))
             spotlessJavaDir.set(root.layout.buildDirectory.dir("spotless-clean/spotlessJava"))
             scopes.set(selected.map { it + SOURCE_SCOPE })
             githubActions.set(root.providers.environmentVariable("GITHUB_ACTIONS").map { it.toBoolean() }.orElse(false))
-            sarifOutput.set(reports.map { it.file("polyfrost.sarif") })
-            summaryOutput.set(reports.map { it.file("summary.txt") })
+            sarifOutput.set(reports.file("polyfrost.sarif"))
+            summaryOutput.set(reports.file("summary.txt"))
         }
         root.tasks.register(CHECK) {
             group = GROUP

@@ -7,6 +7,7 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.authentication.http.BasicAuthentication
 import org.polyfrost.gradle.PolyProperties
+import org.polyfrost.gradle.rootBuildDirectory
 
 object PolyfrostMaven {
     const val REPOSITORY = "polyfrost"
@@ -44,7 +45,7 @@ object PolyfrostMaven {
             else -> null
         }
         if (reason == null && url != null) return Target(url, false, null)
-        val local = project.rootProject.layout.buildDirectory.dir(if (name == null) DRY_RUN_DIR else "$DRY_RUN_DIR/$name").get().asFile.toURI()
+        val local = project.rootBuildDirectory.dir(if (name == null) DRY_RUN_DIR else "$DRY_RUN_DIR/$name").asFile.toURI()
         return Target(local, true, reason)
     }
 

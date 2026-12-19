@@ -31,6 +31,7 @@ import org.polyfrost.gradle.ModLoader
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.features.validation.LoaderEntries
 import org.polyfrost.gradle.features.validation.ModJsonTransform
+import org.polyfrost.gradle.rootBuildDirectory
 
 object ForgeLike {
     const val LOCAL_RUNTIME = "localRuntime"
@@ -61,13 +62,13 @@ object ForgeLike {
 
     fun minecraftVersion(ctx: ModContext): String = ctx.prop("deps.minecraft") ?: ctx.mcVersion
 
-    fun runDirectory(project: Project, ctx: ModContext): File = project.rootProject.file("run/${ctx.loader.id}")
+    fun runDirectory(project: Project, ctx: ModContext): File = project.rootDir.resolve("run/${ctx.loader.id}")
 
     fun kotlinForForgeModule(loader: ModLoader): String =
         if (loader == ModLoader.FORGE) "thedarkcolour:kotlinforforge" else "thedarkcolour:kotlinforforge-neoforge"
 
     fun accessTransformer(project: Project, ctx: ModContext): Provider<RegularFile>? {
-        val tweaker = project.rootProject.file("src/main/resources/${ctx.modId}.ct")
+        val tweaker = project.rootDir.resolve("src/main/resources/${ctx.modId}.ct")
         if (!tweaker.isFile) return null
         val text = ctx.sc.process(tweaker, PROCESSED_CLASS_TWEAKER).readText(Charsets.UTF_8)
         val skipped = AccessTransformers.unsupported(text)
@@ -173,13 +174,13 @@ object ForgeLike {
     }
 
     private fun preparedModJson(project: Project, ext: PolyfrostExtension, ctx: ModContext): String? {
-        val source = project.rootProject.file("src/main/resources/$MOD_JSON")
+        val source = project.rootDir.resolve("src/main/resources/$MOD_JSON")
         if (!source.isFile) return null
         return ModJsonText.prepare(source.readText(Charsets.UTF_8), placeholderValues(ext, ctx), planJson(ext, ctx))
     }
 
     private fun handWritten(project: Project, ctx: ModContext): File =
-        project.rootProject.file("src/main/resources/${ModsToml.fileName(ctx.loader)}")
+        project.rootDir.resolve("src/main/resources/${ModsToml.fileName(ctx.loader)}")
 
     private fun registerModsToml(
         project: Project,
@@ -188,7 +189,7 @@ object ForgeLike {
         accessTransformer: Boolean,
     ): TaskProvider<GenerateModsToml>? {
         if (handWritten(project, ctx).isFile) return null
-        val source = project.rootProject.file("src/main/resources/$MOD_JSON")
+        val source = project.rootDir.resolve("src/main/resources/$MOD_JSON")
         return project.tasks.register(GENERATE_MODS_TOML, GenerateModsToml::class.java) {
             group = "build"
             description = "Writes ${ModsToml.fileName(ctx.loader)} for ${ctx.loader.displayName} from src/main/resources/$MOD_JSON."
@@ -200,7 +201,7 @@ object ForgeLike {
             minecraftRange.set(project.provider { minecraftRangeOf(ctx) })
             kotlinForForge.set(project.provider { if (project.pluginManager.hasPlugin(KOTLIN_JVM)) ctx.prop(KFF_KEY) else null })
             this.accessTransformer.set(accessTransformer)
-            ctx.prop(PACK_FORMAT_KEY)?.takeUnless { project.rootProject.file("src/main/resources/$PACK_MCMETA").isFile }?.let {
+            ctx.prop(PACK_FORMAT_KEY)?.takeUnless { project.rootDir.resolve("src/main/resources/$PACK_MCMETA").isFile }?.let {
                 packFormat.set(it.toInt())
                 packDescription.set(ctx.modName)
             }
@@ -253,7 +254,7 @@ object ForgeLike {
             description = "Builds the mod jar and sources jar and copies them to build/libs/<mod version>/ in the root project."
             inputs.property("version", ctx.modVersion)
             from(platform.modJar(project).flatMap { it.archiveFile }, platform.modSourcesJar(project).flatMap { it.archiveFile })
-            into(project.rootProject.layout.buildDirectory.dir("libs/${ctx.modVersion}"))
+            into(project.rootBuildDirectory.dir("libs/${ctx.modVersion}"))
         }
     }
 }

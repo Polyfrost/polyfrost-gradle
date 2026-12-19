@@ -37,7 +37,7 @@ object MixinsFeature : Feature {
         val fletchingTable = project.extensions.getByType(FTBaseExtension::class.java) as ExtensionAware
         val mixins = fletchingTable.extensions.getByType(FTMixinExtension::class.java)
         mixins.backend.set(FTMixinExtension.MixinBackend.JAVA)
-        val configs = project.rootProject.file("src/main/resources").listFiles { file -> isMixinConfig(file) }.orEmpty().map { it.name }.sorted()
+        val configs = project.rootDir.resolve("src/main/resources").listFiles { file -> isMixinConfig(file) }.orEmpty().map { it.name }.sorted()
         if (configs.isEmpty()) return
         val main = project.extensions.getByType(SourceSetContainer::class.java).getByName("main")
         val repositories = project.repositories.toList()

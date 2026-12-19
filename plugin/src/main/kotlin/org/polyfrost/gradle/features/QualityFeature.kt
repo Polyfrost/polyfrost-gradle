@@ -32,6 +32,8 @@ import org.polyfrost.gradle.features.quality.UnusedImportReportTask
 import org.polyfrost.gradle.features.quality.VersionExemptions
 import org.polyfrost.gradle.features.quality.WildcardImportCheckTask
 
+import org.polyfrost.gradle.rootBuildDirectory
+import org.polyfrost.gradle.rootDirectory
 class QualityTarget(
     val modId: Provider<String>,
     val mcVersion: String?,
@@ -128,7 +130,7 @@ object QualityFeature : Feature {
         group = PolyCheck.GROUP
         description = "Fails on wildcard imports in the sources, including Stonecutter-commented ones."
         this.sources.from(sources)
-        rootDir.set(project.rootProject.layout.projectDirectory)
+        rootDir.set(project.rootDirectory)
         this.warnOnly.set(warnOnly)
         summary.set(project.layout.buildDirectory.file("polyfrost/wildcard-imports.txt"))
         problems.set(PolyCheck.problemsFile(project, WILDCARD_IMPORTS))
@@ -151,7 +153,7 @@ object QualityFeature : Feature {
             project.fileTree("gradle") { include("**/*.gradle.kts") },
             project.fileTree("buildSrc") { include("*.gradle.kts", "src/**/*.java", "src/**/*.kt") },
         )
-        rootDir.set(project.rootProject.layout.projectDirectory)
+        rootDir.set(project.rootDirectory)
         this.warnOnly.set(warnOnly)
         summary.set(project.layout.buildDirectory.file("polyfrost/suppression-reasons.txt"))
         problems.set(PolyCheck.problemsFile(project, SUPPRESSION_REASONS))
@@ -160,8 +162,7 @@ object QualityFeature : Feature {
     fun warnOnly(project: Project): Provider<Boolean> =
         PolyProperties.provider(project, WARN_ONLY_PROPERTY).map(String::toBoolean).orElse(false)
 
-    private fun unusedImportReportDir(project: Project) =
-        project.rootProject.layout.buildDirectory.dir("polyfrost/unused-imports")
+    private fun unusedImportReportDir(project: Project) = project.rootBuildDirectory.dir("polyfrost/unused-imports")
 
     private fun configureErrorProne(project: Project, target: QualityTarget, warnOnly: Provider<Boolean>) {
         project.pluginManager.apply(ERRORPRONE_PLUGIN)
@@ -218,12 +219,11 @@ object QualityFeature : Feature {
 
     private fun configureDetekt(project: Project, target: QualityTarget, warnOnly: Provider<Boolean>): TaskProvider<Task> {
         project.pluginManager.apply(DETEKT_PLUGIN)
-        val root = project.rootProject
         val curated = project.tasks.register(DETEKT_CONFIG, DetektConfigTask::class.java) {
             output.set(project.layout.buildDirectory.file("polyfrost/detekt/polyfrost-detekt.yml"))
         }
-        val repoConfig = root.file("config/detekt/detekt.yml")
-        val baseline = root.file("config/detekt/baseline.xml")
+        val repoConfig = project.rootDir.resolve("config/detekt/detekt.yml")
+        val baseline = project.rootDir.resolve("config/detekt/baseline.xml")
         project.extensions.getByType(DetektExtension::class.java).apply {
             buildUponDefaultConfig.set(true)
             config.setFrom(curated.flatMap { it.output })
@@ -236,7 +236,7 @@ object QualityFeature : Feature {
                 config.from(otherNodes.flatMap { it.output })
             }
             if (baseline.exists()) this.baseline.set(baseline)
-            basePath.set(root.layout.projectDirectory)
+            basePath.set(project.rootDirectory)
             ignoreFailures.set(warnOnly)
         }
         project.pluginManager.withPlugin(COMPOSE_COMPILER) {
@@ -262,7 +262,7 @@ object QualityFeature : Feature {
             node.set(ctx.nodeName)
             sourceRoots.from(project.provider { generate.map { it.destinationDir } })
             dependsOn(generate)
-            report.set(unusedImportReportDir(project).map { it.file("${ctx.nodeName}.json") })
+            report.set(unusedImportReportDir(project).file("${ctx.nodeName}.json"))
         }
     }
 }

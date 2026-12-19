@@ -31,6 +31,7 @@ import org.polyfrost.gradle.features.validation.ValidateModEntry
 import org.polyfrost.gradle.features.validation.ValidateModJson
 import org.polyfrost.gradle.features.validation.ValidationRules
 import org.polyfrost.gradle.features.validation.ValidationTask
+import org.polyfrost.gradle.rootDirectory
 
 object ValidationFeature : Feature {
     override val name: String = "validation"
@@ -70,7 +71,7 @@ object ValidationFeature : Feature {
         entries: Provider<Map<String, LoaderEntries>>,
         plan: Provider<ModJsonPlan>,
     ) {
-        val sourceModJson = project.rootProject.file("src/main/resources/$MOD_JSON")
+        val sourceModJson = project.rootDir.resolve("src/main/resources/$MOD_JSON")
         val javaLevel = "JAVA_${ctx.requiredJava.majorVersion}"
         val placeholders = mapOf(
             "mod_id" to ctx.modId,
@@ -101,7 +102,7 @@ object ValidationFeature : Feature {
 
     private fun configureAccessWidener(project: Project, ext: PolyfrostExtension, ctx: ModContext, plan: Provider<ModJsonPlan>) {
         if (ctx.isForgeLike) return
-        val resources = project.rootProject.layout.projectDirectory.dir("src/main/resources")
+        val resources = project.rootDirectory.dir("src/main/resources")
         val classTweaker = ext.classTweakerName().map { resources.file(it).asFile }
         val loom = project.extensions.getByType(LoomGradleExtensionAPI::class.java)
         loom.accessWidenerPath.set(
@@ -117,7 +118,7 @@ object ValidationFeature : Feature {
         val resources = project.files(project.tasks.named(PROCESS_RESOURCES))
         val classes = project.extensions.getByType(SourceSetContainer::class.java).getByName("main").output.classesDirs
         val reports = project.layout.buildDirectory.dir("reports/polyfrost/validation")
-        val root = project.rootProject.layout.projectDirectory
+        val root = project.rootDirectory
 
         fun <T : ValidationTask> register(name: String, type: Class<T>, description: String, configure: T.() -> Unit) {
             val task = project.tasks.register(name, type) {
@@ -136,7 +137,7 @@ object ValidationFeature : Feature {
         register("validateMixinConfigs", ValidateMixinConfigs::class.java, "Checks the settings of every mixin config fabric.mod.json loads.") {
             requiredJava.set(ctx.requiredJava.majorVersion.toInt())
             optionalConfigs.set(ext.modJson.optionalMixinConfigs)
-            sourceConfigs.from(project.rootProject.fileTree("src/main/resources") { include("*.json") })
+            sourceConfigs.from(project.fileTree(project.rootDir.resolve("src/main/resources")) { include("*.json") })
         }
         register("validateMixins", ValidateMixins::class.java, "Checks that every @Mixin class is listed in a mixin config and every listed class exists.") {
             this.classes.from(classes)

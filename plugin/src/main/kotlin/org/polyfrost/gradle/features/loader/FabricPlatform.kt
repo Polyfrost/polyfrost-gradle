@@ -15,6 +15,7 @@ import org.polyfrost.gradle.FeatherOverrides
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostSettingsPlugin
+import org.polyfrost.gradle.rootBuildDirectory
 
 object FabricPlatform : LoaderPlatform {
     private const val LOOM_REMAP = "net.fabricmc.fabric-loom-remap"
@@ -100,9 +101,9 @@ object FabricPlatform : LoaderPlatform {
 
     private fun configureLoom(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val loom = project.extensions.getByType(LoomGradleExtensionAPI::class.java)
-        val root = project.rootProject
-        loom.fabricModJsonPath.set(root.file("src/main/resources/fabric.mod.json"))
-        val classTweaker = ext.classTweakerName().map { root.file("src/main/resources/$it") }
+        val root = project.rootDir
+        loom.fabricModJsonPath.set(root.resolve("src/main/resources/fabric.mod.json"))
+        val classTweaker = ext.classTweakerName().map { root.resolve("src/main/resources/$it") }
         loom.accessWidenerPath.set(
             project.layout.file(classTweaker.map { file -> if (file.exists()) ctx.sc.process(file, "build/processed.ct") else null }),
         )
@@ -116,7 +117,7 @@ object FabricPlatform : LoaderPlatform {
         loom.runConfigs.configureEach {
             preferGradleTask.set(true)
             generateRunConfig.set(true)
-            runDirectory.set(root.file(if (ctx.isOrnithe) "run/${ctx.loader.id}" else "run"))
+            runDirectory.set(root.resolve(if (ctx.isOrnithe) "run/${ctx.loader.id}" else "run"))
             jvmArguments.add("-Dmixin.debug.export=true")
             if (ctx.isOrnithe && mac) jvmArguments.add("-XstartOnFirstThread")
             if (autoWorld != null) programArguments.addAll("--quickPlaySingleplayer", autoWorld)
@@ -151,7 +152,7 @@ object FabricPlatform : LoaderPlatform {
             description = "Builds the mod jar and sources jar and copies them to build/libs/<mod version>/ in the root project."
             inputs.property("version", ctx.modVersion)
             from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
-            into(project.rootProject.layout.buildDirectory.dir("libs/${ctx.modVersion}"))
+            into(project.rootBuildDirectory.dir("libs/${ctx.modVersion}"))
         }
     }
 }

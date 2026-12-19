@@ -31,8 +31,8 @@ object Release {
     fun flag(project: Project, name: String): Boolean =
         PolyProperties.get(project, name)?.let { !it.equals("false", ignoreCase = true) } ?: false
 
-    fun rootLookup(root: Project): (String) -> String? {
-        val file = root.file(TOML)
+    fun rootLookup(project: Project): (String) -> String? {
+        val file = project.rootDir.resolve(TOML)
         if (!file.isFile) return { null }
         val catalog = Catalog.parse(file.readText(Charsets.UTF_8))
         return { key -> catalog.string(key) }

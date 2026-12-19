@@ -139,7 +139,7 @@ object ChangelogFeature : Feature {
             description = "Checks that CHANGELOG.md follows Keep a Changelog and keeps every section from the last tag."
             inputs.files(file).optional()
             outputs.file(lintProblems)
-            doLast { runLint(dir, file, lintProblems.get().asFile, logger::warn) }
+            doLast { runLint(dir, file, lintProblems.asFile, logger::warn) }
         }
         PolyCheck.check(project, lint, CheckTier.SOURCE)
 
@@ -161,7 +161,7 @@ object ChangelogFeature : Feature {
                     skip.get() -> null.also { logger.lifecycle("Skipping the changelog entry check: -P$skipKey is set.") }
                     else -> ChangelogRequireEntry.check(dir, ref, baseRefKey, skipKey)
                 }
-                writeProblems(entryProblems.get().asFile, listOfNotNull(finding))
+                writeProblems(entryProblems.asFile, listOfNotNull(finding))
                 finding?.let { throw GradleException(it.format(KeepAChangelog.FILE)) }
             }
         }

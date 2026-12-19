@@ -32,6 +32,7 @@ import org.polyfrost.gradle.features.publish.ReleaseProblem
 import org.polyfrost.gradle.features.publish.ReleaseNames
 import org.polyfrost.gradle.features.publish.ReleaseType
 import org.polyfrost.gradle.features.publish.ReleaseTypes
+import org.polyfrost.gradle.rootBuildDirectory
 import java.io.File
 import java.net.URI
 
@@ -224,7 +225,7 @@ object PublishFeature : Feature {
         val liveUpload = project.objects.property(Boolean::class.javaObjectType).convention(false)
         val allUploadsDry = project.objects.property(Boolean::class.javaObjectType).convention(false)
         val localMaven = project.objects.listProperty(String::class.java)
-        val dryRunDir = project.rootProject.layout.buildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).get().asFile.toPath().normalize()
+        val dryRunDir = project.rootBuildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).asFile.toPath().normalize()
         // only the namespace, so the task action does not capture the project
         val polyProperties = PolyProperties(PolyProperties.of(project).namespace, { null })
         val branchKey = PolyProperties.key(project, Release.BRANCH_PROPERTY)

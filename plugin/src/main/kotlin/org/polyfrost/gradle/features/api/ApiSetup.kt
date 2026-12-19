@@ -27,6 +27,7 @@ import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
 import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.Release
+import org.polyfrost.gradle.rootDirectory
 
 object ApiSetup {
     const val API_JAR = "apiJar"
@@ -81,7 +82,7 @@ object ApiSetup {
     ): Pair<TaskProvider<out AbstractArchiveTask>, TaskProvider<out AbstractArchiveTask>> {
         val remap = LoaderPlatforms.of(ctx).remapsApi(ctx)
         val devLibs = project.layout.buildDirectory.dir("devlibs")
-        val license = project.rootProject.file("LICENSE")
+        val license = project.rootDir.resolve("LICENSE")
         val apiJar = project.tasks.register(API_JAR, Jar::class.java) {
             group = BUILD_GROUP
             description = "Builds a jar with only the API classes from src/api."
@@ -160,7 +161,7 @@ object ApiSetup {
 
     @OptIn(ExperimentalAbiValidation::class)
     private fun configureAbi(project: Project, api: SourceSet) {
-        val root = project.rootProject.layout.projectDirectory
+        val root = project.rootDirectory
         project.pluginManager.withPlugin(KOTLIN_JVM) {
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
             val included = project.provider { AbiClassNames.of(api.output.classesDirs.files) }
