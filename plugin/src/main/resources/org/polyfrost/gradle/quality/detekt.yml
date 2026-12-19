@@ -172,6 +172,24 @@ style:
     active: false
   UnusedParameter:
     ignoreAnnotated: ['Deprecated']
+  VarCouldBeVal:
+    # OneConfig writes option fields through reflection
+    ignoreAnnotated:
+      - 'Checkbox'
+      - 'Color'
+      - 'DraggableList'
+      - 'Dropdown'
+      - 'File'
+      - 'ItemList'
+      - 'Keybind'
+      - 'MultiSelectDropdown'
+      - 'Number'
+      - 'RadioButton'
+      - 'RangeNumberList'
+      - 'RangeSlider'
+      - 'Slider'
+      - 'Switch'
+      - 'Text'
   WildcardImport:
     active: false
 
@@ -184,6 +202,9 @@ Compose:
     ignoreAnnotated: ['Deprecated']
   MissingNonRestartableComposable:
     active: false
+  ModifierMissing:
+    # PolyCompose composables take PolyModifier instead of Compose's Modifier
+    customModifiers: ['PolyModifier']
   ModifierWithoutDefault:
     ignoreAnnotated: ['Deprecated']
   ParameterNaming:
