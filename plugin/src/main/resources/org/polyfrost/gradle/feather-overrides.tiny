@@ -1,5 +1,7 @@
 tiny	2	0	intermediary	named
 c	net/minecraft/unmapped/C_06196994	com/mojang/blaze3d/pipeline/RenderTarget
+c	net/minecraft/unmapped/C_37925375	com/mojang/blaze3d/platform/GlStateManager
+c	net/minecraft/unmapped/C_14999373	com/mojang/blaze3d/platform/Lighting
 c	net/minecraft/unmapped/C_93396801	com/mojang/blaze3d/vertex/BufferBuilder
 c	net/minecraft/unmapped/C_49122968	net/minecraft/ChatFormatting
 	m	(Ljava/lang/String;)Ljava/lang/String;	m_43649046	stripFormatting
@@ -76,6 +78,7 @@ c	net/minecraft/unmapped/C_85740840	net/minecraft/client/gui/screens/Screen
 	f	Lnet/minecraft/unmapped/C_23014920;	f_11884601	font
 	m	()Z	m_31868779	hasShiftDown
 	m	()Z	m_94022149	isPauseScreen
+c	net/minecraft/unmapped/C_95462098	net/minecraft/client/gui/screens/TitleScreen
 c	net/minecraft/unmapped/C_87711245	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
 c	net/minecraft/unmapped/C_36550219	net/minecraft/client/gui/screens/options/controls/KeyBindsList
 c	net/minecraft/unmapped/C_67645866	net/minecraft/client/gui/screens/options/controls/KeyBindsScreen
@@ -99,6 +102,7 @@ c	net/minecraft/unmapped/C_57049179	net/minecraft/client/renderer/entity/EnderDr
 c	net/minecraft/unmapped/C_53593123	net/minecraft/client/renderer/entity/EntityRenderer
 c	net/minecraft/unmapped/C_71252617	net/minecraft/client/renderer/entity/LivingEntityRenderer
 	m	(Lnet/minecraft/unmapped/C_74425583;)Z	m_00180693	shouldShowName
+c	net/minecraft/unmapped/C_65241354	net/minecraft/client/renderer/texture/AbstractTexture
 c	net/minecraft/unmapped/C_66554568	net/minecraft/client/renderer/texture/DynamicTexture
 c	net/minecraft/unmapped/C_63022874	net/minecraft/client/renderer/texture/HttpTexture
 c	net/minecraft/unmapped/C_82920792	net/minecraft/client/renderer/texture/TextureManager
