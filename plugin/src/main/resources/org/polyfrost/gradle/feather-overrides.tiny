@@ -1,4 +1,5 @@
 tiny	2	0	intermediary	named
+c	net/minecraft/unmapped/C_06196994	com/mojang/blaze3d/pipeline/RenderTarget
 c	net/minecraft/unmapped/C_93396801	com/mojang/blaze3d/vertex/BufferBuilder
 c	net/minecraft/unmapped/C_49122968	net/minecraft/ChatFormatting
 	m	(Ljava/lang/String;)Ljava/lang/String;	m_43649046	stripFormatting
@@ -90,6 +91,7 @@ c	net/minecraft/unmapped/C_57778754	net/minecraft/client/player/LocalPlayer
 	f	I	f_61582337	sprintTriggerTime
 c	net/minecraft/unmapped/C_03140863	net/minecraft/client/renderer/GameRenderer
 c	net/minecraft/unmapped/C_24384787	net/minecraft/client/renderer/LevelRenderer
+c	net/minecraft/unmapped/C_64800512	net/minecraft/client/renderer/PostChain
 c	net/minecraft/unmapped/C_93187338	net/minecraft/client/renderer/culling/Frustum
 c	net/minecraft/unmapped/C_57049179	net/minecraft/client/renderer/entity/EnderDragonRenderer
 c	net/minecraft/unmapped/C_53593123	net/minecraft/client/renderer/entity/EntityRenderer
