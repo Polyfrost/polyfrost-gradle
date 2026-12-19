@@ -16,9 +16,11 @@ import org.polyfrost.gradle.features.format.EditorconfigCheckTask
 import org.polyfrost.gradle.features.format.Gitattributes
 import org.polyfrost.gradle.features.format.JavaFormat
 import org.polyfrost.gradle.features.format.KtlintSettings
+import org.polyfrost.gradle.features.format.StonecutterIndent
 import org.polyfrost.gradle.features.format.SyncEditorconfigTask
 import org.polyfrost.gradle.features.format.SyncGitattributesTask
 import org.polyfrost.gradle.features.lifecycle.RootRepositories
+import org.polyfrost.gradle.features.quality.SourceLanguage
 
 object FormatFeature : Feature {
     override val name: String = "format"
@@ -93,6 +95,7 @@ object FormatFeature : Feature {
                 target(project.files(stagedKotlinFiles(staged)))
             }
             ktlint(KtlintSettings.VERSION).editorConfigOverride(KtlintSettings.overrides)
+            custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))
         }
         JavaFormat.configure(spotless, if (staged == null) JavaFormat.GLOB else project.files(stagedFiles(staged, ".java")))
         project.tasks.named("spotlessKotlin") { mustRunAfter(SYNC_EDITORCONFIG) }
@@ -125,6 +128,7 @@ object FormatFeature : Feature {
         spotless.kotlin {
             if (imports) target(KOTLIN_GLOB, KOTLIN_SCRIPT_GLOB) else target(KOTLIN_GLOB)
             ktlint(KtlintSettings.VERSION).editorConfigOverride(if (imports) KtlintSettings.importOverrides else KtlintSettings.overrides)
+            custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))
         }
         JavaFormat.configure(spotless, JavaFormat.GLOB, imports)
         wireSpotless(project, tier)

@@ -1,0 +1,131 @@
+package org.polyfrost.gradle.features.format
+
+import com.diffplug.spotless.FormatterFunc
+import java.io.Serializable
+import org.polyfrost.gradle.features.quality.SourceLanguage
+import org.polyfrost.gradle.features.quality.SourceLexer
+
+/**
+ * Moves the comments of each closed Stonecutter condition back to the indent of the code they wrap.
+ *
+ * Formatters place a comment by the code before it, so a branch that opens a method header pushes the
+ * branches after it into the method body. Every marker of one condition, and the disabled code and
+ * comments that directly follow a marker ending in `{`, gets the indent of the first enabled code line
+ * in the condition, or the indent the formatter gave the opening marker when no branch is enabled.
+ */
+object StonecutterIndent {
+    fun align(text: String, language: SourceLanguage): String {
+        val lines = text.split('\n').toMutableList()
+        val layout = Layout(text, lines, language)
+        val open = ArrayDeque<Chain>()
+        var lineScoped: Chain? = null
+        var afterBrace = false
+        for (i in lines.indices) {
+            if (lines[i].isBlank()) continue
+            val scoped = lineScoped
+            lineScoped = null
+            val marker = layout.marker(i)
+            when {
+                marker != null -> {
+                    scoped?.let { finish(it, lines) }
+                    afterBrace = false
+                    val rest = marker.substring(3).trim()
+                    if (rest.startsWith("}")) {
+                        val chain = open.removeLastOrNull() ?: continue
+                        chain.markers += i
+                        val tail = rest.substring(1).trim()
+                        when {
+                            tail.endsWith("{") -> {
+                                open.addLast(chain)
+                                afterBrace = true
+                            }
+                            // `//?} else` scopes only the next line, which still belongs to this chain
+                            tail.isNotEmpty() -> lineScoped = chain
+                            else -> finish(chain, lines)
+                        }
+                    } else if (rest.endsWith("{")) {
+                        open.addLast(Chain(i))
+                        afterBrace = true
+                    }
+                }
+                layout.continues(i) -> Unit
+                layout.startsComment(i) -> {
+                    val owner = scoped ?: open.lastOrNull()?.takeIf { afterBrace }
+                    owner?.blocks?.add(i..layout.commentEnd(i))
+                    scoped?.let { finish(it, lines) }
+                }
+                else -> {
+                    val indent = indent(lines[i])
+                    (open + listOfNotNull(scoped)).forEach { if (it.active == null) it.active = indent }
+                    scoped?.let { finish(it, lines) }
+                    afterBrace = false
+                }
+            }
+        }
+        lineScoped?.let { finish(it, lines) }
+        return lines.joinToString("\n")
+    }
+
+    private fun finish(chain: Chain, lines: MutableList<String>) {
+        val target = chain.active ?: indent(lines[chain.markers.first()])
+        for (block in chain.blocks) {
+            val first = indent(lines[block.first])
+            if (first == target) continue
+            // a body left of the first line means only the first line was moved, as IntelliJ does
+            val whole = (block.first + 1 until block.last).all { lines[it].isBlank() || indent(lines[it]) >= first }
+            for (j in if (whole) block else block.first..block.first) lines[j] = shift(lines[j], target - first)
+        }
+        for (m in chain.markers) lines[m] = " ".repeat(target) + lines[m].trimStart()
+    }
+
+    private fun shift(line: String, delta: Int): String = when {
+        line.isBlank() -> line
+        delta > 0 -> " ".repeat(delta) + line
+        else -> line.substring(minOf(-delta, indent(line)))
+    }
+
+    private fun indent(line: String): Int = line.length - line.trimStart().length
+
+    private class Chain(opener: Int) {
+        val markers = mutableListOf(opener)
+        val blocks = mutableListOf<IntRange>()
+        var active: Int? = null
+    }
+
+    private const val MARKERS = "?$~"
+
+    private class Layout(private val text: String, private val lines: List<String>, language: SourceLanguage) {
+        private val starts = IntArray(lines.size)
+        private val inComment = BooleanArray(lines.size)
+        private val comments: Map<Int, IntRange>
+
+        init {
+            for (i in 1 until lines.size) starts[i] = starts[i - 1] + lines[i - 1].length + 1
+            comments = SourceLexer.lex(text, language).comments.associateBy { it.first }
+            for (range in comments.values) for (i in lineOf(range.first) + 1..lineOf(range.last)) inComment[i] = true
+        }
+
+        fun continues(i: Int): Boolean = inComment[i]
+
+        fun startsComment(i: Int): Boolean = !inComment[i] && firstColumn(i) in comments
+
+        fun commentEnd(i: Int): Int = lineOf(comments.getValue(firstColumn(i)).last)
+
+        // the Stonecutter comment that starts line i, also right after the end of disabled code
+        fun marker(i: Int): String? {
+            val closes = inComment[i] && text.startsWith("*/", firstColumn(i))
+            if (inComment[i] && !closes) return null
+            val at = firstColumn(i) + if (closes) 2 else 0
+            if (at !in comments || !text.startsWith("//", at) || at + 2 >= text.length || text[at + 2] !in MARKERS) return null
+            return text.substring(at, starts[i] + lines[i].length)
+        }
+
+        private fun firstColumn(i: Int): Int = starts[i] + indent(lines[i])
+
+        private fun lineOf(offset: Int): Int = starts.binarySearch(offset).let { if (it >= 0) it else -it - 2 }
+    }
+
+    class Step(private val language: SourceLanguage) : FormatterFunc, Serializable {
+        override fun apply(input: String): String = align(input, language)
+    }
+}

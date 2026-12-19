@@ -3,6 +3,7 @@ package org.polyfrost.gradle.features.format
 import com.diffplug.gradle.spotless.SpotlessExtension
 import com.diffplug.spotless.FormatterFunc
 import java.io.Serializable
+import org.polyfrost.gradle.features.quality.SourceLanguage
 
 object JavaFormat {
     const val GLOB = "src/**/*.java"
@@ -122,7 +123,7 @@ object JavaFormat {
         text.split('\n').filterNot { it.trim() == OFF_LINE || it.trim() == ON_LINE }.joinToString("\n")
 
     fun alignComments(text: String): String {
-        val lines = text.split('\n').toMutableList()
+        val lines = StonecutterIndent.align(text, SourceLanguage.JAVA).split('\n').toMutableList()
         for (i in lines.indices) {
             val line = lines[i]
             val body = line.trimStart()
