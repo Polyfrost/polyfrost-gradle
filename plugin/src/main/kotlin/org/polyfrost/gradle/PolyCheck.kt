@@ -33,7 +33,10 @@ object PolyCheck {
     fun reportIfScheduled(project: Project, taskName: String, vararg files: RegularFile) {
         val path = "${project.path.removeSuffix(":")}:$taskName"
         val state = BuildState.of(project)
-        project.gradle.taskGraph.whenReady { if (hasTask(path)) state.checkReports.addAll(files) }
+        // a disabled check keeps the files of its last run
+        project.gradle.taskGraph.whenReady {
+            if (hasTask(path) && project.tasks.getByName(taskName).enabled) state.checkReports.addAll(files)
+        }
     }
 
     fun fix(project: Project, task: TaskProvider<out Task>, tier: CheckTier) =

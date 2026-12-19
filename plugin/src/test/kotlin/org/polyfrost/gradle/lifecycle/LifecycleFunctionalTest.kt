@@ -140,4 +140,13 @@ class LifecycleFunctionalTest {
         assertTrue("No problems found." in output, output)
         assertEquals(TaskOutcome.UP_TO_DATE, run(ForgePackages.TASK).build().task(":${PolyCheck.REPORT}")?.outcome)
     }
+
+    @Test
+    fun `the report skips the problems of a disabled check`() {
+        project()
+        run("editorconfigCheck").buildAndFail()
+        dir.resolve("stonecutter.gradle.kts").appendText("\ntasks.named(\"editorconfigCheck\") { enabled = false }\n")
+        val output = run("editorconfigCheck").build().output
+        assertTrue("No problems found." in output, output)
+    }
 }
