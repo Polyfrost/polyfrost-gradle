@@ -47,7 +47,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | Key | Source | Used for |
 |---|---|---|
 | `mod.id` | mod only, required | Mod ID, `archivesName`, `<modid>$` mixin prefix, lang key prefix. |
-| `mod.name` | mod only, required | Root project name, `@MOD_NAME@`. |
+| `mod.name` | mod only, required | Root project name. |
 | `mod.version` | mod only, required | Version, changelog section, tag `v<mod.version>`. |
 | `mod.group` | mod only | Maven group of the mod and its API. Defaults to the Gradle property `polyfrost.group`, then `org.polyfrost`. A [namespaced build](tasks.md#property-namespace) has no `org.polyfrost` default and fails without one of them. |
 | `mod.description` | mod only | `${mod_description}` in `fabric.mod.json`. Empty when unset. |

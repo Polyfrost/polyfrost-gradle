@@ -37,12 +37,6 @@ pluginManagement {
             forRepositories(kikugie, kikugieSnapshots)
             filter { includeGroupAndSubgroups("dev.kikugie") }
         }
-        val deftuReleases = maven("https://maven.deftu.dev/releases") { name = "DeftuReleases" }
-        val deftuSnapshots = maven("https://maven.deftu.dev/snapshots") { name = "DeftuSnapshots" }
-        exclusiveContent {
-            forRepositories(deftuReleases, deftuSnapshots)
-            filter { includeGroup("dev.deftu") }
-        }
         exclusiveContent {
             forRepository { gradlePluginPortal() }
             filter {
@@ -62,7 +56,7 @@ plugins {
 }
 ```
 
-- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin and Deftu's releases repo. KikuGie's snapshots repo hosts Fletching Table.
+- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin. KikuGie's snapshots repo hosts Fletching Table.
 - The NeoForged repo is needed even for a Fabric-only mod, because ModDevGradle is on the plugin's classpath.
 - Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
 - `mavenLocal()` is only used for the `org.polyfrost` groups, and it comes first. To test a local plugin build, run the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Delete the local copies afterwards, or they shadow the published snapshot. Never add an unfiltered `mavenLocal()`.
@@ -111,7 +105,7 @@ polyfrost {
 
 - `oneconfig()` with no arguments adds only the OneConfig bundle `org.polyfrost.oneconfig:<mc>-<loader>`. List modules to add them too, e.g. `oneconfig("config", "config-impl", "hud")`.
 - Apply Kotlin and the Compose compiler plugin without a version. The plugin's classpath pins them (Kotlin `2.5.0`).
-- Loom, Ploceus, ModDevGradle, Bloom, mod-publish-plugin, Error Prone, Detekt and Spotless are applied by the plugin. Remove them from `plugins {}`.
+- Loom, Ploceus, ModDevGradle, mod-publish-plugin, Error Prone, Detekt and Spotless are applied by the plugin. Remove them from `plugins {}`.
 - With Kotlin applied, Fabric and Ornithe uploads require `fabric-language-kotlin` on Modrinth and CurseForge, and NeoForge and Forge uploads require `kotlin-for-forge`. You don't list them under `publishing { }`.
 - Mod-specific dependencies go in `dependencies {}`.
 

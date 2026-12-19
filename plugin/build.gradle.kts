@@ -23,7 +23,6 @@ dependencies {
     implementation("net.fabricmc:fabric-loom:$loomVersion")
     implementation("net.ornithemc:ploceus:1.19.2")
     implementation("net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:2.0.149")
-    implementation("dev.deftu:Bloom:0.2.0")
     implementation("me.modmuss50:mod-publish-plugin:2.2.0")
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     implementation("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")

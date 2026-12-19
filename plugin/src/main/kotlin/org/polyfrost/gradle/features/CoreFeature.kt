@@ -1,6 +1,5 @@
 package org.polyfrost.gradle.features
 
-import dev.deftu.gradle.bloom.BloomExtension
 import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
@@ -108,14 +107,12 @@ object CoreFeature : Feature {
         ),
     )
 
-    private const val BLOOM = "dev.deftu.gradle.bloom"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val platform = LoaderPlatforms.of(ctx)
         ModRepositories.configure(project.repositories, lwjglFromCentral = ctx.isOrnithe)
         platform.applyPlugins(project, ctx)
-        project.pluginManager.apply(BLOOM)
 
         val jarTokens = ReleaseNames.values(ctx, ctx.buildVersion)
         ext.jarVersion.convention(if (ctx.isForgeLike) ReleaseNames.DEFAULT_FORGE_JAR_VERSION else ReleaseNames.DEFAULT_JAR_VERSION)
@@ -126,7 +123,6 @@ object CoreFeature : Feature {
 
         configureJava(project, ext, ctx)
         platform.configure(project, ext, ctx)
-        configureBloom(project, ctx)
         configureJar(project, ext, ctx)
         project.tasks.named("check") { dependsOn(":${ForgePackages.TASK}") }
     }
@@ -218,14 +214,6 @@ object CoreFeature : Feature {
             project.tasks.withType(CompileUsingKotlinDaemon::class.java).configureEach {
                 kotlinDaemonJvmArguments.set(daemonArgs)
             }
-        }
-    }
-
-    private fun configureBloom(project: Project, ctx: ModContext) {
-        project.extensions.getByType(BloomExtension::class.java).apply {
-            replacement("@MOD_ID@", ctx.modId)
-            replacement("@MOD_NAME@", ctx.modName)
-            replacement("@MOD_VERSION@", ctx.buildVersion)
         }
     }
 

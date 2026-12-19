@@ -32,10 +32,6 @@ dependencyResolutionManagement {
             filter { includeGroupAndSubgroups("dev.kikugie") }
         }
         exclusiveContent {
-            forRepository { maven("https://maven.deftu.dev/snapshots") { name = "DeftuSnapshots" } }
-            filter { includeGroup("dev.deftu") }
-        }
-        exclusiveContent {
             forRepository { gradlePluginPortal() }
             filter {
                 includeGroup("me.modmuss50")
