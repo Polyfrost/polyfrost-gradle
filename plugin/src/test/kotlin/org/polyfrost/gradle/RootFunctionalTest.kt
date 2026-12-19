@@ -42,7 +42,7 @@ class RootFunctionalTest {
     private fun runner(vararg args: String) = GradleRunner.create()
         .withProjectDir(dir)
         .withPluginClasspath()
-        .withArguments(*args, "--configuration-cache", "--stacktrace")
+        .withArguments(*args, "--configuration-cache", "--isolated-projects", "--stacktrace")
 
     @Test
     fun `printVersions prints the default node list as json`() {

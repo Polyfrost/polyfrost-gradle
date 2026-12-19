@@ -50,7 +50,7 @@ class LifecycleFunctionalTest {
             .withProjectDir(dir)
             .withPluginClasspath()
             .withEnvironment(environment)
-            .withArguments(task, "-m", "--configuration-cache", "--stacktrace", *args)
+            .withArguments(task, "-m", "--configuration-cache", "--isolated-projects", "--stacktrace", *args)
             .build()
             .output
             .lines()
@@ -70,6 +70,16 @@ class LifecycleFunctionalTest {
         assertTrue(":editorconfigCheck" in tasks, tasks.toString())
         assertTrue(":polyCheckReport" in tasks, tasks.toString())
         assertTrue(":polyCheck" in tasks, tasks.toString())
+    }
+
+    @Test
+    fun `polyCheck and polyFix run subprojects with the quality plugin`() {
+        project()
+        dir.resolve("settings.gradle.kts").appendText("\ninclude(\":lib\")\n")
+        dir.resolve("lib").mkdirs()
+        dir.resolve("lib/build.gradle.kts").writeText("plugins { id(\"org.polyfrost.quality\") }\n")
+        assertTrue(":lib:polyCheckNode" in dryRun("polyCheck"))
+        assertTrue(":lib:polyFixNode" in dryRun("polyFix"))
     }
 
     @Test

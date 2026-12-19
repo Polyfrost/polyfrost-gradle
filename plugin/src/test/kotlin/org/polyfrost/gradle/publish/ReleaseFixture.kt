@@ -4,7 +4,8 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import org.gradle.testkit.runner.GradleRunner
 
-class ReleaseFixture(root: File) {
+// releasePreflight and tagRelease read other projects' tasks, so only the changelog tests use isolated projects
+class ReleaseFixture(root: File, private val isolatedProjects: Boolean = false) {
     val dir: File = root.resolve("mod")
     val remote: File = root.resolve("remote.git")
     private val gitConfig: File = root.resolve("gitconfig")
@@ -107,7 +108,7 @@ class ReleaseFixture(root: File) {
         .withProjectDir(dir)
         .withPluginClasspath()
         .withEnvironment(env)
-        .withArguments(*args, "--configuration-cache", "--stacktrace")
+        .withArguments(listOf(*args, "--configuration-cache", "--stacktrace") + listOfNotNull("--isolated-projects".takeIf { isolatedProjects }))
 
     companion object {
         const val TOKEN = "-Ppolyfrost.modrinth.token=fake-token"

@@ -19,7 +19,7 @@ class ChangelogFunctionalTest {
 
     @BeforeEach
     fun setUp() {
-        fixture = ReleaseFixture(root)
+        fixture = ReleaseFixture(root, isolatedProjects = true)
     }
 
     private fun changelog(): File = fixture.dir.resolve("CHANGELOG.md")

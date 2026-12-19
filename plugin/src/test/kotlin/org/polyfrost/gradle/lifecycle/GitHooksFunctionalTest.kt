@@ -45,7 +45,7 @@ class GitHooksFunctionalTest {
         .withProjectDir(mod)
         .withPluginClasspath()
         .withEnvironment(env)
-        .withArguments("installGitHooks", "--configuration-cache", "--stacktrace")
+        .withArguments("installGitHooks", "--configuration-cache", "--isolated-projects", "--stacktrace")
         .build()
         .output
 
