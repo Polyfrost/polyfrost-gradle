@@ -35,6 +35,15 @@ On any project it also adds:
 - On the root project, `.editorconfig` syncing and checking.
 - The repository list of mod nodes, so the project can resolve the checks' own dependencies. Maven Local and the Polyfrost repos serve `org.polyfrost`, each loader or library repo serves only its own groups, Google serves `androidx`, and Maven Central comes last with no filter. Unlike on mod nodes, the group filters are not exclusive, so the project's own repositories can still serve those groups. Ornithe nodes' LWJGL-only Maven Central entry is not added. Because the project now declares repositories, Gradle's default `PREFER_PROJECT` mode ignores the `dependencyResolutionManagement` repositories in `settings.gradle.kts` for it, and `FAIL_ON_PROJECT_REPOS` fails the build. Add any other repository the project needs to its own `repositories { }` block.
 
+A build with its own Ornithe Loom setup gets the shared Feather overrides (see [What the plugin configures](configures.md)) from `org.polyfrost.gradle.FeatherOverrides.file(project)`, with the plugin on the build script classpath:
+
+```kotlin
+mappings(ploceus.layeredMappings {
+    mappings("net.ornithemc:feather-gen2:1.8.9+build.2:v2")
+    mappings(FeatherOverrides.file(project))
+})
+```
+
 The Error Prone and Compose rules versions come from the plugin's own catalog. The cross-node unused import check, `polyfrostUnusedImports`, is not part of this plugin.
 
 On a Stonecutter node, the sources live in the Stonecutter root, so Spotless, the wildcard import check and the suppression reason check are skipped there. Apply the plugin to the Stonecutter root as well to check them. Detekt runs only on the active node (every node on CI or with `-Ppolyfrost.allNodes=true`), and the version exemptions in [Checks](checks.md#quality) follow the node's Minecraft version.

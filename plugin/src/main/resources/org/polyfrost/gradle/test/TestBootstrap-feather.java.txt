@@ -2,7 +2,7 @@ package org.polyfrost.gradle.test;
 
 import javax.annotation.processing.Generated;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.Bootstrap;
+import net.minecraft.server.Bootstrap;
 import net.ornithemc.osl.entrypoints.api.ModInitializer;
 
 @Generated("polyfrost-gradle")
@@ -21,7 +21,7 @@ public final class TestBootstrap {
         if (FabricLoader.getInstance().isModLoaded(OSL_ENTRYPOINTS)) {
             invokeOslEntrypoints();
         }
-        Bootstrap.init();
+        Bootstrap.bootStrap();
     }
 
     private static void invokeOslEntrypoints() {

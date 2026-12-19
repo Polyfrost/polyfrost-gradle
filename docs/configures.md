@@ -4,7 +4,7 @@ On each node, `org.polyfrost.mod` sets up:
 
 - ModDevGradle on NeoForge nodes and its `legacyforge` plugin on Forge 1.20.1 nodes (see [NeoForge and Forge nodes](loaders.md#neoforge-and-forge-nodes)). Everything about Loom, mappings and run configs below is for Fabric and Ornithe only.
 - Loom on Fabric nodes, through loom-back-compat with Mojang mappings. Ornithe nodes apply `net.fabricmc.fabric-loom-remap` and `ploceus`, set intermediary generation 2, and exclude `org.lwjgl.lwjgl` from every configuration.
-- Feather gen2 mappings on Ornithe, at `deps.feather_build`. When `mappings/feather-overrides.tiny` exists, it is layered on top.
+- Feather gen2 mappings on Ornithe, at `deps.feather_build`, with the plugin's `feather-overrides.tiny` layered on top. It gives the 1.8.9 classes and members that mods share with modern code their Minecraft 1.21.1 Mojang names, so shared sources need fewer Stonecutter replacements. It only lists names some mod uses. Add a missing one to `plugin/src/main/resources/org/polyfrost/gradle/feather-overrides.tiny` rather than writing a replacement. A mod's own `mappings/feather-overrides.tiny` is not read.
 - Minecraft and Fabric Loader, plus OneConfig when `oneconfig()` is called. Fabric nodes also get Fabric API unless `fabricApi` is off.
 - Java source, target, `release` and Kotlin `jvmTarget` for the Minecraft version, an Adoptium toolchain and `withSourcesJar()`. Java compiles with the JDK Gradle runs on when it is at least that level and at least 21. Otherwise it uses an Adoptium 25 compiler.
 

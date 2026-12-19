@@ -11,6 +11,7 @@ import org.gradle.api.tasks.Copy
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import org.gradle.language.jvm.tasks.ProcessResources
+import org.polyfrost.gradle.FeatherOverrides
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostSettingsPlugin
@@ -64,14 +65,10 @@ object FabricPlatform : LoaderPlatform {
         if (ctx.isOrnithe) {
             val ploceus = project.extensions.getByType(PloceusGradleExtensionApi::class.java)
             val featherBuild = ctx.requireProp("deps.feather_build", "feather_build")
-            val overrides = project.rootProject.file("mappings/feather-overrides.tiny")
-            val mappings = if (overrides.exists()) {
-                ploceus.layeredMappings {
-                    mappings("net.ornithemc:feather-gen2:${ctx.mcVersion}+build.$featherBuild:v2") { containsUnpick() }
-                    mappings(overrides)
-                }
-            } else {
-                ploceus.featherMappings(featherBuild)
+            val overrides = FeatherOverrides.file(project)
+            val mappings = ploceus.layeredMappings {
+                mappings("net.ornithemc:feather-gen2:${ctx.mcVersion}+build.$featherBuild:v2") { containsUnpick() }
+                mappings(overrides)
             }
             deps.add("mappings", mappings)
             ctx.localProp("deps.osl", "deps.osl_version")?.let(ploceus::dependOsl)

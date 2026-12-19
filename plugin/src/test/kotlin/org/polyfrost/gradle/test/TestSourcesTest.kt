@@ -21,11 +21,11 @@ class TestSourcesTest {
     }
 
     @Test
-    fun `ornithe bootstrap runs the osl init entrypoints before bootstrap init`() {
+    fun `ornithe bootstrap runs the osl init entrypoints before the bootstrap`() {
         val text = TestSources.testJava(TestPlatform.ORNITHE).getValue(bootstrap)
-        assertTrue("import net.minecraft.Bootstrap;" in text, text)
+        assertTrue("import net.minecraft.server.Bootstrap;" in text, text)
         assertTrue("invokeEntrypoints(" in text && "ModInitializer.ENTRYPOINT_KEY" in text, text)
-        assertTrue(text.indexOf("invokeOslEntrypoints();") < text.indexOf("Bootstrap.init();"), text)
+        assertTrue(text.indexOf("invokeOslEntrypoints();") < text.indexOf("Bootstrap.bootStrap();"), text)
         assertFalse("SharedConstants" in text, text)
     }
 
