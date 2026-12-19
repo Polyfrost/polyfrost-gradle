@@ -162,7 +162,7 @@ object TestFeature : Feature {
             isCanBeResolved = true
             isTransitive = false
             description = "The mods the Forge production smoke test runs, as published rather than remapped for development."
-            dependencies.addAllLater(project.provider { runtimeModCopies(project) })
+            dependencies.addAllLater(project.provider { runtimeModCopies(project, transitive = false) })
         }
         val minecraft = ForgeLike.minecraftVersion(ctx)
         val forge = ctx.requireProp("deps.forge")
@@ -219,17 +219,23 @@ object TestFeature : Feature {
 
     private fun addProductionRuntimeMods(project: Project) {
         project.configurations.matching { it.name == PRODUCTION_RUNTIME_MODS }.configureEach {
-            dependencies.addAllLater(project.provider { runtimeModCopies(project) })
+            dependencies.addAllLater(project.provider { runtimeModCopies(project, transitive = true) })
         }
     }
 
-    private fun runtimeModCopies(project: Project): List<Dependency> = modConfigurations
+    // Fabric Loader skips jars without fabric.mod.json, so on Fabric the copies bring the mods they require, e.g. OneConfig's PolyCompose
+    private fun runtimeModCopies(project: Project, transitive: Boolean): List<Dependency> = modConfigurations
         .mapNotNull(project.configurations::findByName)
         .flatMap { it.dependencies }
         .filterIsInstance<ExternalModuleDependency>()
         .filterNot { it.group == "net.fabricmc" && it.name == "fabric-loader" }
         .distinctBy { "${it.group}:${it.name}" }
-        .map { dependency -> dependency.copy().apply { isTransitive = false } }
+        .map { dependency ->
+            dependency.copy().apply {
+                isTransitive = transitive
+                if (transitive) exclude(mapOf("group" to "net.fabricmc", "module" to "fabric-loader"))
+            }
+        }
 
     private fun ornitheIntermediary(project: Project, ctx: ModContext): Configuration =
         project.configurations.create(ORNITHE_INTERMEDIARY) {
