@@ -62,7 +62,7 @@ object DaemonArgs {
         if (mirrorMissing) {
             append("Gradle ignores the Maven mirrors in ~/.m2/settings.xml, such as the Maven Central mirror CI sets up. ")
         }
-        append("Set this in gradle.properties, then run ./gradlew --stop once:")
+        append("Set this in gradle.properties (~/.gradle/gradle.properties wins over the project's), then run ./gradlew --stop once:")
         if (missing.isNotEmpty()) append("\n  org.gradle.jvmargs=${recommended(heap)}")
         if (detektInDaemon) append("\n  $DETEKT_WORKER_PROPERTY=true")
         if (mirrorMissing) append("\n  $MAVEN_MIRROR_PROPERTY=true")
