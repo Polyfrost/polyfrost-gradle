@@ -123,10 +123,13 @@ object JavaFormat {
             }
             var last = next
             while (last + 1 < lines.size && layout.continues(last + 1)) last++
+            val afterIndex = (next + 1 until lines.size).firstOrNull { lines[it].isNotBlank() }
+            // Eclipse would pull a brace on a line of its own onto the line the condition applies to
+            if (scoped && last == next && afterIndex != null && lines[afterIndex].trim() == "{") last = afterIndex
             if (scoped && last == next && !layout.continues(next) && !layout.startsComment(next)) {
                 for (j in i until next) out += lines[j]
                 val content = lines[next].trimStart()
-                val after = (next + 1 until lines.size).firstOrNull { lines[it].isNotBlank() }?.let { lines[it].trimStart() }.orEmpty()
+                val after = afterIndex?.let { lines[it].trimStart() }.orEmpty()
                 // Eclipse moves annotations to lines of their own and commas onto the line before, so only then is the line fenced,
                 // from inside it so Eclipse still indents it, though without wrap indentation
                 val fence = '@' in content || listOf(content, after).any { it.startsWith(",") || it.startsWith(";") }

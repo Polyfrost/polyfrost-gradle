@@ -45,6 +45,19 @@ class JavaFormatTest {
             .forEach { assertTrue("org.eclipse.jdt.core.formatter.$it" in properties, it) }
     }
 
+    @Test
+    fun `eclipse keeps a class header split by a line scoped condition on its lines`() {
+        val header = listOf(
+            "public class A",
+            "    //? if >=1.21.4",
+            "    implements B, C",
+            "{",
+            "    int a;",
+            "}",
+        ).joinToString("\n")
+        assertEquals(header.lines().map(String::trim), format(header).lines().map(String::trim))
+    }
+
     private val eclipse = EclipseJdtFormatterStepImpl(Properties().apply { load(JavaFormat.eclipseProperties().reader()) }, emptyMap())
 
     private fun format(text: String): String =
