@@ -40,10 +40,10 @@ object GithubRelease {
 
     fun isUpload(task: Task): Boolean = task is PublishModTask && task.platform is Github
 
-    fun parent(project: Project): TaskProvider<Task>? {
-        val root = project.rootProject
-        return if (TASK in root.tasks.names) root.tasks.named(TASK) else null
-    }
+    fun parent(project: Project): TaskProvider<Task> = project.rootProject.tasks.named(TASK)
+
+    // the same check that decides whether the mod root registers the parent, since nodes can't look at its tasks
+    fun hasModParent(project: Project): Boolean = Release.targets(project, Release.releaseLookup(project)).github.enabled
 
     fun registerParent(root: Project, targets: PublishTargets, releaseVersion: () -> String, releaseName: () -> String) {
         if (!targets.github.enabled) return

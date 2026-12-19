@@ -121,10 +121,11 @@ object StandalonePublishing {
             )
         }
         mpp.modLoaders.add(loader.id)
-        if (GithubRelease.parent(root) == null) {
+        if (GithubRelease.TASK !in root.tasks.names) {
             GithubRelease.registerParent(root, targets, { version }) { values.getValue("name") }
         }
         ModPublishSetup.platforms(
+            publisher,
             mpp,
             PlatformInputs(
                 loader = loader,
@@ -137,7 +138,7 @@ object StandalonePublishing {
                 curseforgeCompose = null,
                 modrinth = spec.modrinth,
                 curseforge = spec.curseforge,
-                githubParent = GithubRelease.parent(root).takeIf { publisher != root },
+                githubParent = if (publisher != root) ({ GithubRelease.parent(root) }) else null,
             ),
         )
     }

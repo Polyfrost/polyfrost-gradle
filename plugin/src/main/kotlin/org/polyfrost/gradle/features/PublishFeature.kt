@@ -294,6 +294,7 @@ object PublishFeature : Feature {
         val compose = project.pluginManager.hasPlugin(COMPOSE_PLUGIN)
         fun composeSlug(key: String) = if (compose) project.providers.gradleProperty(key).orNull?.trim() else null
         ModPublishSetup.platforms(
+            project,
             mpp,
             PlatformInputs(
                 loader = ctx.loader,
@@ -306,7 +307,7 @@ object PublishFeature : Feature {
                 curseforgeCompose = composeSlug(CURSEFORGE_COMPOSE),
                 modrinth = ext.publishing.modrinth,
                 curseforge = ext.publishing.curseforge,
-                githubParent = GithubRelease.parent(project),
+                githubParent = if (GithubRelease.hasModParent(project)) ({ GithubRelease.parent(project) }) else null,
             ),
         )
     }

@@ -1,6 +1,7 @@
 package org.polyfrost.gradle.features.publish
 
 import me.modmuss50.mpp.ModPublishExtension
+import me.modmuss50.mpp.PublishModTask
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.tasks.TaskProvider
@@ -18,7 +19,7 @@ data class PlatformInputs(
     val curseforgeCompose: String?,
     val modrinth: PlatformSpec,
     val curseforge: PlatformSpec,
-    val githubParent: TaskProvider<Task>?,
+    val githubParent: (() -> TaskProvider<Task>)?,
 )
 
 object ModPublishSetup {
@@ -27,7 +28,7 @@ object ModPublishSetup {
     const val PUBLISH_GITHUB = GithubRelease.TASK
     private const val PLACEHOLDER_ID = "dry-run"
 
-    fun platforms(mpp: ModPublishExtension, inputs: PlatformInputs) {
+    fun platforms(project: Project, mpp: ModPublishExtension, inputs: PlatformInputs) {
         val targets = inputs.targets
         if (targets.modrinth.enabled) {
             val slugs = PublishDependencies.modrinth(
@@ -71,8 +72,10 @@ object ModPublishSetup {
         val githubParent = inputs.githubParent
         if (targets.github.enabled && githubParent != null) {
             mpp.github {
+                val github = this
                 accessToken.set(if (targets.dryRun) "" else targets.github.token.orEmpty())
-                parent(githubParent)
+                // the parent task is on the root project, so it is only looked up once this upload is part of the build
+                project.tasks.withType(PublishModTask::class.java).configureEach { if (platform === github) github.parent(githubParent()) }
             }
         }
     }
