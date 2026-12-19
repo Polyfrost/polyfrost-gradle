@@ -15,6 +15,7 @@ import org.polyfrost.gradle.FeatherOverrides
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostSettingsPlugin
+import org.polyfrost.gradle.features.loader.ForgeLike.KOTLIN_JVM
 import org.polyfrost.gradle.rootBuildDirectory
 
 object FabricPlatform : LoaderPlatform {
@@ -73,11 +74,18 @@ object FabricPlatform : LoaderPlatform {
             }
             deps.add("mappings", mappings)
             ctx.localProp("deps.osl", "deps.osl_version")?.let(ploceus::dependOsl)
+            // the game's LWJGL 2 is excluded, so compiling and the dev run need Pylon even without OneConfig
+            val pylon = "pl.tomgirl:pylon:${ctx.requireProp("deps.pylon")}"
+            deps.add("modCompileOnly", pylon)
+            deps.add("modLocalRuntime", pylon)
         } else {
             deps.extensions.getByType(LoomCompatDependencyExtension::class.java).applyMojangMappings()
         }
 
         deps.add("modImplementation", "net.fabricmc:fabric-loader:$loaderVersion")
+        project.pluginManager.withPlugin(KOTLIN_JVM) {
+            deps.add("modLocalRuntime", "net.fabricmc:fabric-language-kotlin:${ctx.requireProp("deps.fabric_language_kotlin")}")
+        }
         addLater(project, "modImplementation") {
             if (!ext.oneconfigEnabled.get()) return@addLater emptyList()
             listOf(deps.create("org.polyfrost.oneconfig:${ctx.mcVersion}-${ctx.loader.id}:${ctx.requireProp("deps.oneconfig")}"))

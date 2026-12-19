@@ -38,6 +38,8 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.kotlinforforge_kotlin` | `1.20.1-forge` | `2.4.21`, the Kotlin that Kotlin for Forge 4.13.0 bundles |
 | `deps.feather_build` | `1.8.9` | `2` |
 | `deps.osl_entrypoints` | `1.8.9` | `0.6.1+mc13w16a-mc1.14.4` |
+| `deps.pylon` | `1.8.9` | `0.2.6` |
+| `deps.fabric_language_kotlin` | `fabric`, `ornithe` | `1.14.4+kotlin.2.5.0` |
 | `mod.mc_compat` | each version | e.g. `~26.4`, `1.21.11` |
 | `mod.mc_releases` | each version | e.g. `["26.1", "26.1.1", "26.1.2"]` |
 | `deps.fabric_api` | each Fabric version | e.g. `0.170.0+26.4.1` |
@@ -68,6 +70,8 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.feather_build` (or `feather_build`) | mod or catalog | Feather build on Ornithe. |
 | `deps.osl` (or `deps.osl_version`) | mod only | OSL through Ploceus `dependOsl`, when set. |
 | `deps.osl_entrypoints` | mod or catalog | OSL entrypoints for the Ornithe test bootstrap. |
+| `deps.pylon` | mod or catalog, required on Ornithe | Pylon, which replaces the excluded LWJGL 2, as `modCompileOnly` and `modLocalRuntime`. |
+| `deps.fabric_language_kotlin` | mod or catalog | Fabric Language Kotlin as `modLocalRuntime` on Fabric and Ornithe when Kotlin is applied. |
 | `deps.junit` | mod or catalog | JUnit Jupiter. |
 | `deps.errorprone` | mod or catalog | Error Prone core. |
 | `deps.compose_rules` | mod or catalog | Compose Detekt rules. |

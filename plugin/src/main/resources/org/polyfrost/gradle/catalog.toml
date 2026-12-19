@@ -8,9 +8,11 @@ deps.mixinconstraints = "1.2.0"
 
 [fabric]
 deps.fabric_loader = "0.19.5"
+deps.fabric_language_kotlin = "1.14.4+kotlin.2.5.0"
 
 [ornithe]
 deps.fabric_loader = "0.19.5"
+deps.fabric_language_kotlin = "1.14.4+kotlin.2.5.0"
 
 [neoforge]
 
@@ -21,6 +23,7 @@ mod.mc_compat = "1.8.9"
 mod.mc_releases = ["1.8.9"]
 deps.feather_build = "2"
 deps.osl_entrypoints = "0.6.1+mc13w16a-mc1.14.4"
+deps.pylon = "0.2.6"
 
 ["1.20.1"]
 mod.mc_compat = "1.20.1"
