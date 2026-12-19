@@ -164,12 +164,12 @@ c	net/minecraft/unmapped/C_29144146	net/minecraft/client/server/IntegratedServer
 c	net/minecraft/unmapped/C_29144146$13414529	net/minecraft/client/server/IntegratedServer$13414529
 c	net/minecraft/unmapped/C_29144146$25774920	net/minecraft/client/server/IntegratedServer$25774920
 c	net/minecraft/unmapped/C_29144146$32794097	net/minecraft/client/server/IntegratedServer$32794097
-c	net/minecraft/unmapped/C_95503740	net/minecraft/client/sounds/SoundEngine
+c	net/minecraft/unmapped/C_95503740	net/minecraft/client/sounds/SoundManager
 	m	(Lnet/minecraft/unmapped/C_53396390;)Z	m_92956382	isActive
-	m	(Lnet/minecraft/unmapped/C_28706180;F)V	m_88002341	updateCategoryVolume
-c	net/minecraft/unmapped/C_95503740$38726288	net/minecraft/client/sounds/SoundEngine$38726288
-c	net/minecraft/unmapped/C_95503740$51719857	net/minecraft/client/sounds/SoundEngine$51719857
-c	net/minecraft/unmapped/C_95503740$86087158	net/minecraft/client/sounds/SoundEngine$86087158
+	m	(Lnet/minecraft/unmapped/C_28706180;F)V	m_88002341	updateSourceVolume
+c	net/minecraft/unmapped/C_95503740$38726288	net/minecraft/client/sounds/SoundManager$38726288
+c	net/minecraft/unmapped/C_95503740$51719857	net/minecraft/client/sounds/SoundManager$51719857
+c	net/minecraft/unmapped/C_95503740$86087158	net/minecraft/client/sounds/SoundManager$86087158
 c	net/minecraft/unmapped/C_32594356	net/minecraft/core/BlockPos
 	m	()Lnet/minecraft/unmapped/C_32594356;	m_61542932	above
 	m	(I)Lnet/minecraft/unmapped/C_32594356;	m_64154259	above
