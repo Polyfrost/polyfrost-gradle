@@ -70,7 +70,7 @@ class MixinTestFunctionalTest {
     private fun runner() = GradleRunner.create()
         .withProjectDir(dir)
         .withPluginClasspath()
-        .withArguments(":$node:test", "-P${QualityFeature.WARN_ONLY_PROPERTY}=true", "--console=plain", "--stacktrace")
+        .withArguments(":$node:test", "-P${QualityFeature.WARN_ONLY_PROPERTY}=true", "--console=plain", "--configuration-cache", "--stacktrace")
 
     @Test
     fun `the generated mixin test passes on a working mod`() {

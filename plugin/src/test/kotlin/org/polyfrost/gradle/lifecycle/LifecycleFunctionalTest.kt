@@ -50,7 +50,7 @@ class LifecycleFunctionalTest {
             .withProjectDir(dir)
             .withPluginClasspath()
             .withEnvironment(environment)
-            .withArguments(task, "-m", "--stacktrace", *args)
+            .withArguments(task, "-m", "--configuration-cache", "--stacktrace", *args)
             .build()
             .output
             .lines()

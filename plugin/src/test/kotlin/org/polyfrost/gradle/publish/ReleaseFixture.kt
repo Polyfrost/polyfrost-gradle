@@ -107,7 +107,7 @@ class ReleaseFixture(root: File) {
         .withProjectDir(dir)
         .withPluginClasspath()
         .withEnvironment(env)
-        .withArguments(*args, "--stacktrace")
+        .withArguments(*args, "--configuration-cache", "--stacktrace")
 
     companion object {
         const val TOKEN = "-Ppolyfrost.modrinth.token=fake-token"
