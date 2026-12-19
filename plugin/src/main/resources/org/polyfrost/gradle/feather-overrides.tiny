@@ -160,10 +160,17 @@ c	net/minecraft/unmapped/C_82920792	net/minecraft/client/renderer/texture/Textur
 	m	(Lnet/minecraft/unmapped/C_22168528;)Lnet/minecraft/unmapped/C_65241354;	m_17123242	getTexture
 	m	(Lnet/minecraft/unmapped/C_22168528;)V	m_85604610	release
 c	net/minecraft/unmapped/C_82920792$99496992	net/minecraft/client/renderer/texture/TextureManager$99496992
+c	net/minecraft/unmapped/C_75661129	net/minecraft/client/resources/sounds/AbstractSoundInstance
 c	net/minecraft/unmapped/C_29144146	net/minecraft/client/server/IntegratedServer
 c	net/minecraft/unmapped/C_29144146$13414529	net/minecraft/client/server/IntegratedServer$13414529
 c	net/minecraft/unmapped/C_29144146$25774920	net/minecraft/client/server/IntegratedServer$25774920
 c	net/minecraft/unmapped/C_29144146$32794097	net/minecraft/client/server/IntegratedServer$32794097
+c	net/minecraft/unmapped/C_03111506	net/minecraft/client/sounds/SoundEngine
+c	net/minecraft/unmapped/C_03111506$29941098	net/minecraft/client/sounds/SoundEngine$29941098
+c	net/minecraft/unmapped/C_03111506$29941098$57038980	net/minecraft/client/sounds/SoundEngine$29941098$57038980
+c	net/minecraft/unmapped/C_03111506$68627886	net/minecraft/client/sounds/SoundEngine$68627886
+c	net/minecraft/unmapped/C_03111506$68627886$62593984	net/minecraft/client/sounds/SoundEngine$68627886$62593984
+c	net/minecraft/unmapped/C_03111506$C_56854011	net/minecraft/client/sounds/SoundEngine$System
 c	net/minecraft/unmapped/C_95503740	net/minecraft/client/sounds/SoundManager
 	m	(Lnet/minecraft/unmapped/C_53396390;)Z	m_92956382	isActive
 	m	(Lnet/minecraft/unmapped/C_28706180;F)V	m_88002341	updateSourceVolume
