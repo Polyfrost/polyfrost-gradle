@@ -31,7 +31,7 @@ These fail with a message that says how to fix them:
 
 | Block | Member | Default | Meaning |
 |---|---|---|---|
-| `replacements { }` | `legacyNames()` | off | On Ornithe nodes, swaps four modern class names for their legacy ones in sources: `InputConstants`, `Bootstrap`, `KeyboardInput`, `Entity`. |
+| `replacements { }` | `legacyNames()` | off | On Ornithe nodes, swaps `com.mojang.blaze3d.platform.InputConstants` for OneConfig's 1.8.9 stand-in. Minecraft's own classes get their modern names from the shared Feather overrides instead. |
 | `replacements { }` | `classTweakerNamed()` | off | Below 26.1, replaces `classTweaker v1 official` with `classTweaker v1 named`. |
 | `replacements { }` | `forgePackages(enabled = true)` | on | On Forge nodes, rewrites NeoForge packages to Forge ones. `forgePackages(false)` turns it off. While it is on and the mod has a Forge node, the root task `polyfrostForgePackages` fails on Forge names in `src/`. See [Nodes and loaders](loaders.md). |
 | `replacements { }` | `forgePackages` | `true` | The same switch, as a `Property<Boolean>`. |

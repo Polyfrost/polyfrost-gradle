@@ -278,8 +278,5 @@ object CoreFeature : Feature {
 
     private val LEGACY_NAMES = listOf(
         "com.mojang.blaze3d.platform.InputConstants" to "org.polyfrost.oneconfig.internal.legacy.InputConstants",
-        "net.minecraft.server.Bootstrap" to "net.minecraft.Bootstrap",
-        "net.minecraft.client.player.KeyboardInput" to "net.minecraft.client.entity.living.player.KeyboardInput",
-        "net.minecraft.world.entity.Entity" to "net.minecraft.entity.Entity",
     )
 }
