@@ -81,12 +81,14 @@ c	net/minecraft/unmapped/C_36550219	net/minecraft/client/gui/screens/options/con
 c	net/minecraft/unmapped/C_67645866	net/minecraft/client/gui/screens/options/controls/KeyBindsScreen
 	f	Lnet/minecraft/unmapped/C_23708450;	f_46607866	selectedKey
 c	net/minecraft/unmapped/C_34399650	net/minecraft/client/multiplayer/ClientLevel
+	m	(III)V	m_05249945	animateTick
 c	net/minecraft/unmapped/C_88014908	net/minecraft/client/multiplayer/ClientPacketListener
 	m	(Ljava/lang/String;)Lnet/minecraft/unmapped/C_97147141;	m_86503790	getPlayerInfo
 	m	(Ljava/util/UUID;)Lnet/minecraft/unmapped/C_97147141;	m_00890679	getPlayerInfo
 c	net/minecraft/unmapped/C_97147141	net/minecraft/client/multiplayer/PlayerInfo
 	m	()Lnet/minecraft/unmapped/C_95231345;	m_93267006	getTabListDisplayName
 c	net/minecraft/unmapped/C_91543234	net/minecraft/client/multiplayer/ServerData
+c	net/minecraft/unmapped/C_08381405	net/minecraft/client/player/KeyboardInput
 c	net/minecraft/unmapped/C_57778754	net/minecraft/client/player/LocalPlayer
 	f	I	f_61582337	sprintTriggerTime
 c	net/minecraft/unmapped/C_03140863	net/minecraft/client/renderer/GameRenderer
