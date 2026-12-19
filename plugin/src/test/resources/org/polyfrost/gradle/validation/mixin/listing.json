@@ -8,7 +8,9 @@
     },
     "mixins": [
         "Mixin_Listed",
-        "Mixin_Gone"
+        "Mixin_Gone",
+        "Mixin_Initialised",
+        "Mixin_InitialisedInline"
     ],
     "client": [
         "client.Mixin_ClientListed"

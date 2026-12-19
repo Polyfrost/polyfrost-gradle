@@ -100,6 +100,7 @@ Forge packages:
 | `validation.mixin-unlisted` | Every `@Mixin` class (found with ASM) is in `mixins`, `client` or `server` of a loaded config: one that `fabric.mod.json` lists, or one whose resource path the compiled code names as a string, such as for `Mixins.addConfiguration`. A mixin in the package of a config with a `plugin` is skipped when the compiled code names that mixin as a string (relative to the package), because the plugin's `getMixins()` adds it. A plugin that only filters with `shouldApplyMixin` gets no exemption. |
 | `validation.mixin-listed` | No mixin config in the root `src/main/resources` lists classes under `mixins`, `client` or `server`, since Fletching Table fills them in. |
 | `validation.mixin-missing-class` | Every listed class exists on that node. |
+| `validation.mixin-initialiser` | Mixin copies every field initialiser of a mixin into the target. Replays Mixin's line-number search on the compiled constructor, which leaves out every initialiser but the last when the last one calls a method on a later line than its first (usually its annotation's line). |
 | `validation.access-widener` | Loom's `validateAccessWidener`. Fabric and Ornithe only. |
 | `validation.mod-json-fields` | `schemaVersion` 1, `id`, `version`, `name`, `environment`, and `depends` on `minecraft` and `fabricloader`. |
 | `validation.mod-json-kotlin` | With the Kotlin plugin on Fabric or Ornithe, `depends` has `fabric-language-kotlin` or OneConfig, which brings it. Without one, players have no Kotlin library and the game crashes. |

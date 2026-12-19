@@ -10,6 +10,7 @@ import org.objectweb.asm.Label
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
+import org.objectweb.asm.tree.ClassNode
 
 data class StringConstant(val value: String, val source: String, val line: Int?)
 
@@ -17,6 +18,7 @@ class ClassIndex(
     val classes: Set<String>,
     val mixins: Map<String, String>,
     val strings: List<StringConstant>,
+    val droppedInitialisers: List<DroppedInitialiser>,
 ) {
     fun hasClass(binaryName: String): Boolean = binaryName.replace('.', '/') in classes
 }
@@ -40,17 +42,22 @@ object ClassScanner {
         val classes = linkedSetOf<String>()
         val mixins = linkedMapOf<String, String>()
         val strings = mutableListOf<StringConstant>()
+        val dropped = mutableListOf<DroppedInitialiser>()
         for (root in roots) {
             if (!root.isDirectory) continue
             root.walkTopDown().filter { it.isFile && it.extension == "class" }.sortedBy { it.path }.forEach { file ->
                 val visitor = Visitor(strings)
-                ClassReader(file.readBytes()).accept(visitor, ClassReader.SKIP_FRAMES)
+                val reader = ClassReader(file.readBytes())
+                reader.accept(visitor, ClassReader.SKIP_FRAMES)
                 val name = visitor.name ?: return@forEach
                 classes += name
-                if (visitor.mixin) mixins[name] = visitor.source()
+                if (!visitor.mixin) return@forEach
+                mixins[name] = visitor.source()
+                val node = ClassNode().also { reader.accept(it, ClassReader.SKIP_FRAMES) }
+                MixinInitialiserChecks.dropped(node).forEach { (field, line) -> dropped += DroppedInitialiser(visitor.source(), field, line) }
             }
         }
-        return ClassIndex(classes, mixins, strings)
+        return ClassIndex(classes, mixins, strings, dropped)
     }
 
     private class Visitor(private val strings: MutableList<StringConstant>) : ClassVisitor(API) {

@@ -69,6 +69,14 @@ object ValidationRules {
         "Empty the \"mixins\", \"client\" and \"server\" arrays, delete stub classes and versioned entries that only served the list, and use @MixinEnvironment or @MixinIgnore where the package alone does not pick the right config.",
     )
 
+    val mixinInitialiser = Rule(
+        "validation.mixin-initialiser",
+        TOOL,
+        Severity.ERROR,
+        "Mixin does not copy a field initialiser of a mixin into the target class. Mixin finds initialisers by line number, and javac gives the constructor's return the first line of the last initialiser when that initialiser calls a method on a later line.",
+        "Assign the field in an @Inject at the TAIL of <init>, or declare last an initialised field whose initialiser calls no method on a later line than its first.",
+    )
+
     val mixinMissingClass = Rule(
         "validation.mixin-missing-class",
         TOOL,
@@ -189,6 +197,7 @@ object ValidationRules {
         mixinUnlisted,
         mixinListed,
         mixinMissingClass,
+        mixinInitialiser,
         accessWidener,
         modJsonFields,
         modJsonKotlin,

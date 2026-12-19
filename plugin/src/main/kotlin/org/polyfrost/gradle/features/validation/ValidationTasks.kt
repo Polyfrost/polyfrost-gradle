@@ -155,8 +155,9 @@ abstract class ValidateMixins : ValidationTask() {
             }
             LoadedMixinConfig(resourcePath(name), parsed)
         }
-        return MixinListingChecks.check(configs, index).map {
-            if (it.rule == ValidationRules.mixinUnlisted) it.copy(file = sourcePath(it.file)) else it
+        val sourced = setOf(ValidationRules.mixinUnlisted, ValidationRules.mixinInitialiser)
+        return (MixinListingChecks.check(configs, index) + MixinInitialiserChecks.check(index)).map {
+            if (it.rule in sourced) it.copy(file = sourcePath(it.file)) else it
         }
     }
 }

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.polyfrost.gradle.features.validation.ClassScanner
 import org.polyfrost.gradle.features.validation.LoadedMixinConfig
+import org.polyfrost.gradle.features.validation.MixinInitialiserChecks
 import org.polyfrost.gradle.features.validation.MixinListingChecks
 import org.polyfrost.gradle.features.validation.StrictJson
 import org.polyfrost.gradle.features.validation.ValidationRules
@@ -27,6 +28,8 @@ class MixinListingChecksTest {
         val index = index()
         assertEquals(
             setOf(
+                "org/example/mod/mixins/Mixin_Initialised",
+                "org/example/mod/mixins/Mixin_InitialisedInline",
                 "org/example/mod/mixins/Mixin_Listed",
                 "org/example/mod/mixins/Mixin_Unlisted",
                 "org/example/mod/mixins/client/Mixin_ClientListed",
@@ -57,5 +60,16 @@ class MixinListingChecksTest {
     fun `a config that code registers by its path counts as loaded`() {
         val resources = listOf("mixins.example.json", "mixins.example.late.json", "assets/example/lang/en_us.json")
         assertEquals(listOf("mixins.example.late.json"), MixinListingChecks.registeredConfigs(resources, index()))
+    }
+
+    @Test
+    fun `initialisers that Mixin reads as constructor code fail at their lines`() {
+        val problems = MixinInitialiserChecks.check(index())
+        assertEquals(
+            listOf("org/example/mod/mixins/Mixin_Initialised.java:7", "org/example/mod/mixins/Mixin_Initialised.java:9"),
+            problems.map { "${it.file}:${it.line}" },
+            problems.joinToString("\n") { it.format() },
+        )
+        assertTrue("first" in problems[0].message && "second" in problems[1].message, problems.joinToString("\n") { it.format() })
     }
 }
