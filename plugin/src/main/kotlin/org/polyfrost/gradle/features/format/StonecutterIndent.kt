@@ -20,8 +20,13 @@ object StonecutterIndent {
         val open = ArrayDeque<Chain>()
         var lineScoped: Chain? = null
         var afterBrace = false
+        // a line scoped marker such as `//? if x` takes the indent of the line it scopes, resolved once chains are done
+        val scopes = mutableListOf<Pair<Int, Int>>()
+        var scopedMarker: Int? = null
         for (i in lines.indices) {
             if (lines[i].isBlank()) continue
+            scopedMarker?.let { scopes += it to i }
+            scopedMarker = null
             val scoped = lineScoped
             lineScoped = null
             val marker = layout.marker(i)
@@ -46,6 +51,8 @@ object StonecutterIndent {
                     } else if (rest.endsWith("{")) {
                         open.addLast(Chain(i))
                         afterBrace = true
+                    } else {
+                        scopedMarker = i
                     }
                 }
                 layout.continues(i) -> Unit
@@ -63,6 +70,7 @@ object StonecutterIndent {
             }
         }
         lineScoped?.let { finish(it, lines) }
+        for ((marker, target) in scopes.asReversed()) lines[marker] = " ".repeat(indent(lines[target])) + lines[marker].trimStart()
         return lines.joinToString("\n")
     }
 
@@ -94,7 +102,7 @@ object StonecutterIndent {
 
     private const val MARKERS = "?$~"
 
-    private class Layout(private val text: String, private val lines: List<String>, language: SourceLanguage) {
+    internal class Layout(private val text: String, private val lines: List<String>, language: SourceLanguage) {
         private val starts = IntArray(lines.size)
         private val inComment = BooleanArray(lines.size)
         private val comments: Map<Int, IntRange>

@@ -12,6 +12,8 @@ object JavaFormat {
     private const val PREFIX = "org.eclipse.jdt.core.formatter."
     private const val OFF_LINE = "// $OFF_TAG"
     private const val ON_LINE = "// $ON_TAG"
+    private const val OFF_INLINE = "/* $OFF_TAG */"
+    private const val ON_INLINE = "/* $ON_TAG */"
     private const val INDENT = 4
 
     private val stonecutterMarker = Regex("""(//[?$~]|/\*[?$~])""")
@@ -99,28 +101,52 @@ object JavaFormat {
 
     fun protect(text: String): String {
         val lines = text.split('\n')
+        val layout = StonecutterIndent.Layout(text, lines, SourceLanguage.JAVA)
         val out = ArrayList<String>(lines.size + 16)
         var i = 0
         while (i < lines.size) {
             val line = lines[i]
-            if (!stonecutterMarker.containsMatchIn(line) || line.trimEnd().endsWith("{")) {
+            val marker = layout.marker(i)?.substring(3)?.trim()
+            val scoped = marker != null && !marker.endsWith("{") && marker != "}"
+            val inline = marker == null && !layout.continues(i) && stonecutterMarker.containsMatchIn(line) && !line.trimEnd().endsWith("{")
+            if (!scoped && !inline) {
                 out += line
                 i++
                 continue
             }
-            var end = i + 1
-            while (end < lines.size && lines[end].isBlank()) end++
-            val last = minOf(end, lines.size - 1)
-            out += OFF_LINE
-            for (j in i..last) out += lines[j]
-            out += ON_LINE
+            var next = i + 1
+            while (next < lines.size && lines[next].isBlank()) next++
+            if (next == lines.size) {
+                out += line
+                i++
+                continue
+            }
+            var last = next
+            while (last + 1 < lines.size && layout.continues(last + 1)) last++
+            if (scoped && last == next && !layout.continues(next) && !layout.startsComment(next)) {
+                for (j in i until next) out += lines[j]
+                val content = lines[next].trimStart()
+                val after = (next + 1 until lines.size).firstOrNull { lines[it].isNotBlank() }?.let { lines[it].trimStart() }.orEmpty()
+                // Eclipse moves annotations to lines of their own and commas onto the line before, so only then is the line fenced,
+                // from inside it so Eclipse still indents it, though without wrap indentation
+                val fence = '@' in content || listOf(content, after).any { it.startsWith(",") || it.startsWith(";") }
+                out += if (fence) lines[next].removeSuffix(content) + OFF_INLINE + content + ON_INLINE else lines[next]
+            } else {
+                // an off tag before a line that starts inside a comment would land in that comment
+                val first = if (layout.continues(i)) i + 1 else i
+                for (j in i until first) out += lines[j]
+                out += OFF_LINE
+                for (j in first..last) out += lines[j]
+                out += ON_LINE
+            }
             i = last + 1
         }
         return out.joinToString("\n")
     }
 
-    fun unprotect(text: String): String =
-        text.split('\n').filterNot { it.trim() == OFF_LINE || it.trim() == ON_LINE }.joinToString("\n")
+    fun unprotect(text: String): String = text.split('\n')
+        .filterNot { it.trim() == OFF_LINE || it.trim() == ON_LINE }
+        .joinToString("\n") { it.replace(OFF_INLINE, "").replace(ON_INLINE, "") }
 
     fun alignComments(text: String): String {
         val lines = StonecutterIndent.align(text, SourceLanguage.JAVA).split('\n').toMutableList()

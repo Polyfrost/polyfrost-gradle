@@ -23,13 +23,8 @@ class JavaFormatTest {
     ).joinToString("\n")
 
     @Test
-    fun `line scoped conditions and their next line are fenced off`() {
-        val lines = JavaFormat.protect(source).split('\n')
-        val fenced = lines.indices.filter { lines[it].trim() == "// ${JavaFormat.OFF_TAG}" }
-        assertEquals(3, fenced.size, lines.joinToString("\n"))
-        assertEquals(listOf("    //? if >=1.21.2", "    @Shadow @Final private Pool pool;", "// ${JavaFormat.ON_TAG}"), lines.subList(fenced[0] + 1, fenced[0] + 4))
-        assertEquals(listOf("    //?} else", "", "    /*int b;*/", "// ${JavaFormat.ON_TAG}"), lines.subList(fenced[1] + 1, fenced[1] + 5))
-        assertTrue("    //? if >=26.2 {" in lines && lines[lines.indexOf("    //? if >=26.2 {") - 1].trim() != "// ${JavaFormat.OFF_TAG}")
+    fun `eclipse re-indents but never splits the line a line scoped condition applies to`() {
+        assertEquals(source, format(source.replace("    @Shadow", "        @Shadow")))
     }
 
     @Test
@@ -205,5 +200,38 @@ class JavaFormatTest {
             }
             """,
         ).map { it.trimIndent() }.forEach { assertEquals(it, format(it)) }
+    }
+
+    @Test
+    fun `lines next to line scoped stonecutter comments and closers follow the indent of their neighbors`() {
+        val expected = """
+            @Mixin(
+                    //? if >=26.2 {
+                    value = Hud.class,
+                    //?} else {
+                    /*value = Gui.class,
+                    *///?}
+                    priority = 1500
+            )
+            class A {
+                private boolean replace(
+                        Graphics graphics,
+                        //? if >=1.21.6 {
+                        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
+                        RenderPipeline pipeline,
+                        //?}
+                        //? if >=1.21.11 {
+                        Identifier sprite,
+                        //?} else {
+                        /*ResourceLocation sprite,
+                        *///?}
+                        int x, int y, int width, int height) {
+                    return true;
+                }
+            }
+        """.trimIndent()
+        val shifted = expected.split('\n').mapIndexed { i, line -> if (i in listOf(6, 12, 13, 14, 20)) "    $line" else line }
+        assertEquals(expected, format(shifted.joinToString("\n")))
+        assertEquals(expected, format(expected))
     }
 }

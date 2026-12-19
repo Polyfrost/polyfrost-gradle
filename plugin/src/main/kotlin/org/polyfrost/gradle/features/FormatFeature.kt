@@ -52,7 +52,7 @@ object FormatFeature : Feature {
             "spotless",
             Severity.ERROR,
             "Java files in src/ do not match the Eclipse formatter settings that polyfrost-gradle checks. In Stonecutter builds, imports, " +
-                "comments, line breaks and every line next to a single-line Stonecutter condition are left alone so Stonecutter keeps working. " +
+                "comments and line breaks are left alone, and the line after a single-line Stonecutter condition stays one line, so Stonecutter keeps working. " +
                 "Outside Stonecutter, org.polyfrost.quality also sorts imports and removes unused ones.",
             "Run ./gradlew spotlessApply (or ./gradlew polyFix) and commit the result.",
         ),
