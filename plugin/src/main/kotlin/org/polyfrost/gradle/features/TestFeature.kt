@@ -244,7 +244,7 @@ object TestFeature : Feature {
         }
     }
 
-    private fun runtimeModCopies(project: Project, transitive: Boolean): List<Dependency> {
+    internal fun runtimeModCopies(project: Project, transitive: Boolean): List<Dependency> {
         // the game and Fabric Loader already bring these, so the smoke run must not add them as mods
         val provided = (gameAndLoaderLibraries.mapNotNull(project.configurations::findByName).flatMap { it.dependencies } +
             project.dependencies.create(FABRIC_LOADER))
@@ -259,7 +259,7 @@ object TestFeature : Feature {
             .distinctBy { "${it.group}:${it.name}" }
             .map { dependency ->
                 dependency.copy().apply {
-                    isTransitive = transitive
+                    isTransitive = transitive && dependency.isTransitive
                     if (transitive) provided.forEach { (group, name) -> exclude(mapOf("group" to group, "module" to name)) }
                 }
             }
