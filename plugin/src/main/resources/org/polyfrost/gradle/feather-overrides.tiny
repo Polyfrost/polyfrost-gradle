@@ -91,6 +91,7 @@ c	net/minecraft/unmapped/C_23014920	net/minecraft/client/gui/Font
 	m	(Ljava/lang/String;)I	m_09235706	width
 c	net/minecraft/unmapped/C_97866173	net/minecraft/client/gui/Gui
 	m	()I	m_76131799	getGuiTicks
+	m	()Lnet/minecraft/unmapped/C_16311865;	m_27426891	getTabList
 c	net/minecraft/unmapped/C_97866173$92330985	net/minecraft/client/gui/Gui$92330985
 c	net/minecraft/unmapped/C_85125467	net/minecraft/client/gui/components/Button
 c	net/minecraft/unmapped/C_51094326	net/minecraft/client/gui/components/ChatComponent
@@ -111,6 +112,9 @@ c	net/minecraft/unmapped/C_16178213	net/minecraft/client/gui/components/EditBox
 	m	(Ljava/lang/String;)V	m_27672042	insertText
 	m	(Z)V	m_43135179	setCanLoseFocus
 	m	(Ljava/lang/String;)V	m_31911570	setValue
+c	net/minecraft/unmapped/C_16311865	net/minecraft/client/gui/components/PlayerTabOverlay
+c	net/minecraft/unmapped/C_16311865$49321832	net/minecraft/client/gui/components/PlayerTabOverlay$49321832
+c	net/minecraft/unmapped/C_16311865$C_96414940	net/minecraft/client/gui/components/PlayerTabOverlay$PlayerInfoComparator
 c	net/minecraft/unmapped/C_63704535	net/minecraft/client/gui/screens/ChatScreen
 	f	Lnet/minecraft/unmapped/C_16178213;	f_48091600	input
 c	net/minecraft/unmapped/C_22481487	net/minecraft/client/gui/screens/ConfirmScreen
@@ -292,6 +296,7 @@ c	net/minecraft/unmapped/C_74425583	net/minecraft/world/entity/LivingEntity
 	f	I	f_74213954	deathTime
 	f	I	f_51635995	hurtTime
 	m	()V	m_11642923	aiStep
+	m	()F	m_25185826	getAbsorptionAmount
 	m	()Ljava/util/Collection;	m_90679760	getActiveEffects
 	m	()Lnet/minecraft/unmapped/C_72624737;	m_00786958	getTeam
 c	net/minecraft/unmapped/C_74425583$08281551	net/minecraft/world/entity/LivingEntity$08281551
@@ -312,6 +317,7 @@ c	net/minecraft/unmapped/C_87542771	net/minecraft/world/entity/player/Inventory
 c	net/minecraft/unmapped/C_87542771$35042002	net/minecraft/world/entity/player/Inventory$35042002
 c	net/minecraft/unmapped/C_40996800	net/minecraft/world/entity/player/Player
 	f	Lnet/minecraft/unmapped/C_46053237;	f_25936683	containerMenu
+	f	I	f_48390255	experienceLevel
 	f	Lnet/minecraft/unmapped/C_46053237;	f_67740326	inventoryMenu
 	m	()Lnet/minecraft/unmapped/C_21828899;	m_78327552	getFoodData
 	m	()Lnet/minecraft/unmapped/C_88708284;	m_01577449	getMainHandItem
