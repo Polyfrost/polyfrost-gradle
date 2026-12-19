@@ -247,6 +247,7 @@ c	net/minecraft/unmapped/C_28706180	net/minecraft/sounds/SoundSource
 c	net/minecraft/unmapped/C_45510667	net/minecraft/util/Mth
 c	net/minecraft/unmapped/C_05113611	net/minecraft/util/thread/BlockableEventLoop
 	m	()Z	m_33616981	isSameThread
+	m	(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;	m_78135006	submit
 c	net/minecraft/unmapped/C_43616774	net/minecraft/world/Container
 	m	()I	m_54518913	getContainerSize
 c	net/minecraft/unmapped/C_83334639	net/minecraft/world/damagesource/DamageSource
