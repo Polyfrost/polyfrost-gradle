@@ -77,6 +77,7 @@ class MixinTestFunctionalTest {
         copyMod()
         runner().build()
         assertTrue(dir.resolve("versions/$node/build/generated/polyfrost/mixinTest/java/org/polyfrost/gradle/test/MixinTest.java").isFile)
+        assertTrue(!dir.resolve("versions/$node/logs").exists(), "the game test wrote logs outside build/")
     }
 
     @Test

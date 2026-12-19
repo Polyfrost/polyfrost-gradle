@@ -125,7 +125,13 @@ object TestFeature : Feature {
                 exceptionFormat = TestExceptionFormat.FULL
             }
         }
-        project.tasks.named("test", Test::class.java) { useJUnitPlatform() }
+        project.tasks.named("test", Test::class.java) {
+            useJUnitPlatform()
+            // the game under test writes logs/ and .fabric/ into its working directory
+            val runDir = project.layout.buildDirectory.dir("polyfrost/test-run")
+            workingDir(runDir)
+            doFirst { runDir.get().asFile.mkdirs() }
+        }
     }
 
     private fun registerSmokeTests(project: Project, ctx: ModContext, platform: TestPlatform?) {
