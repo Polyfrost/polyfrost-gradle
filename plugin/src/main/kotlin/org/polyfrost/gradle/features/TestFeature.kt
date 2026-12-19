@@ -1,5 +1,6 @@
 package org.polyfrost.gradle.features
 
+import net.fabricmc.loom.build.nesting.NestableJarGenerationTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
 import org.gradle.api.GradleException
 import org.gradle.api.Project
@@ -54,7 +55,8 @@ object TestFeature : Feature {
     private const val TEST_JVM_LIMIT = "polyfrostTestJvms"
     private const val MAX_PARALLEL_TEST_JVMS = 2
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
-    private const val PRODUCTION_RUNTIME_MODS = "productionRuntimeMods"
+    private const val SMOKE_MODS = "polyfrostSmokeMods"
+    private const val NEST_SMOKE_MODS = "nestPolyfrostSmokeMods"
     private const val NO_PROCESSING_LINT = "-Xlint:-processing"
     private const val FORGE_INSTALLER = "net.minecraftforge:forge"
     private const val FORGE_SMOKE_HEAP = "-Xmx2G"
@@ -134,7 +136,7 @@ object TestFeature : Feature {
             return
         }
         val smokeJar = registerSmokeMod(project)
-        addProductionRuntimeMods(project)
+        val runtimeMods = registerRuntimeMods(project)
         val intermediary = if (platform == TestPlatform.ORNITHE) ornitheIntermediary(project, ctx) else null
         registerProductionRun(
             project,
@@ -142,6 +144,7 @@ object TestFeature : Feature {
             "Launches the production mod jar in Minecraft with a smoke mod that audits every mixin, then exits.",
             ctx,
             smokeJar,
+            runtimeMods,
             intermediary,
         )
     }
@@ -217,13 +220,22 @@ object TestFeature : Feature {
         }
     }
 
-    private fun addProductionRuntimeMods(project: Project) {
-        project.configurations.matching { it.name == PRODUCTION_RUNTIME_MODS }.configureEach {
+    // a release jar nests its libraries, so the smoke run gets the same: mods as published, plain libraries with a generated fabric.mod.json
+    private fun registerRuntimeMods(project: Project): TaskProvider<NestableJarGenerationTask> {
+        val mods = project.configurations.create(SMOKE_MODS) {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            description = "The mods prodSmokeTest runs, as published, with everything they depend on."
             dependencies.addAllLater(project.provider { runtimeModCopies(project, transitive = true) })
+        }
+        return project.tasks.register(NEST_SMOKE_MODS, NestableJarGenerationTask::class.java) {
+            description = "Turns the libraries prodSmokeTest needs into mods, as include does for a release jar."
+            from(mods)
+            outputDirectory.set(project.layout.buildDirectory.dir("polyfrost/smoke-mods"))
+            uncompressNestedJars.set(false)
         }
     }
 
-    // Fabric Loader skips jars without fabric.mod.json, so on Fabric the copies bring the mods they require, e.g. OneConfig's PolyCompose
     private fun runtimeModCopies(project: Project, transitive: Boolean): List<Dependency> = modConfigurations
         .mapNotNull(project.configurations::findByName)
         .flatMap { it.dependencies }
@@ -252,6 +264,7 @@ object TestFeature : Feature {
         description: String,
         ctx: ModContext,
         smokeJar: TaskProvider<Jar>,
+        runtimeMods: TaskProvider<NestableJarGenerationTask>,
         intermediary: Configuration?,
     ) {
         val ci = project.providers.environmentVariable("CI").map(String::toBoolean).orElse(false)
@@ -261,7 +274,7 @@ object TestFeature : Feature {
         val configure: ClientProductionRunTask.() -> Unit = {
             group = VERIFICATION
             this.description = description
-            mods.from(smokeJar)
+            mods.from(smokeJar, runtimeMods.flatMap { it.outputDirectory }.map { it.asFileTree })
             runDir.set(runDirectory)
             doFirst(HeavyLoadGuard(ci, force, forceKey))
         }

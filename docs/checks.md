@@ -161,7 +161,7 @@ On NeoForge the task exists but fails with a message that it is not supported (r
 
 - Run it as `./gradlew :<node>:prodSmokeTest`. It is not part of `check`.
 - The game folder is `versions/<node>/build/polyfrost/prodSmokeTest/run`.
-- Mods from `modImplementation`, `modApi`, `modRuntimeOnly` and `modLocalRuntime` (except Fabric Loader) are added as published. On Fabric and Ornithe their transitive dependencies come too, so the mods they require (e.g. OneConfig's Fabric Language Kotlin and PolyCompose) are there; Fabric Loader skips the plain libraries among them. On Forge they come without their dependencies. Add other runtime-only mods with `productionRuntimeMods(...)`.
+- Mods from `modImplementation`, `modApi`, `modRuntimeOnly` and `modLocalRuntime` (except Fabric Loader) are added as published. On Fabric and Ornithe their dependencies come too, so the mods they require (e.g. OneConfig's Fabric Language Kotlin and PolyCompose) are there, and plain libraries get a generated `fabric.mod.json`, as `include` gives them in a release jar. On Forge they come without their dependencies. Add other runtime-only mods with `productionRuntimeMods(...)`.
 - Ornithe uses a custom run task with the Calamus intermediary gen2 mappings.
 - Locally it refuses to start while another game client is running. Close it or pass `-Ppolyfrost.smoke.force=true`.
 - On Linux CI, install xvfb first. Forge runs itself under `xvfb-run` when there is no display.
