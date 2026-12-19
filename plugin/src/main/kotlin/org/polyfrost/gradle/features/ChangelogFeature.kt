@@ -42,6 +42,13 @@ object ChangelogFeature : Feature {
             "Make \"# Changelog\" the first line.",
         ),
         Rule(
+            ChangelogLint.PRELUDE,
+            TOOL,
+            Severity.ERROR,
+            "CHANGELOG.md needs the Keep a Changelog prelude, with its link to ${KeepAChangelog.FORMAT_URL}, between the title and the first section.",
+            "Add the prelude from https://keepachangelog.com/en/1.1.0/ under the title.",
+        ),
+        Rule(
             ChangelogLint.UNRELEASED,
             TOOL,
             Severity.ERROR,
@@ -82,6 +89,13 @@ object ChangelogFeature : Feature {
             Severity.ERROR,
             "Only the Keep a Changelog categories are allowed: ${KeepAChangelog.CATEGORIES.joinToString()}.",
             "Rename the ### heading to the closest of those categories.",
+        ),
+        Rule(
+            ChangelogLint.UNCATEGORIZED,
+            TOOL,
+            Severity.ERROR,
+            "Every entry sits under a ### category heading.",
+            "Move the entry under ### Added, ### Changed, ### Deprecated, ### Removed, ### Fixed or ### Security.",
         ),
         Rule(
             ChangelogLint.REMOVED,

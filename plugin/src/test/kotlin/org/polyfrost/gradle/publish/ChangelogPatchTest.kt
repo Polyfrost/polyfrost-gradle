@@ -16,7 +16,7 @@ class ChangelogPatchTest {
     private val before = """
         # Changelog
 
-        Intro text stays.
+        Intro text stays, based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
         ## [Unreleased]
 
@@ -36,7 +36,7 @@ class ChangelogPatchTest {
         val expected = """
             # Changelog
 
-            Intro text stays.
+            Intro text stays, based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
             ## [Unreleased]
 

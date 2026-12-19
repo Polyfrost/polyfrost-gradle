@@ -44,6 +44,10 @@ object KeepAChangelog {
     const val FILE = "CHANGELOG.md"
     const val TITLE = "# Changelog"
     const val UNRELEASED = "Unreleased"
+    const val FORMAT_URL = "https://keepachangelog.com/"
+    const val PRELUDE = "All notable changes to this project are documented in this file.\n\n" +
+        "The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),\n" +
+        "and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)."
 
     val CATEGORIES = listOf("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 

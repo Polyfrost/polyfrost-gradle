@@ -11,7 +11,7 @@ class ChangelogLintTest {
     private val valid = """
         # Changelog
 
-        All notable changes to this mod are documented here.
+        The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
         ## [Unreleased]
 
@@ -79,6 +79,8 @@ class ChangelogLintTest {
         val text = """
             # Changelog
 
+            Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
             ## [1.0.0] - 2026-01-01
 
             ### Added
@@ -88,7 +90,7 @@ class ChangelogLintTest {
             ## [Unreleased]
         """.trimIndent()
         val finding = only("changelog.unreleased", ChangelogLint.lint(text))
-        assertEquals(9, finding.line)
+        assertEquals(11, finding.line)
     }
 
     @Test
@@ -128,6 +130,21 @@ class ChangelogLintTest {
     }
 
     @Test
+    fun `a changelog without the Keep a Changelog prelude is reported on the title`() {
+        val text = valid.replace("The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).\n\n", "")
+        val finding = only("changelog.prelude", ChangelogLint.lint(text))
+        assertEquals(1, finding.line)
+        assertTrue(finding.fix.contains("https://keepachangelog.com/en/1.1.0/"), finding.fix)
+    }
+
+    @Test
+    fun `entries outside a category are reported once per section`() {
+        val text = valid.replace("### Changed\n\n", "").replace("- Updated to OneConfig 1.8.0", "- Updated to OneConfig 1.8.0\n- Another")
+        val finding = only("changelog.uncategorized", ChangelogLint.lint(text))
+        assertEquals(13, finding.line)
+    }
+
+    @Test
     fun `an unknown category is reported`() {
         val finding = only("changelog.category", ChangelogLint.lint(valid.replace("### Fixed", "### Bug fixes")))
         assertTrue(finding.message.contains("Bug fixes"), finding.message)
@@ -138,6 +155,8 @@ class ChangelogLintTest {
     fun `a legacy non-semver version is a warning and still ordered leniently`() {
         val text = """
             # Changelog
+
+            Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
             ## [Unreleased]
 
@@ -161,13 +180,15 @@ class ChangelogLintTest {
         """.trimIndent()
         val finding = only("changelog.non-semver", ChangelogLint.lint(text))
         assertEquals(Severity.WARNING, finding.severity)
-        assertEquals(11, finding.line)
+        assertEquals(13, finding.line)
     }
 
     @Test
     fun `a legacy pre-release above its release is out of order`() {
         val text = """
             # Changelog
+
+            Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
             ## [Unreleased]
 

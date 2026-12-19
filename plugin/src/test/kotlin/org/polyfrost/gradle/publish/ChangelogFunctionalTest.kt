@@ -34,7 +34,7 @@ class ChangelogFunctionalTest {
     fun `changelogLint reports path, line, rule and fix`() {
         fixture.setUp(changelog = ReleaseFixture.CHANGELOG.replace("### Fixed", "### Bugfixes"))
         val output = fixture.runner("changelogLint").buildAndFail().output
-        assertTrue(output.contains("CHANGELOG.md:7: [polyfrost:changelog.category]"), output)
+        assertTrue(output.contains("CHANGELOG.md:9: [polyfrost:changelog.category]"), output)
         assertTrue(output.contains("->"), output)
     }
 

@@ -5,27 +5,33 @@
 The changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). `changelogLint` enforces it.
 
 - The first line is `# Changelog`.
+- A prelude between the title and the first section links to `https://keepachangelog.com/`. The one in the example below does.
 - `## [Unreleased]` comes before every release section, once.
 - Release headings read `## [x.y.z] - YYYY-MM-DD` with a real date. `[YANKED]` after the date is allowed.
 - Releases go from newest to oldest, with no duplicate versions. A non-semver version is a WARNING and is ordered leniently.
-- The only categories are `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and `### Security`.
+- The only categories are `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and `### Security`, and every entry sits under one.
 - Every release section that `CHANGELOG.md` had at the last git tag is still there.
 - Link references are not required.
 
 ```markdown
 # Changelog
 
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 ## [Unreleased]
 
 ### Fixed
 
-- Sprint no longer stops when the inventory opens.
+- Sprint no longer stops when the inventory opens
 
 ## [1.3.4] - 2026-10-02
 
 ### Added
 
-- Toggle sneak.
+- Toggle sneak
 ```
 
 ### Step by step

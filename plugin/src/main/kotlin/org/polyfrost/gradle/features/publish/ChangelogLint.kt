@@ -21,14 +21,20 @@ object ChangelogLint {
     const val DUPLICATE = "changelog.duplicate"
     const val CATEGORY = "changelog.category"
     const val REMOVED = "changelog.removed-section"
+    const val PRELUDE = "changelog.prelude"
+    const val UNCATEGORIZED = "changelog.uncategorized"
+
+    private val LIST_ITEM = Regex("""\s{0,3}[-*+]\s+\S.*""")
 
     fun lint(text: String, previous: String? = null, previousTag: String? = null): List<ChangelogFinding> {
         val parsed = KeepAChangelog.parse(text)
         val findings = mutableListOf<ChangelogFinding>()
         checkTitle(parsed, findings)
+        checkPrelude(parsed, findings)
         checkUnreleased(parsed, findings)
         checkReleases(parsed, findings)
         checkCategories(parsed, findings)
+        checkUncategorized(parsed, findings)
         if (previous != null) checkRemoved(parsed, text, previous, previousTag ?: "the last tag", findings)
         return findings.sortedBy { it.line }
     }
@@ -42,6 +48,20 @@ object ChangelogLint {
             Severity.ERROR,
             "The changelog must start with the title \"${KeepAChangelog.TITLE}\".",
             "Make \"${KeepAChangelog.TITLE}\" the first line of CHANGELOG.md.",
+        )
+    }
+
+    private fun checkPrelude(parsed: ParsedChangelog, findings: MutableList<ChangelogFinding>) {
+        val title = parsed.firstContentLine?.takeIf { it.value.trimEnd() == KeepAChangelog.TITLE } ?: return
+        val end = parsed.sections.firstOrNull()?.line ?: (parsed.lines.size + 1)
+        val prelude = parsed.lines.subList(title.index, end - 1)
+        if (prelude.any { KeepAChangelog.FORMAT_URL in it }) return
+        findings += ChangelogFinding(
+            title.index,
+            PRELUDE,
+            Severity.ERROR,
+            "The changelog has no Keep a Changelog prelude between the title and the first section.",
+            "Add the prelude under the title: \"${KeepAChangelog.PRELUDE.replace("\n", " ")}\"",
         )
     }
 
@@ -161,6 +181,20 @@ object ChangelogLint {
                     "Use one of ${KeepAChangelog.CATEGORIES.joinToString(", ") { "### $it" }}.",
                 )
             }
+        }
+    }
+
+    private fun checkUncategorized(parsed: ParsedChangelog, findings: MutableList<ChangelogFinding>) {
+        for (section in parsed.sections) {
+            val entry = section.body.takeWhile { !ChangelogSection.CATEGORY.matches(it.value) }
+                .firstOrNull { LIST_ITEM.matches(it.value) } ?: continue
+            findings += ChangelogFinding(
+                entry.index,
+                UNCATEGORIZED,
+                Severity.ERROR,
+                "Entries of \"## ${section.heading}\" sit outside a ### category.",
+                "Put them under ${KeepAChangelog.CATEGORIES.joinToString(", ") { "### $it" }}, whichever fits each one.",
+            )
         }
     }
 
