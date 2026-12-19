@@ -124,4 +124,23 @@ class KotlinFormatTest {
         """.trimIndent() + "\n"
         assertEquals(source, format(source))
     }
+
+    @Test
+    fun `ktlint keeps class headers split by stonecutter comments on their lines`() {
+        val source = """
+            class Entrypoint
+            //? if fabric {
+                : ClientModInitializer
+            //?}
+            {
+                private class Draw
+                //? if >=1.21.10
+                    : PooledGeometry
+                {
+                    var frame = 0
+                }
+            }
+        """.trimIndent() + "\n"
+        assertEquals(source.lines().map(String::trim), format(source).lines().map(String::trim))
+    }
 }

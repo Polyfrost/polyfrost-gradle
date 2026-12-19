@@ -52,6 +52,8 @@ object KtlintSettings {
         "property-wrapping",
         "statement-wrapping",
         "wrapping",
+        "curly-spacing",
+        "colon-spacing",
     )
 
     val overrides: Map<String, String> = linkedMapOf(
