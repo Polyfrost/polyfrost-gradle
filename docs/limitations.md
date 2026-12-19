@@ -17,3 +17,23 @@
 - `.gitattributes` is skipped when adding it would renormalise tracked files. Run `git add --renormalize .` in its own commit first.
 - On Forge 1.20.1, mixins written in Kotlin get no refmap entries, so they fail in production. Write mixins in Java.
 - On Forge 1.20.1, the `api()` jar is not reobfuscated.
+- Polyfrost's reports, `buildAndCollect` and the Maven dry-run folder always use `build/` in the root project directory, even when the root project sets another build directory.
+
+## Isolated projects
+
+A mod can't turn on Gradle's [isolated projects](https://docs.gradle.org/current/userguide/isolated_projects.html) yet. polyfrost-gradle itself configures without violations and runs `build`, `check`, `polyCheck` and `polyFix` with it, as the functional tests do. Two plugins it applies still break every mod node:
+
+| Plugin | Versions checked | Violation | Source |
+|---|---|---|---|
+| loom-back-compat | 0.4.2, 0.4.3 | Fabric and Ornithe nodes read `Gradle.extensions` | `LoomCompatProjectExtension` in `LoomCompatPlugin.kt` looks up the deprecated settings selector with `project.gradle.extensions.findByType(...)` |
+| ModDevGradle | 2.0.149, 2.0.151 | NeoForge and Forge nodes read `Gradle.plugins` | `ModDevPlugin.java:33` and `LegacyForgeModDevPlugin.java:64` call `project.getGradle().getPlugins().hasPlugin(...)` to skip the repositories applied in settings |
+
+Stonecutter, Fabric Loom, Ploceus, Fletching Table, the Kotlin and Compose compiler plugins, Detekt, the Error Prone plugin, Spotless and the changelog plugin report nothing in `help`, `build` and `polyCheck`.
+
+These parts of polyfrost-gradle read other projects by design, so they still fail with isolated projects on. Run them with `-Dorg.gradle.isolated-projects=false`:
+
+- Any build with `releasePreflight`, which every upload depends on. It reads every upload task in the task graph to tell a live release from a dry run, and Gradle reports any read of the whole task graph from a project.
+- `tagRelease`, which runs after every project's upload tasks and checks how they ended.
+- Uploads from mod nodes. Their changelog comes from the root project's changelog plugin, and their GitHub upload joins the root's `publishGithub` through the mod-publish plugin's `github { parent(...) }`, which takes a task of another project (mod-publish-plugin 2.2.0 and 2.2.1 have no other way).
+- `org.polyfrost.release`, which sets up every project of the build from the root.
+- `org.polyfrost.quality` on subprojects of a root without a Polyfrost plugin, because the first of them adds `polyCheck` and the other root tasks to the root project. Apply `org.polyfrost.quality`, `org.polyfrost.release` or `org.polyfrost.mod.root` to the root as well.
