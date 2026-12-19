@@ -27,6 +27,15 @@ c	net/minecraft/unmapped/C_93396801$84289903	com/mojang/blaze3d/vertex/BufferBui
 c	net/minecraft/unmapped/C_93396801$C_25517371	com/mojang/blaze3d/vertex/BufferBuilder$State
 c	net/minecraft/unmapped/C_49122968	net/minecraft/ChatFormatting
 	m	(Ljava/lang/String;)Ljava/lang/String;	m_43649046	stripFormatting
+c	net/minecraft/unmapped/C_95807626	net/minecraft/CrashReport
+	m	(Ljava/lang/StringBuilder;)V	m_91061771	getDetails
+c	net/minecraft/unmapped/C_95807626$03000589	net/minecraft/CrashReport$03000589
+c	net/minecraft/unmapped/C_95807626$08961832	net/minecraft/CrashReport$08961832
+c	net/minecraft/unmapped/C_95807626$14936385	net/minecraft/CrashReport$14936385
+c	net/minecraft/unmapped/C_95807626$29061977	net/minecraft/CrashReport$29061977
+c	net/minecraft/unmapped/C_95807626$51057851	net/minecraft/CrashReport$51057851
+c	net/minecraft/unmapped/C_95807626$55197101	net/minecraft/CrashReport$55197101
+c	net/minecraft/unmapped/C_95807626$57478049	net/minecraft/CrashReport$57478049
 c	net/minecraft/unmapped/C_11429682	net/minecraft/Util
 	m	()Lnet/minecraft/unmapped/C_11429682$C_09602128;	m_28752873	getPlatform
 c	net/minecraft/unmapped/C_11429682$C_09602128	net/minecraft/Util$OS
@@ -106,6 +115,7 @@ c	net/minecraft/unmapped/C_63704535	net/minecraft/client/gui/screens/ChatScreen
 	f	Lnet/minecraft/unmapped/C_16178213;	f_48091600	input
 c	net/minecraft/unmapped/C_22481487	net/minecraft/client/gui/screens/ConfirmScreen
 	m	(I)V	m_92504564	setDelay
+c	net/minecraft/unmapped/C_19869088	net/minecraft/client/gui/screens/DisconnectedScreen
 c	net/minecraft/unmapped/C_67960412	net/minecraft/client/gui/screens/ReceivingLevelScreen
 c	net/minecraft/unmapped/C_85740840	net/minecraft/client/gui/screens/Screen
 	f	Lnet/minecraft/unmapped/C_23014920;	f_11884601	font
@@ -169,6 +179,8 @@ c	net/minecraft/unmapped/C_82920792	net/minecraft/client/renderer/texture/Textur
 	m	(Lnet/minecraft/unmapped/C_22168528;)Lnet/minecraft/unmapped/C_65241354;	m_17123242	getTexture
 	m	(Lnet/minecraft/unmapped/C_22168528;)V	m_85604610	release
 c	net/minecraft/unmapped/C_82920792$99496992	net/minecraft/client/renderer/texture/TextureManager$99496992
+c	net/minecraft/unmapped/C_38554624	net/minecraft/client/resources/language/I18n
+	m	(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	m_54126296	get
 c	net/minecraft/unmapped/C_75661129	net/minecraft/client/resources/sounds/AbstractSoundInstance
 c	net/minecraft/unmapped/C_18235233	net/minecraft/client/resources/sounds/AbstractTickableSoundInstance
 c	net/minecraft/unmapped/C_53396390	net/minecraft/client/resources/sounds/SoundInstance
