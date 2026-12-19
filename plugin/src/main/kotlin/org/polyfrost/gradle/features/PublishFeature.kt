@@ -229,6 +229,8 @@ object PublishFeature : Feature {
         val branchKey = PolyProperties.key(project, Release.BRANCH_PROPERTY)
         val mavenLogin = PolyProperties.of(project).let { "${it.key(PolyfrostMaven.USERNAME)} and ${it.key(PolyfrostMaven.TOKEN)}" }
         project.gradle.taskGraph.whenReady {
+            // reading other projects' tasks breaks isolated projects, so builds without a release don't
+            if (!hasTask(":${Release.PREFLIGHT_TASK}")) return@whenReady
             val uploads = allTasks.filterIsInstance<PublishModTask>()
             val maven = allTasks.filterIsInstance<PublishToMavenRepository>()
             val liveMaven = maven.any { it.repository?.url?.scheme?.let { s -> s != "file" } == true }
