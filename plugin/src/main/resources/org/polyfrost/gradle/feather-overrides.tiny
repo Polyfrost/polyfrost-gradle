@@ -51,9 +51,11 @@ c	net/minecraft/client/Minecraft	net/minecraft/client/Minecraft
 	f	Lnet/minecraft/unmapped/C_91543234;	f_32571834	currentServer
 	f	Lnet/minecraft/unmapped/C_23014920;	f_21497584	font
 	f	Ljava/io/File;	f_25803373	gameDirectory
+	f	Lnet/minecraft/unmapped/C_34267874;	f_17639899	gameMode
 	f	Lnet/minecraft/unmapped/C_24654288;	f_81460813	hitResult
 	f	Lnet/minecraft/unmapped/C_34399650;	f_26407825	level
 	f	Lnet/minecraft/unmapped/C_24384787;	f_48619021	levelRenderer
+	f	I	f_12143847	missTime
 	f	Lnet/minecraft/unmapped/C_16190149;	f_49464910	particleEngine
 	m	(Z)V	m_77225877	continueAttack
 	m	()Lnet/minecraft/unmapped/C_42232651;	m_67314413	getCameraEntity
@@ -65,6 +67,7 @@ c	net/minecraft/client/Minecraft	net/minecraft/client/Minecraft
 	m	()Z	m_10057689	hasSingleplayerServer
 	m	()Z	m_33616981	isSameThread
 	m	()Z	m_28306370	renderNames
+	m	(Lnet/minecraft/unmapped/C_42232651;)V	m_07664876	setCameraEntity
 	m	(Lnet/minecraft/unmapped/C_85740840;)V	m_52715402	setScreen
 	m	()V	m_16966855	startAttack
 	m	()V	m_61857590	startUseItem
@@ -120,7 +123,10 @@ c	net/minecraft/unmapped/C_63704535	net/minecraft/client/gui/screens/ChatScreen
 	f	Lnet/minecraft/unmapped/C_16178213;	f_48091600	input
 c	net/minecraft/unmapped/C_22481487	net/minecraft/client/gui/screens/ConfirmScreen
 	m	(I)V	m_92504564	setDelay
+c	net/minecraft/unmapped/C_43496149	net/minecraft/client/gui/screens/ConnectScreen
+c	net/minecraft/unmapped/C_43496149$04471202	net/minecraft/client/gui/screens/ConnectScreen$04471202
 c	net/minecraft/unmapped/C_19869088	net/minecraft/client/gui/screens/DisconnectedScreen
+c	net/minecraft/unmapped/C_55401126	net/minecraft/client/gui/screens/PauseScreen
 c	net/minecraft/unmapped/C_67960412	net/minecraft/client/gui/screens/ReceivingLevelScreen
 c	net/minecraft/unmapped/C_85740840	net/minecraft/client/gui/screens/Screen
 	f	Lnet/minecraft/unmapped/C_23014920;	f_11884601	font
@@ -129,6 +135,10 @@ c	net/minecraft/unmapped/C_85740840	net/minecraft/client/gui/screens/Screen
 	m	()Z	m_94022149	isPauseScreen
 c	net/minecraft/unmapped/C_95462098	net/minecraft/client/gui/screens/TitleScreen
 c	net/minecraft/unmapped/C_87711245	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
+c	net/minecraft/unmapped/C_84978437	net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen
+c	net/minecraft/unmapped/C_11317765	net/minecraft/client/gui/screens/multiplayer/ServerSelectionList
+c	net/minecraft/unmapped/C_88528069	net/minecraft/client/gui/screens/options/OptionsScreen
+c	net/minecraft/unmapped/C_88528069$90763435	net/minecraft/client/gui/screens/options/OptionsScreen$90763435
 c	net/minecraft/unmapped/C_36550219	net/minecraft/client/gui/screens/options/controls/KeyBindsList
 c	net/minecraft/unmapped/C_36550219$30975109	net/minecraft/client/gui/screens/options/controls/KeyBindsList$30975109
 c	net/minecraft/unmapped/C_36550219$C_91085921	net/minecraft/client/gui/screens/options/controls/KeyBindsList$CategoryEntry
@@ -136,6 +146,9 @@ c	net/minecraft/unmapped/C_36550219$C_66337664	net/minecraft/client/gui/screens/
 	f	Lnet/minecraft/unmapped/C_23708450;	f_04704659	key
 c	net/minecraft/unmapped/C_67645866	net/minecraft/client/gui/screens/options/controls/KeyBindsScreen
 	f	Lnet/minecraft/unmapped/C_23708450;	f_46607866	selectedKey
+c	net/minecraft/unmapped/C_90716798	net/minecraft/client/gui/screens/worldselection/CreateWorldScreen
+c	net/minecraft/unmapped/C_43588014	net/minecraft/client/gui/screens/worldselection/SelectWorldScreen
+c	net/minecraft/unmapped/C_43588014$C_96230020	net/minecraft/client/gui/screens/worldselection/SelectWorldScreen$WorldListWidget
 c	net/minecraft/unmapped/C_34399650	net/minecraft/client/multiplayer/ClientLevel
 	m	(III)V	m_05249945	animateTick
 c	net/minecraft/unmapped/C_34399650$02347192	net/minecraft/client/multiplayer/ClientLevel$02347192
@@ -151,6 +164,7 @@ c	net/minecraft/unmapped/C_88014908$10912577$95801570$70204262	net/minecraft/cli
 c	net/minecraft/unmapped/C_88014908$15286122	net/minecraft/client/multiplayer/ClientPacketListener$15286122
 c	net/minecraft/unmapped/C_88014908$69828781	net/minecraft/client/multiplayer/ClientPacketListener$69828781
 c	net/minecraft/unmapped/C_88014908$77147747	net/minecraft/client/multiplayer/ClientPacketListener$77147747
+c	net/minecraft/unmapped/C_34267874	net/minecraft/client/multiplayer/MultiPlayerGameMode
 c	net/minecraft/unmapped/C_97147141	net/minecraft/client/multiplayer/PlayerInfo
 	m	()Lnet/minecraft/unmapped/C_95231345;	m_93267006	getTabListDisplayName
 c	net/minecraft/unmapped/C_97147141$33495983	net/minecraft/client/multiplayer/PlayerInfo$33495983
@@ -166,9 +180,11 @@ c	net/minecraft/unmapped/C_16190149$65390994	net/minecraft/client/particle/Parti
 c	net/minecraft/unmapped/C_16190149$72565295	net/minecraft/client/particle/ParticleEngine$72565295
 c	net/minecraft/unmapped/C_60676429	net/minecraft/client/particle/TrackingEmitter
 	f	Lnet/minecraft/unmapped/C_42232651;	f_73837447	entity
+c	net/minecraft/unmapped/C_23527099	net/minecraft/client/player/AbstractClientPlayer
 c	net/minecraft/unmapped/C_08381405	net/minecraft/client/player/KeyboardInput
 c	net/minecraft/unmapped/C_57778754	net/minecraft/client/player/LocalPlayer
 	f	I	f_61582337	sprintTriggerTime
+c	net/minecraft/unmapped/C_54810664	net/minecraft/client/player/RemotePlayer
 c	net/minecraft/unmapped/C_03140863	net/minecraft/client/renderer/GameRenderer
 c	net/minecraft/unmapped/C_03140863$01297707	net/minecraft/client/renderer/GameRenderer$01297707
 c	net/minecraft/unmapped/C_03140863$04606502	net/minecraft/client/renderer/GameRenderer$04606502
@@ -219,16 +235,24 @@ c	net/minecraft/unmapped/C_95503740$86087158	net/minecraft/client/sounds/SoundMa
 c	net/minecraft/unmapped/C_32594356	net/minecraft/core/BlockPos
 	m	()Lnet/minecraft/unmapped/C_32594356;	m_61542932	above
 	m	(I)Lnet/minecraft/unmapped/C_32594356;	m_64154259	above
+	m	()Lnet/minecraft/unmapped/C_32594356;	m_23145905	below
+	m	(I)Lnet/minecraft/unmapped/C_32594356;	m_95494876	below
 c	net/minecraft/unmapped/C_32594356$15871338	net/minecraft/core/BlockPos$15871338
 c	net/minecraft/unmapped/C_32594356$15871338$62238112	net/minecraft/core/BlockPos$15871338$62238112
 c	net/minecraft/unmapped/C_32594356$41112112	net/minecraft/core/BlockPos$41112112
 c	net/minecraft/unmapped/C_32594356$41112112$42484214	net/minecraft/core/BlockPos$41112112$42484214
-c	net/minecraft/unmapped/C_32594356$C_55814880	net/minecraft/core/BlockPos$Mutable
+c	net/minecraft/unmapped/C_32594356$C_55814880	net/minecraft/core/BlockPos$MutableBlockPos
 c	net/minecraft/unmapped/C_28786548	net/minecraft/core/Direction
 c	net/minecraft/unmapped/C_28786548$32116706	net/minecraft/core/Direction$32116706
 c	net/minecraft/unmapped/C_28786548$C_08529626	net/minecraft/core/Direction$Axis
 c	net/minecraft/unmapped/C_28786548$C_48985481	net/minecraft/core/Direction$AxisDirection
 c	net/minecraft/unmapped/C_28786548$C_48670619	net/minecraft/core/Direction$Plane
+c	net/minecraft/unmapped/C_74087615	net/minecraft/nbt/CompoundTag
+c	net/minecraft/unmapped/C_74087615$65511822	net/minecraft/nbt/CompoundTag$65511822
+c	net/minecraft/unmapped/C_74087615$78752861	net/minecraft/nbt/CompoundTag$78752861
+c	net/minecraft/unmapped/C_79370641	net/minecraft/nbt/ListTag
+c	net/minecraft/unmapped/C_97075175	net/minecraft/nbt/Tag
+c	net/minecraft/unmapped/C_97075175$C_05498849	net/minecraft/nbt/Tag$Number
 c	net/minecraft/unmapped/C_63482794	net/minecraft/network/chat/ClickEvent
 c	net/minecraft/unmapped/C_63482794$C_03200280	net/minecraft/network/chat/ClickEvent$Action
 c	net/minecraft/unmapped/C_95231345	net/minecraft/network/chat/Component
@@ -274,6 +298,8 @@ c	net/minecraft/unmapped/C_70668269	net/minecraft/server/level/ServerLevel
 	m	()Z	m_33616981	isSameThread
 c	net/minecraft/unmapped/C_70668269$47142767	net/minecraft/server/level/ServerLevel$47142767
 c	net/minecraft/unmapped/C_70668269$C_54784176	net/minecraft/server/level/ServerLevel$BlockEventQueue
+c	net/minecraft/unmapped/C_49202226	net/minecraft/server/level/ServerPlayer
+	f	Lnet/minecraft/unmapped/C_99660737;	f_70275341	connection
 c	net/minecraft/unmapped/C_28706180	net/minecraft/sounds/SoundSource
 c	net/minecraft/unmapped/C_45510667	net/minecraft/util/Mth
 c	net/minecraft/unmapped/C_05113611	net/minecraft/util/thread/BlockableEventLoop
@@ -297,6 +323,8 @@ c	net/minecraft/unmapped/C_42232651	net/minecraft/world/entity/Entity
 	m	()Lnet/minecraft/unmapped/C_82690114;	m_41837471	getBoundingBox
 	m	()I	m_27036738	getId
 	m	(F)Lnet/minecraft/unmapped/C_94584382;	m_95361306	getViewVector
+	m	(I)V	m_16450697	setId
+	m	(DDD)V	m_70517412	setPos
 	m	(D)Z	m_42189360	shouldRenderAtSqrDistance
 c	net/minecraft/unmapped/C_42232651$11464474	net/minecraft/world/entity/Entity$11464474
 c	net/minecraft/unmapped/C_42232651$60358241	net/minecraft/world/entity/Entity$60358241
@@ -306,6 +334,7 @@ c	net/minecraft/unmapped/C_96168960	net/minecraft/world/entity/ExperienceOrb
 c	net/minecraft/unmapped/C_74425583	net/minecraft/world/entity/LivingEntity
 	f	I	f_74213954	deathTime
 	f	I	f_51635995	hurtTime
+	f	F	f_28781883	yHeadRotO
 	m	()V	m_11642923	aiStep
 	m	()F	m_25185826	getAbsorptionAmount
 	m	()Ljava/util/Collection;	m_90679760	getActiveEffects
@@ -377,6 +406,8 @@ c	net/minecraft/unmapped/C_88708284	net/minecraft/world/item/ItemStack
 	m	()Z	m_07959487	isEnchanted
 c	net/minecraft/unmapped/C_97448347	net/minecraft/world/item/Items
 c	net/minecraft/unmapped/C_92086655	net/minecraft/world/item/PotionItem
+c	net/minecraft/unmapped/C_46108969	net/minecraft/world/level/BlockGetter
+c	net/minecraft/unmapped/C_97313606	net/minecraft/world/level/ChunkPos
 c	net/minecraft/unmapped/C_06007608$C_36868821	net/minecraft/world/level/GameType
 	m	(Lnet/minecraft/unmapped/C_81721916;)V	m_88990945	updatePlayerAbilities
 c	net/minecraft/unmapped/C_64041439	net/minecraft/world/level/Level
@@ -389,6 +420,7 @@ c	net/minecraft/unmapped/C_64041439$34853221	net/minecraft/world/level/Level$348
 c	net/minecraft/unmapped/C_64041439$74853010	net/minecraft/world/level/Level$74853010
 c	net/minecraft/unmapped/C_64041439$76511190	net/minecraft/world/level/Level$76511190
 c	net/minecraft/unmapped/C_64041439$81161911	net/minecraft/world/level/Level$81161911
+c	net/minecraft/unmapped/C_92766678	net/minecraft/world/level/LightLayer
 c	net/minecraft/unmapped/C_28105876	net/minecraft/world/level/biome/Biome
 	m	()Z	m_07177229	hasPrecipitation
 c	net/minecraft/unmapped/C_28105876$66140867	net/minecraft/world/level/biome/Biome$66140867
@@ -410,6 +442,18 @@ c	net/minecraft/unmapped/C_53524147	net/minecraft/world/level/block/Blocks
 c	net/minecraft/unmapped/C_55673389	net/minecraft/world/level/block/SignBlock
 c	net/minecraft/unmapped/C_67691656	net/minecraft/world/level/block/VineBlock
 c	net/minecraft/unmapped/C_67691656$25376306	net/minecraft/world/level/block/VineBlock$25376306
+c	net/minecraft/unmapped/C_40735137	net/minecraft/world/level/block/entity/BlockEntity
+c	net/minecraft/unmapped/C_40735137$42200068	net/minecraft/world/level/block/entity/BlockEntity$42200068
+c	net/minecraft/unmapped/C_40735137$65222206	net/minecraft/world/level/block/entity/BlockEntity$65222206
+c	net/minecraft/unmapped/C_40735137$76813643	net/minecraft/world/level/block/entity/BlockEntity$76813643
+c	net/minecraft/unmapped/C_15815210	net/minecraft/world/level/block/state/BlockState
+c	net/minecraft/unmapped/C_66617355	net/minecraft/world/level/chunk/DataLayer
+c	net/minecraft/unmapped/C_14917579	net/minecraft/world/level/chunk/LevelChunk
+c	net/minecraft/unmapped/C_14917579$36763599	net/minecraft/world/level/chunk/LevelChunk$36763599
+c	net/minecraft/unmapped/C_14917579$41630866	net/minecraft/world/level/chunk/LevelChunk$41630866
+c	net/minecraft/unmapped/C_14917579$56180208	net/minecraft/world/level/chunk/LevelChunk$56180208
+c	net/minecraft/unmapped/C_14917579$C_41777539	net/minecraft/world/level/chunk/LevelChunk$BlockEntityCreationType
+c	net/minecraft/unmapped/C_56057114	net/minecraft/world/level/chunk/LevelChunkSection
 c	net/minecraft/unmapped/C_64676926	net/minecraft/world/level/storage/LevelData
 	m	()J	m_04335648	getDayTime
 c	net/minecraft/unmapped/C_64676926$18062868	net/minecraft/world/level/storage/LevelData$18062868
