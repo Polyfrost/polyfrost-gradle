@@ -175,6 +175,7 @@ c	net/minecraft/unmapped/C_03140863$04606502	net/minecraft/client/renderer/GameR
 c	net/minecraft/unmapped/C_03140863$41283809	net/minecraft/client/renderer/GameRenderer$41283809
 c	net/minecraft/unmapped/C_03140863$99874091	net/minecraft/client/renderer/GameRenderer$99874091
 c	net/minecraft/unmapped/C_24384787	net/minecraft/client/renderer/LevelRenderer
+	m	()V	m_12518137	allChanged
 c	net/minecraft/unmapped/C_24384787$01582041	net/minecraft/client/renderer/LevelRenderer$01582041
 c	net/minecraft/unmapped/C_24384787$63976075	net/minecraft/client/renderer/LevelRenderer$63976075
 c	net/minecraft/unmapped/C_24384787$C_93136483	net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo
