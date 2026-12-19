@@ -1,4 +1,4 @@
-deps.oneconfig = "1.9.5"
+deps.oneconfig = "1.12.1"
 deps.junit = "6.1.3"
 deps.errorprone = "2.53.0"
 deps.compose_rules = "0.6.10"
@@ -7,10 +7,10 @@ deps.mixin = "0.8.7"
 deps.mixinconstraints = "1.2.0"
 
 [fabric]
-deps.fabric_loader = "0.19.3"
+deps.fabric_loader = "0.19.5"
 
 [ornithe]
-deps.fabric_loader = "0.19.3"
+deps.fabric_loader = "0.19.5"
 
 [neoforge]
 
@@ -37,33 +37,33 @@ deps.kotlinforforge_kotlin = "2.4.21"
 ["1.21.1"]
 mod.mc_compat = "1.21.1"
 mod.mc_releases = ["1.21.1"]
-deps.fabric_api = "0.116.15+1.21.1"
+deps.fabric_api = "0.116.19+1.21.1"
 deps.neoforge = "21.1.268"
 
 ["1.21.11"]
 mod.mc_compat = "1.21.11"
 mod.mc_releases = ["1.21.11"]
-deps.fabric_api = "0.141.6+1.21.11"
+deps.fabric_api = "0.141.7+1.21.11"
 
 ["26.1"]
 mod.mc_compat = "~26.1"
 mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]
-deps.fabric_api = "0.155.2+26.1.2"
+deps.fabric_api = "0.155.5+26.1.2"
 
 ["26.2"]
 mod.mc_compat = "~26.2"
 mod.mc_releases = ["26.2"]
-deps.fabric_api = "0.157.0+26.2"
+deps.fabric_api = "0.161.2+26.2"
 
 ["26.3"]
 mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
-deps.fabric_api = "0.160.3+26.3"
+deps.fabric_api = "0.170.0+26.3"
 
 ["26.4"]
 mod.mc_compat = "~26.4"
 mod.mc_releases = ["26.4", "26.4.1"]
-deps.fabric_api = "0.169.4+26.4"
+deps.fabric_api = "0.170.0+26.4.1"
 deps.fabric_loader = "0.20.1"
 
 ["1.21.1-neoforge"]

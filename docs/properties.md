@@ -23,7 +23,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 
 | Key | Scope | Value |
 |---|---|---|
-| `deps.oneconfig` | global | `1.9.5` |
+| `deps.oneconfig` | global | `1.12.1` |
 | `deps.junit` | global | `6.1.3` |
 | `deps.errorprone` | global | `2.53.0` |
 | `deps.compose_rules` | global | `0.6.10` |
@@ -31,7 +31,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.mixin` | global | `0.8.7`, the Mixin annotation processor for Forge 1.20.1 |
 | `deps.mixinconstraints` | global | `1.2.0` |
 | `deps.mcp_config`, `mod.pack_format` | `1.20.1` | `1.20.1-20230612.114412`, `15` |
-| `deps.fabric_loader` | `fabric`, `ornithe`; `26.4` | `0.19.3`; `0.20.1` on 26.4 |
+| `deps.fabric_loader` | `fabric`, `ornithe`; `26.4` | `0.19.5`; `0.20.1` on 26.4 |
 | `deps.neoforge` | 1.21.1 | `21.1.268` |
 | `deps.forge` | 1.20.1 | `47.4.29` |
 | `deps.kotlinforforge` | `1.21.1-neoforge` and `1.20.1-forge` | `5.13.0` on NeoForge 1.21.1, `4.13.0` on Forge 1.20.1 |
@@ -40,7 +40,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.osl_entrypoints` | `1.8.9` | `0.6.1+mc13w16a-mc1.14.4` |
 | `mod.mc_compat` | each version | e.g. `~26.4`, `1.21.11` |
 | `mod.mc_releases` | each version | e.g. `["26.1", "26.1.1", "26.1.2"]` |
-| `deps.fabric_api` | each Fabric version | e.g. `0.169.4+26.4` |
+| `deps.fabric_api` | each Fabric version | e.g. `0.170.0+26.4.1` |
 
 ## Keys the plugin reads
 
