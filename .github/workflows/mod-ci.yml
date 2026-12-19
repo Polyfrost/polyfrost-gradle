@@ -141,11 +141,11 @@ jobs:
             !versions/${{ matrix.node }}/build/libs/*-dev.jar
           if-no-files-found: error
 
-      - name: Install xvfb
+      - name: Install xvfb and EGL
         if: env.SMOKE == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb
+          sudo apt-get install -y xvfb libegl1 libegl-mesa0
 
       - name: Production smoke test
         if: env.SMOKE == 'true'
