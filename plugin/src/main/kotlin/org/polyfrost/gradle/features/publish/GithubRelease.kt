@@ -13,7 +13,6 @@ object GithubRelease {
     const val TASK = "publishGithub"
     private const val PLACEHOLDER_REPOSITORY = "dry-run/dry-run"
     private const val NO_CHANGELOG = "No changelog provided."
-    private const val ORIGIN_CACHE = "polyfrost.githubOrigin"
     private val REMOTE = Regex("""^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/]([^/]+)/([^/]+?)(?:\.git)?/?$""", RegexOption.IGNORE_CASE)
 
     fun repositoryFrom(url: String): String? {
@@ -23,18 +22,20 @@ object GithubRelease {
         return "$owner/$repo"
     }
 
-    fun originRepository(project: Project): String? {
-        val root = project.rootProject
-        val extra = root.extensions.extraProperties
-        if (extra.has(ORIGIN_CACHE)) return extra.get(ORIGIN_CACHE) as String?
-        val url = try {
-            Git(root.rootDir).outputOrNull("remote", "get-url", "origin")
+    fun originRepository(project: Project): String? = git(project, "remote", "get-url", "origin")?.let(::repositoryFrom)
+
+    // providers.exec keeps git a configuration cache input instead of an untracked process
+    private fun git(project: Project, vararg args: String): String? {
+        val result = project.providers.exec {
+            commandLine(listOf("git", "-c", "core.quotepath=false") + args)
+            workingDir(project.rootDir)
+            isIgnoreExitValue = true
+        }
+        return try {
+            result.standardOutput.asText.get().trim().takeIf { result.result.get().exitValue == 0 }
         } catch (e: GradleException) {
             null
         }
-        val repository = url?.let(::repositoryFrom)
-        extra.set(ORIGIN_CACHE, repository)
-        return repository
     }
 
     fun isUpload(task: Task): Boolean = task is PublishModTask && task.platform is Github
@@ -49,7 +50,6 @@ object GithubRelease {
         root.pluginManager.apply(MppPlugin::class.java)
         val mpp = root.extensions.getByType(ModPublishExtension::class.java)
         mpp.dryRun.set(targets.dryRun)
-        val dir = root.rootDir
         mpp.github {
             version.set(root.provider { releaseVersion() })
             displayName.set(root.provider { "${releaseName()} ${releaseVersion()}" })
@@ -65,7 +65,7 @@ object GithubRelease {
             )
             accessToken.set(if (targets.dryRun) "" else targets.github.token.orEmpty())
             repository.set(targets.github.projectId ?: PLACEHOLDER_REPOSITORY)
-            commitish.set(root.provider { Git(dir).commitOf("HEAD") ?: "HEAD" })
+            commitish.set(root.provider { git(root, "rev-parse", "-q", "--verify", "HEAD^{commit}") ?: "HEAD" })
             tagName.set(root.provider { Release.tagName(releaseVersion()) })
             allowEmptyFiles.set(true)
         }

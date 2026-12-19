@@ -225,7 +225,8 @@ object PublishFeature : Feature {
         val allUploadsDry = project.objects.property(Boolean::class.javaObjectType).convention(false)
         val localMaven = project.objects.listProperty(String::class.java)
         val dryRunDir = project.rootProject.layout.buildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).get().asFile.toPath().normalize()
-        val polyProperties = PolyProperties.of(project)
+        // only the namespace, so the task action does not capture the project
+        val polyProperties = PolyProperties(PolyProperties.of(project).namespace, { null })
         val branchKey = PolyProperties.key(project, Release.BRANCH_PROPERTY)
         val mavenLogin = PolyProperties.of(project).let { "${it.key(PolyfrostMaven.USERNAME)} and ${it.key(PolyfrostMaven.TOKEN)}" }
         project.gradle.taskGraph.whenReady {
