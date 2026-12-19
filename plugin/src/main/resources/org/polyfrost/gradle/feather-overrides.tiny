@@ -88,6 +88,7 @@ c	net/minecraft/unmapped/C_51094326	net/minecraft/client/gui/components/ChatComp
 	f	Ljava/util/List;	f_59243976	allMessages
 	f	I	f_01826520	chatScrollbarPos
 	m	(Ljava/lang/String;)V	m_23422763	addRecentChat
+	m	()V	m_41669221	clearMessages
 	m	()I	m_81289727	getLinesPerPage
 	m	()F	m_22474860	getScale
 	m	()V	m_27568887	rescaleChat
@@ -103,9 +104,12 @@ c	net/minecraft/unmapped/C_16178213	net/minecraft/client/gui/components/EditBox
 	m	(Ljava/lang/String;)V	m_31911570	setValue
 c	net/minecraft/unmapped/C_63704535	net/minecraft/client/gui/screens/ChatScreen
 	f	Lnet/minecraft/unmapped/C_16178213;	f_48091600	input
+c	net/minecraft/unmapped/C_22481487	net/minecraft/client/gui/screens/ConfirmScreen
+	m	(I)V	m_92504564	setDelay
 c	net/minecraft/unmapped/C_67960412	net/minecraft/client/gui/screens/ReceivingLevelScreen
 c	net/minecraft/unmapped/C_85740840	net/minecraft/client/gui/screens/Screen
 	f	Lnet/minecraft/unmapped/C_23014920;	f_11884601	font
+	m	()Z	m_74343108	hasControlDown
 	m	()Z	m_31868779	hasShiftDown
 	m	()Z	m_94022149	isPauseScreen
 c	net/minecraft/unmapped/C_95462098	net/minecraft/client/gui/screens/TitleScreen
