@@ -190,27 +190,25 @@ object PublishFeature : Feature {
         GithubRelease.registerParent(project, Release.targets(project, lookup), { Release.modVersion(project) }) {
             lookup("mod.name") ?: lookup("mod.id") ?: project.name
         }
+        // the settings plugin gates the other projects
         gateMavenPublishing(project)
     }
 
-    fun gateMavenPublishing(root: Project) {
+    fun gateMavenPublishing(publisher: Project) {
         val preflight = ":${Release.PREFLIGHT_TASK}"
-        root.allprojects {
-            val publisher = this
-            val forcedDryRun = publisher.provider { Release.flag(publisher, PublishTargets.DRY_RUN_PROPERTY) }
-            val dryRunKey = PolyProperties.key(publisher, PublishTargets.DRY_RUN_PROPERTY)
-            publisher.tasks.withType(PublishToMavenRepository::class.java).configureEach {
-                val task = this
-                val repositoryUrl = publisher.provider { task.repository?.url?.toString() }
-                dependsOn(preflight)
-                doFirst {
-                    val url = repositoryUrl.orNull?.let(::URI)
-                    if (forcedDryRun.get() && url?.scheme != "file") {
-                        throw GradleException(
-                            "-P$dryRunKey=true is set, but ${task.path} would publish to $url. " +
-                                "Point that repository at a local folder on a dry run, or drop the property to publish.",
-                        )
-                    }
+        val forcedDryRun = publisher.provider { Release.flag(publisher, PublishTargets.DRY_RUN_PROPERTY) }
+        val dryRunKey = PolyProperties.key(publisher, PublishTargets.DRY_RUN_PROPERTY)
+        publisher.tasks.withType(PublishToMavenRepository::class.java).configureEach {
+            val task = this
+            val repositoryUrl = publisher.provider { task.repository?.url?.toString() }
+            dependsOn(preflight)
+            doFirst {
+                val url = repositoryUrl.orNull?.let(::URI)
+                if (forcedDryRun.get() && url?.scheme != "file") {
+                    throw GradleException(
+                        "-P$dryRunKey=true is set, but ${task.path} would publish to $url. " +
+                            "Point that repository at a local folder on a dry run, or drop the property to publish.",
+                    )
                 }
             }
         }

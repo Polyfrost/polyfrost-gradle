@@ -5,6 +5,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.initialization.Settings
+import org.polyfrost.gradle.features.PublishFeature
 
 class PolyfrostSettingsPlugin : Plugin<Settings> {
     override fun apply(settings: Settings) {
@@ -14,6 +15,10 @@ class PolyfrostSettingsPlugin : Plugin<Settings> {
         settings.gradle.beforeProject {
             rejectPinnedLoom(this)
             afterEvaluate { rejectPinnedLoom(this) }
+        }
+        settings.gradle.lifecycle.beforeProject {
+            // empty for the root project itself, whose publish tasks org.polyfrost.mod.root gates
+            if (PolyfrostRootPlugin.ID in BuildState.of(this).rootPlugins) PublishFeature.gateMavenPublishing(this)
         }
         settings.pluginManager.apply(LOOM_BACK_COMPAT)
         settings.pluginManager.apply(FOOJAY)
