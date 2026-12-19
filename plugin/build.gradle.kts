@@ -26,7 +26,7 @@ dependencies {
     implementation("me.modmuss50:mod-publish-plugin:2.2.0")
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     implementation("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")
-    implementation("dev.detekt:detekt-gradle-plugin:2.0.0-alpha.7")
+    implementation("dev.detekt:detekt-gradle-plugin:2.0.0-alpha.8")
     implementation("net.ltgt.gradle:gradle-errorprone-plugin:5.2.0")
     implementation("com.diffplug.spotless:spotless-plugin-gradle:8.11.0")
     implementation("org.jetbrains.intellij.plugins:gradle-changelog-plugin:2.5.0")

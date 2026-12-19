@@ -26,7 +26,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.oneconfig` | global | `1.12.1` |
 | `deps.junit` | global | `6.1.3` |
 | `deps.errorprone` | global | `2.53.0` |
-| `deps.compose_rules` | global | `0.6.10` |
+| `deps.compose_rules` | global | `0.7.0` |
 | `deps.mixinextras` | global | `0.5.5` |
 | `deps.mixin` | global | `0.8.7`, the Mixin annotation processor for Forge 1.20.1 |
 | `deps.mixinconstraints` | global | `1.2.0` |
