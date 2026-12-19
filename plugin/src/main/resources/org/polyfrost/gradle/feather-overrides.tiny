@@ -54,6 +54,7 @@ c	net/minecraft/client/Minecraft	net/minecraft/client/Minecraft
 	f	Lnet/minecraft/unmapped/C_24654288;	f_81460813	hitResult
 	f	Lnet/minecraft/unmapped/C_34399650;	f_26407825	level
 	f	Lnet/minecraft/unmapped/C_24384787;	f_48619021	levelRenderer
+	f	Lnet/minecraft/unmapped/C_16190149;	f_49464910	particleEngine
 	m	(Z)V	m_77225877	continueAttack
 	m	()Lnet/minecraft/unmapped/C_42232651;	m_67314413	getCameraEntity
 	m	()Lnet/minecraft/unmapped/C_88014908;	m_55181026	getConnection
@@ -156,6 +157,15 @@ c	net/minecraft/unmapped/C_97147141$33495983	net/minecraft/client/multiplayer/Pl
 c	net/minecraft/unmapped/C_97147141$71417623	net/minecraft/client/multiplayer/PlayerInfo$71417623
 c	net/minecraft/unmapped/C_91543234	net/minecraft/client/multiplayer/ServerData
 c	net/minecraft/unmapped/C_91543234$C_10009344	net/minecraft/client/multiplayer/ServerData$ResourcePackStatus
+c	net/minecraft/unmapped/C_47540058	net/minecraft/client/particle/Particle
+c	net/minecraft/unmapped/C_16190149	net/minecraft/client/particle/ParticleEngine
+	m	(Lnet/minecraft/unmapped/C_42232651;Lnet/minecraft/unmapped/C_53395757;)V	m_71848545	createTrackingEmitter
+c	net/minecraft/unmapped/C_16190149$12807494	net/minecraft/client/particle/ParticleEngine$12807494
+c	net/minecraft/unmapped/C_16190149$36396360	net/minecraft/client/particle/ParticleEngine$36396360
+c	net/minecraft/unmapped/C_16190149$65390994	net/minecraft/client/particle/ParticleEngine$65390994
+c	net/minecraft/unmapped/C_16190149$72565295	net/minecraft/client/particle/ParticleEngine$72565295
+c	net/minecraft/unmapped/C_60676429	net/minecraft/client/particle/TrackingEmitter
+	f	Lnet/minecraft/unmapped/C_42232651;	f_73837447	entity
 c	net/minecraft/unmapped/C_08381405	net/minecraft/client/player/KeyboardInput
 c	net/minecraft/unmapped/C_57778754	net/minecraft/client/player/LocalPlayer
 	f	I	f_61582337	sprintTriggerTime
@@ -363,6 +373,7 @@ c	net/minecraft/unmapped/C_88708284	net/minecraft/world/item/ItemStack
 	m	()Ljava/lang/String;	m_33380262	getLegacyHoverName
 	m	()I	m_02549920	getMaxStackSize
 	m	()Z	m_47232453	isDamageableItem
+	m	()Z	m_07959487	isEnchanted
 c	net/minecraft/unmapped/C_97448347	net/minecraft/world/item/Items
 c	net/minecraft/unmapped/C_92086655	net/minecraft/world/item/PotionItem
 c	net/minecraft/unmapped/C_06007608$C_36868821	net/minecraft/world/level/GameType
