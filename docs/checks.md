@@ -68,6 +68,7 @@ kotlinc gets `allWarningsAsErrors` (unless turned off, rule `quality.kotlinc-wer
 |---|---|---|
 | `> 1.8.9` | `-Xwarning-level=USELESS_ELVIS:disabled` | Modern jars mark fields like `Minecraft.options` non-null; 1.8.9 has platform types, so shared null fallbacks warn only on modern nodes. |
 | `> 1.8.9` | `-Xwarning-level=SENSELESS_COMPARISON:disabled` | Same cause, for shared null checks. |
+| `> 1.8.9` | `-Xwarning-level=UNNECESSARY_SAFE_CALL:disabled` | Same cause, for shared safe calls. |
 
 Detekt is applied with Kotlin (rule `quality.detekt`).
 

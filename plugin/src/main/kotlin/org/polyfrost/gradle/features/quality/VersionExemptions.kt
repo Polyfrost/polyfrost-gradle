@@ -18,6 +18,11 @@ object VersionExemptions {
             "SENSELESS_COMPARISON",
             "Same cause as USELESS_ELVIS: shared null checks against fields that only modern Minecraft marks as non-null.",
         ),
+        VersionExemption(
+            "> 1.8.9",
+            "UNNECESSARY_SAFE_CALL",
+            "Same cause as USELESS_ELVIS: shared safe calls on fields that only modern Minecraft marks as non-null.",
+        ),
     )
 
     fun javacArgs(eval: (String) -> Boolean): List<String> =

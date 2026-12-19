@@ -19,7 +19,11 @@ class VersionExemptionsTest {
     fun `nullability warnings stay warnings only on modern nodes`() {
         assertEquals(emptyList<String>(), VersionExemptions.kotlinArgs(legacy))
         assertEquals(
-            listOf("-Xwarning-level=USELESS_ELVIS:disabled", "-Xwarning-level=SENSELESS_COMPARISON:disabled"),
+            listOf(
+                "-Xwarning-level=USELESS_ELVIS:disabled",
+                "-Xwarning-level=SENSELESS_COMPARISON:disabled",
+                "-Xwarning-level=UNNECESSARY_SAFE_CALL:disabled",
+            ),
             VersionExemptions.kotlinArgs(modern),
         )
     }
