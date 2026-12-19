@@ -128,6 +128,8 @@ publish.curseforge = "1147262"
 org.gradle.jvmargs=-Xmx4G -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED
 org.gradle.parallel=true
 org.gradle.caching=true
+org.gradle.configuration-cache=true
+org.gradle.kotlin.dsl.allWarningsAsErrors=true
 detekt.use.worker.api=true
 org.gradle.mirror.maven.settings=true
 ```
@@ -137,6 +139,7 @@ org.gradle.mirror.maven.settings=true
 - `detekt.use.worker.api=true` runs Detekt in its own process. Inside the daemon it keeps its memory and holds jars open, so `clean` fails on Windows.
 - `org.gradle.mirror.maven.settings=true` makes Gradle use the Maven mirrors in `~/.m2/settings.xml`. The CI workflows set up a Maven Central mirror there.
 - `org.gradle.caching=true` lets a clean build, or another worktree of the same mod, reuse compile and test outputs.
+- `org.gradle.configuration-cache=true` skips configuration when nothing changed, and `org.gradle.kotlin.dsl.allWarningsAsErrors=true` fails on build script warnings, as the sources already do.
 - `org.polyfrost.mod.root` warns (rule `core.daemon-args`) when the flags, the Detekt line or the mirror line are missing, and prints the lines to add. Run `./gradlew --stop` once after changing `org.gradle.jvmargs`.
 - Each node's `test` boots Minecraft in its own JVM. At most two test JVMs run at once, so a full build doesn't start one per node.
 
