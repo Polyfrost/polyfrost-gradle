@@ -32,7 +32,7 @@ Two more things depend on the environment, and `-Ppolyfrost.allNodes` does not c
 |---|---|---|
 | `build/polyfrost/summary.txt` | `polyCheckReport` | One line per problem: `path:line: [tool:rule] message -> fix`, then a count. |
 | `build/polyfrost/polyfrost.sarif` | `polyCheckReport` | Merged SARIF 2.1.0 of the plugin's own problems, the Spotless differences and Detekt. |
-| `build/polyfrost/problems/<scope>/<task>.json` | `editorconfigCheck`, the validation tasks, `changelogLint`, `changelogRequireEntry`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostUnusedImports`, `polyfrostForgePackages` | Problem lists the report reads. `<scope>` is `source`, a node name, or a subproject path with `:` written as `.` for the standalone quality plugin. |
+| `build/polyfrost/problems/<scope>/<task>.json` | `editorconfigCheck`, the validation tasks, `changelogLint`, `changelogRequireEntry`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostUnusedImports`, `polyfrostForgePackages`, `checkIntegrations` | Problem lists the report reads. `<scope>` is `source`, a node name, or a subproject path with `:` written as `.` for the standalone quality plugin. |
 | `build/polyfrost/sarif/<scope>/<task>.sarif` | Detekt | SARIF the report merges. |
 | `build/polyfrost/problem-matcher.json` | `writeProblemMatcher` | GitHub problem matcher for javac, Error Prone and kotlinc output. |
 | `build/polyfrost/wildcard-imports.txt` | `polyfrostWildcardImports` | Findings. |

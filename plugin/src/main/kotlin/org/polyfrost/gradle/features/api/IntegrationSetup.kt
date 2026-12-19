@@ -6,9 +6,11 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Dependency
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -18,6 +20,9 @@ import org.polyfrost.gradle.CheckTier
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyCheck
 import org.polyfrost.gradle.PolyfrostExtension
+import org.polyfrost.gradle.Severity
+import org.polyfrost.gradle.features.lifecycle.Problem
+import org.polyfrost.gradle.features.lifecycle.ProblemReports
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
 
 object IntegrationSetup {
@@ -38,6 +43,7 @@ object IntegrationSetup {
             description = "Checks that fabric.mod.json lists required integrations under depends and keeps optional ones out of it."
             integrations.set(ext.integrations)
             this.modJson.from(modJson)
+            problems.set(PolyCheck.problemsFile(project, CHECK_TASK))
             dependsOn("processResources")
         }
         project.tasks.named("check") { dependsOn(check) }
@@ -51,7 +57,7 @@ object IntegrationSetup {
     }
 }
 
-@DisableCachingByDefault(because = "It has no outputs to cache.")
+@DisableCachingByDefault(because = "The check reads one small file.")
 abstract class CheckIntegrationsTask : DefaultTask() {
     @get:Input
     abstract val integrations: MapProperty<String, Boolean>
@@ -60,16 +66,34 @@ abstract class CheckIntegrationsTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val modJson: ConfigurableFileCollection
 
+    @get:OutputFile
+    abstract val problems: RegularFileProperty
+
     @TaskAction
     fun run() {
         val wanted = integrations.get()
-        if (wanted.isEmpty()) return
-        val file = modJson.files.firstOrNull(File::isFile)
-            ?: throw GradleException(
-                "[polyfrost:${ApiRules.INTEGRATION_DEPENDS}] $path found no processed fabric.mod.json, so the integrations cannot be checked. " +
-                    "Add src/main/resources/fabric.mod.json.",
-            )
-        val problems = IntegrationMetadata.problems(file.readText(Charsets.UTF_8), wanted)
-        if (problems.isNotEmpty()) throw GradleException(problems.joinToString("\n"))
+        val found = if (wanted.isEmpty()) emptyList() else IntegrationMetadata.problems(readModJson(), wanted)
+        ProblemReports.write(problems.get().asFile, found.map(::problem))
+        if (found.isNotEmpty()) throw GradleException(found.joinToString("\n"))
+    }
+
+    private fun readModJson(): String = modJson.files.firstOrNull(File::isFile)?.readText(Charsets.UTF_8)
+        ?: throw GradleException(
+            "[polyfrost:${ApiRules.INTEGRATION_DEPENDS}] $path found no processed fabric.mod.json, so the integrations cannot be checked. " +
+                "Add $MOD_JSON.",
+        )
+
+    private fun problem(message: String) = Problem(
+        path = MOD_JSON,
+        line = 0,
+        tool = "polyfrost",
+        rule = ApiRules.INTEGRATION_DEPENDS,
+        severity = Severity.ERROR,
+        message = message.removePrefix("[polyfrost:${ApiRules.INTEGRATION_DEPENDS}] "),
+        fix = "",
+    )
+
+    private companion object {
+        const val MOD_JSON = "src/main/resources/fabric.mod.json"
     }
 }
