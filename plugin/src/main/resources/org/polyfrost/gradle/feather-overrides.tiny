@@ -54,6 +54,7 @@ c	net/minecraft/client/Minecraft	net/minecraft/client/Minecraft
 	m	()Lnet/minecraft/unmapped/C_29144146;	m_37046522	getSingleplayerServer
 	m	()Z	m_10057689	hasSingleplayerServer
 	m	()Z	m_33616981	isSameThread
+	m	()Z	m_28306370	renderNames
 	m	(Lnet/minecraft/unmapped/C_85740840;)V	m_52715402	setScreen
 	m	()V	m_61857590	startUseItem
 c	net/minecraft/unmapped/C_76792751	net/minecraft/client/Options
