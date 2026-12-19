@@ -25,7 +25,12 @@ object ModRepositories {
         strict(exclusive, "https://maven.kikugie.dev/snapshots", "KikuGieSnapshots") { includeGroup("dev.kikugie.fletching-table") }
         strict(exclusive, "https://maven.taumc.org/releases", "TauMC") { includeGroup("dev.rdh") }
         strict(exclusive, "https://maven.deftu.dev/releases", "Deftu") { includeGroupAndSubgroups("dev.deftu") }
-        strict(exclusive, "https://maven.terraformersmc.com/", "TerraformersMC") { includeGroup("com.terraformersmc") }
+        // Mod Menu's 1.8.9 port is published to OrnitheMC's maven under the Terraformers group
+        val terraformers = listOf(
+            maven(url = "https://maven.terraformersmc.com/", name = "TerraformersMC"),
+            maven(url = "https://maven.ornithemc.net/releases", name = "OrnitheMCModMenu"),
+        )
+        scoped(exclusive, terraformers) { includeGroup("com.terraformersmc") }
         strict(exclusive, "https://maven.cloverclient.com/releases", "CloverClient") { includeGroup("pl.tomgirl") }
         strict(exclusive, "https://repo.hypixel.net/repository/Hypixel/", "Hypixel") { includeGroup("net.hypixel") }
         strict(exclusive, "https://maven.bawnorton.com/releases", "Bawnorton") { includeGroupAndSubgroups("com.github.bawnorton") }
