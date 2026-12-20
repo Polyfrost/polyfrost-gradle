@@ -12,8 +12,8 @@ import org.polyfrost.gradle.features.quality.SourceLexer
  * branches after it into the method body. Every marker of one condition, and the disabled code and
  * comments that directly follow a marker ending in `{`, gets the indent of the first enabled code line
  * in the condition. When no branch is enabled, it gets the indent the formatter gave the opening marker, or the
- * indent of the next code line when the marker directly follows other disabled code, since formatters line it up
- * with that code's closing comment instead.
+ * indent of the next code line (or of the disabled code before it, if no code follows) when the marker directly
+ * follows other disabled code, since formatters line it up with that code's closing comment instead.
  */
 object StonecutterIndent {
     fun align(text: String, language: SourceLanguage): String {
@@ -53,8 +53,8 @@ object StonecutterIndent {
                     } else if (rest.endsWith("{")) {
                         // formatters line up a comment with the `//?}` that ends disabled code on the line before, where
                         // they would otherwise give it the indent of the code that follows
-                        val afterCloser = (i - 1 downTo 0).firstOrNull { lines[it].isNotBlank() }?.let { lines[it].trimStart().startsWith("*/") } == true
-                        open.addLast(Chain(i).apply { if (afterCloser) fallback = nextCodeIndent(i, lines, layout) })
+                        val closer = (i - 1 downTo 0).firstOrNull { lines[it].isNotBlank() }?.takeIf { lines[it].trimStart().startsWith("*/") }
+                        open.addLast(Chain(i).apply { if (closer != null) fallback = nextCodeIndent(i, lines, layout) ?: indent(lines[closer]) })
                         afterBrace = true
                     } else {
                         scopedMarker = i

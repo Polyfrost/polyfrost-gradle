@@ -120,6 +120,28 @@ class JavaFormatTest {
         assertEquals(header, format(header))
     }
 
+    @Test
+    fun `commented out blocks with no code after them keep the indent of the block before`() {
+        val disabled = listOf(
+            "package a;",
+            "",
+            "//? if <26.3 {",
+            "/*import a.B;",
+            "*///?}",
+            "",
+            "//? if <26.3 {",
+            "/*@Mixin(B.class)",
+            "class A {",
+            "*///?}",
+            "//? if <26.3 {",
+            "/*void m() {",
+            "}",
+            "}",
+            "*///?}",
+        ).joinToString("\n")
+        assertEquals(disabled, format(disabled))
+    }
+
     private val eclipse = EclipseJdtFormatterStepImpl(Properties().apply { load(JavaFormat.eclipseProperties().reader()) }, emptyMap())
 
     private fun format(text: String): String =
