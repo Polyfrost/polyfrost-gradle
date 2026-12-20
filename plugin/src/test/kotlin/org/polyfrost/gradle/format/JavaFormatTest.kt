@@ -103,6 +103,23 @@ class JavaFormatTest {
         assertEquals(body, format(body))
     }
 
+    @Test
+    fun `a commented out block after a javadoc keeps the indent of the class it annotates`() {
+        val header = listOf(
+            "/**",
+            " * Docs.",
+            " */",
+            "//? if <26.3 && >1.8.9 {",
+            "/*@Mixin(A.class)",
+            "*///?} elif =1.8.9 {",
+            "/*@Mixin(B.class)",
+            "*///?}",
+            "public class A {",
+            "}",
+        ).joinToString("\n")
+        assertEquals(header, format(header))
+    }
+
     private val eclipse = EclipseJdtFormatterStepImpl(Properties().apply { load(JavaFormat.eclipseProperties().reader()) }, emptyMap())
 
     private fun format(text: String): String =

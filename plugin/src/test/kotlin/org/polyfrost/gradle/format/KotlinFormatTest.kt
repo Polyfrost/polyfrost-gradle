@@ -143,4 +143,35 @@ class KotlinFormatTest {
         """.trimIndent() + "\n"
         assertEquals(source.lines().map(String::trim), format(source).lines().map(String::trim))
     }
+
+    @Test
+    fun `commented out blocks after disabled code take the indent of the code after them`() {
+        val source = """
+            //? if >=26.3 {
+            class Layer : Renderer() {
+            //?} else {
+            /*class Layer : LegacyRenderer() {
+            *///?}
+
+                //? if <26.1 {
+                /*fun old() = Unit
+                *///?}
+                private fun tint() = Unit
+
+                fun make(): Int {
+                    val target =
+                        //? if >=26.3 {
+                        create(1)
+                        //?} else {
+                        /*create(2)
+                        *///?}
+                    //? if <1.21.5 {
+                    /*target.filter()
+                    *///?}
+                    return target
+                }
+            }
+        """.trimIndent() + "\n"
+        assertEquals(source, format(source))
+    }
 }
