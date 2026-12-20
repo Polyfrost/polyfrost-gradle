@@ -7,11 +7,20 @@ object MixinListingChecks {
 
     /**
      * Picks the mixin configs that code registers at runtime, such as with Mixins.addConfiguration, by finding
-     * their resource paths among the compiled string constants.
+     * their resource paths among the compiled string constants. Only JSON objects with a "package" count, since
+     * code also names other JSON files, such as fabric.mod.json.
      */
-    fun registeredConfigs(resources: Iterable<String>, index: ClassIndex): List<String> {
+    fun registeredConfigs(resources: Iterable<String>, index: ClassIndex, read: (String) -> String?): List<String> {
         val constants = index.strings.mapTo(hashSetOf()) { it.value }
-        return resources.filter { it.endsWith(".json") && it in constants }
+        return resources.filter { path ->
+            path.endsWith(".json") && path in constants && read(path)?.let(::hasPackage) == true
+        }
+    }
+
+    private fun hasPackage(text: String): Boolean = try {
+        (StrictJson.parse(text, allowComments = true).value as? Map<*, *>)?.get("package") is String
+    } catch (_: JsonSyntaxException) {
+        false
     }
 
     fun check(configs: List<LoadedMixinConfig>, index: ClassIndex): List<Problem> {

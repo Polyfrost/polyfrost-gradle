@@ -57,9 +57,13 @@ class MixinListingChecksTest {
     }
 
     @Test
-    fun `a config that code registers by its path counts as loaded`() {
-        val resources = listOf("mixins.example.json", "mixins.example.late.json", "assets/example/lang/en_us.json")
-        assertEquals(listOf("mixins.example.late.json"), MixinListingChecks.registeredConfigs(resources, index()))
+    fun `a mixin config that code names by its path counts as loaded`() {
+        val resources = mapOf(
+            "mixins.example.json" to """{ "package": "org.example.mod.mixins" }""",
+            "mixins.example.late.json" to """{ "package": "org.example.mod.late" }""",
+            "fabric.mod.json" to """{ "mixins": ["mixins.example.json"] }""",
+        )
+        assertEquals(listOf("mixins.example.late.json"), MixinListingChecks.registeredConfigs(resources.keys, index(), resources::get))
     }
 
     @Test

@@ -144,7 +144,7 @@ abstract class ValidateMixins : ValidationTask() {
     override fun problems(): List<Problem> {
         val doc = modJsonDocument() ?: return emptyList()
         val index = ClassScanner.scan(classes.files)
-        val registered = MixinListingChecks.registeredConfigs(resourceFiles().map { it.first }.asIterable(), index)
+        val registered = MixinListingChecks.registeredConfigs(resourceFiles().map { it.first }.asIterable(), index) { resource(it).readText(Charsets.UTF_8) }
         val configs = (MixinConfigChecks.configsOf(doc.value) + registered).distinct().mapNotNull { name ->
             val file = resource(name)
             if (!file.isFile) return@mapNotNull null
