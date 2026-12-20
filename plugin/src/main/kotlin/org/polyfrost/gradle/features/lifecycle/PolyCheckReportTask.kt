@@ -40,6 +40,10 @@ abstract class PolyCheckReportTask : DefaultTask() {
     @get:Input
     abstract val githubActions: Property<Boolean>
 
+    @get:Input
+    @get:Optional
+    abstract val sarifCategory: Property<String>
+
     @get:OutputFile
     abstract val sarifOutput: RegularFileProperty
 
@@ -58,12 +62,14 @@ abstract class PolyCheckReportTask : DefaultTask() {
         val own = files.filter { it.extension == "json" }.flatMap(ProblemReports::read) +
             spotlessDir.orNull?.let { SpotlessProblems.find(root, it.asFile) }.orEmpty() +
             spotlessJavaDir.orNull?.let { SpotlessProblems.find(root, it.asFile, SpotlessProblems.JAVA_RULE) }.orEmpty()
-        val external = files.filter { it.extension == "sarif" }
-            .mapNotNull { file -> runCatching { Sarif.read(file) }.onFailure { logger.warn("Skipping unreadable SARIF file $file: ${it.message}") }.getOrNull() }
+        val external = files.filter { it.extension == "sarif" }.mapNotNull { file ->
+            val doc = runCatching { Sarif.read(file) }.onFailure { logger.warn("Skipping unreadable SARIF file $file: ${it.message}") }.getOrNull()
+            doc?.let { "${file.parentFile.name}/${file.nameWithoutExtension}" to it }
+        }
         val ownSarif = Sarif.fromProblems(own, RuleCatalog.all)
-        Sarif.write(sarifOutput.get().asFile, Sarif.merge(listOf(ownSarif) + external))
+        Sarif.write(sarifOutput.get().asFile, Sarif.merge(listOf("polyfrost" to ownSarif) + external, sarifCategory.orNull))
 
-        val problems = own + external.flatMap { Sarif.problems(it, root) }
+        val problems = own + external.flatMap { (_, doc) -> Sarif.problems(doc, root) }
         val lines = Summary.lines(problems)
         val footer = Summary.footer(problems)
         summaryOutput.get().asFile.apply {

@@ -64,9 +64,24 @@ object Sarif {
         return document(JsonArray().apply { add(run) })
     }
 
-    fun merge(documents: List<JsonObject>): JsonObject {
+    /**
+     * Merges the runs of [documents], each keyed by a name that stays the same between builds. With a
+     * [category], every run gets its own code scanning category under it, since GitHub rejects several runs
+     * in one upload that share a category.
+     */
+    fun merge(documents: List<Pair<String, JsonObject>>, category: String?): JsonObject {
         val runs = JsonArray()
-        documents.forEach { doc -> doc.getAsJsonArray("runs")?.forEach { runs.add(it.deepCopy()) } }
+        documents.forEach { (key, doc) ->
+            val own = doc.getAsJsonArray("runs") ?: return@forEach
+            own.forEachIndexed { i, element ->
+                val run = element.deepCopy().asJsonObject
+                if (category != null) {
+                    val id = if (own.size() == 1) "$category/$key/" else "$category/$key/$i/"
+                    run.add("automationDetails", JsonObject().apply { addProperty("id", id) })
+                }
+                runs.add(run)
+            }
+        }
         return document(runs)
     }
 

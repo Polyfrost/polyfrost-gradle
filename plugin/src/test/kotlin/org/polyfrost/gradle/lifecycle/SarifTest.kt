@@ -66,11 +66,15 @@ class SarifTest {
         assertEquals(4, location.getAsJsonObject("region").get("startLine").asInt)
     }
 
+    private val documents = listOf(
+        "a/detektMain" to detektSarif("src/A.kt"),
+        "polyfrost" to Sarif.fromProblems(listOf(problem), listOf(rule)),
+        "b/detektMain" to detektSarif("src/B.kt", "MaxLineLength"),
+    )
+
     @Test
     fun `merge keeps every run from every document in order`() {
-        val merged = Sarif.merge(
-            listOf(detektSarif("src/A.kt"), Sarif.fromProblems(listOf(problem), listOf(rule)), detektSarif("src/B.kt", "MaxLineLength")),
-        )
+        val merged = Sarif.merge(documents, null)
         val runs = merged.getAsJsonArray("runs").map { it.asJsonObject }
         assertEquals(listOf("detekt", "polyfrost", "detekt"), runs.map { it.getAsJsonObject("tool").getAsJsonObject("driver").get("name").asString })
         assertEquals("2.1.0", merged.get("version").asString)
@@ -78,8 +82,17 @@ class SarifTest {
     }
 
     @Test
+    fun `merge gives every run its own code scanning category`() {
+        val runs = Sarif.merge(documents, "polyfrost-26.4-fabric").getAsJsonArray("runs").map { it.asJsonObject }
+        assertEquals(
+            listOf("polyfrost-26.4-fabric/a/detektMain/", "polyfrost-26.4-fabric/polyfrost/", "polyfrost-26.4-fabric/b/detektMain/"),
+            runs.map { it.getAsJsonObject("automationDetails")?.get("id")?.asString },
+        )
+    }
+
+    @Test
     fun `merging nothing still gives a valid empty document`() {
-        val merged = Sarif.merge(emptyList())
+        val merged = Sarif.merge(emptyList(), null)
         assertEquals(0, merged.getAsJsonArray("runs").size())
     }
 
@@ -110,7 +123,7 @@ class SarifTest {
     @Test
     fun `write and read round trip through a file`() {
         val file = dir.resolve("out/merged.sarif")
-        Sarif.write(file, Sarif.merge(listOf(detektSarif("src/A.kt"))))
+        Sarif.write(file, Sarif.merge(listOf("detekt" to detektSarif("src/A.kt")), null))
         val reread = Sarif.read(file)
         assertEquals(1, reread.getAsJsonArray("runs").size())
     }

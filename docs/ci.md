@@ -50,7 +50,7 @@ Jobs:
 | `bundle` | Merges every node's jars into one artifact named after the repository, with `-beta` for beta builds. It runs even when some nodes failed. 10 minute limit. |
 | `source` | `writeProblemMatcher`, then `./gradlew --continue polyCheckSource` with full git history, so `changelogLint` sees the tags and `changelogRequireEntry` sees the base branch. Uploads the summary, the SARIF and the import reports as `polyfrost-report-source`. 30 minute limit. |
 
-All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations. The SARIF upload does not fail the job, so a repo without code scanning still passes.
+All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations. Both jobs set `POLYFROST_SARIF_CATEGORY` (`polyfrost-<node>` or `polyfrost-source`), so `polyCheckReport` gives each SARIF run its own code scanning category under it, as GitHub rejects several runs in one upload that share a category. The SARIF upload does not fail the job, so a repo without code scanning still passes.
 
 ### Mods with a property namespace
 

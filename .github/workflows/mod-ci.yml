@@ -100,6 +100,7 @@ jobs:
         node: ${{ fromJSON(needs.versions.outputs.nodes) }}
     env:
       NODE: ${{ matrix.node }}
+      POLYFROST_SARIF_CATEGORY: polyfrost-${{ matrix.node }}
       SMOKE: ${{ inputs.smoke-test && (endsWith(matrix.node, '-fabric') || endsWith(matrix.node, '-ornithe') || endsWith(matrix.node, '-forge')) }}
     steps:
       - uses: actions/checkout@v7
@@ -207,6 +208,8 @@ jobs:
     needs: versions
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      POLYFROST_SARIF_CATEGORY: polyfrost-source
     steps:
       - uses: actions/checkout@v7
         with:
