@@ -165,6 +165,8 @@ c	net/minecraft/unmapped/C_88014908$15286122	net/minecraft/client/multiplayer/Cl
 c	net/minecraft/unmapped/C_88014908$69828781	net/minecraft/client/multiplayer/ClientPacketListener$69828781
 c	net/minecraft/unmapped/C_88014908$77147747	net/minecraft/client/multiplayer/ClientPacketListener$77147747
 c	net/minecraft/unmapped/C_34267874	net/minecraft/client/multiplayer/MultiPlayerGameMode
+	m	()Z	m_20190380	canHurtPlayer
+	m	()Z	m_65722964	hasExperience
 c	net/minecraft/unmapped/C_97147141	net/minecraft/client/multiplayer/PlayerInfo
 	m	()Lnet/minecraft/unmapped/C_95231345;	m_93267006	getTabListDisplayName
 c	net/minecraft/unmapped/C_97147141$33495983	net/minecraft/client/multiplayer/PlayerInfo$33495983
