@@ -58,6 +58,32 @@ class JavaFormatTest {
         assertEquals(header.lines().map(String::trim), format(header).lines().map(String::trim))
     }
 
+    @Test
+    fun `a commented out block right after another one stays at the top level`() {
+        val imports = listOf(
+            "package a;",
+            "",
+            "//? if >1.8.9",
+            "import a.B;",
+            "import a.C;",
+            "//? if =1.8.9 {",
+            "/*import a.D;",
+            "import a.E;",
+            "*///?}",
+            "//? if >1.21.5 && <26.1 {",
+            "/*import a.F;",
+            "import a.G;",
+            "*///?}",
+            "//? if >=26.1 {",
+            "import a.H;",
+            "//?}",
+            "",
+            "class A {",
+            "}",
+        ).joinToString("\n")
+        assertEquals(imports, format(imports))
+    }
+
     private val eclipse = EclipseJdtFormatterStepImpl(Properties().apply { load(JavaFormat.eclipseProperties().reader()) }, emptyMap())
 
     private fun format(text: String): String =

@@ -11,7 +11,8 @@ import org.polyfrost.gradle.features.quality.SourceLexer
  * Formatters place a comment by the code before it, so a branch that opens a method header pushes the
  * branches after it into the method body. Every marker of one condition, and the disabled code and
  * comments that directly follow a marker ending in `{`, gets the indent of the first enabled code line
- * in the condition, or the indent the formatter gave the opening marker when no branch is enabled.
+ * in the condition. When no branch is enabled, it gets the indent of the disabled code that ends right before it,
+ * or else the indent the formatter gave the opening marker.
  */
 object StonecutterIndent {
     fun align(text: String, language: SourceLanguage): String {
@@ -49,7 +50,9 @@ object StonecutterIndent {
                             else -> finish(chain, lines)
                         }
                     } else if (rest.endsWith("{")) {
-                        open.addLast(Chain(i))
+                        // formatters line up a comment with the `//?}` that ends disabled code on the line before
+                        val closer = (i - 1 downTo 0).firstOrNull { lines[it].isNotBlank() }?.takeIf { lines[it].trimStart().startsWith("*/") }
+                        open.addLast(Chain(i).apply { fallback = closer?.let { indent(lines[it]) } })
                         afterBrace = true
                     } else {
                         scopedMarker = i
@@ -75,7 +78,7 @@ object StonecutterIndent {
     }
 
     private fun finish(chain: Chain, lines: MutableList<String>) {
-        val target = chain.active ?: indent(lines[chain.markers.first()])
+        val target = chain.active ?: chain.fallback ?: indent(lines[chain.markers.first()])
         for (block in chain.blocks) {
             val first = indent(lines[block.first])
             if (first == target) continue
@@ -98,6 +101,7 @@ object StonecutterIndent {
         val markers = mutableListOf(opener)
         val blocks = mutableListOf<IntRange>()
         var active: Int? = null
+        var fallback: Int? = null
     }
 
     private const val MARKERS = "?$~"
