@@ -84,6 +84,25 @@ class JavaFormatTest {
         assertEquals(imports, format(imports))
     }
 
+    @Test
+    fun `a commented out block at the start of a body keeps the body indent`() {
+        val body = listOf(
+            "class A {",
+            "    //? if >=26.3 {",
+            "    void apply(int a) {",
+            "    //?} else {",
+            "    /*void apply(long a) {",
+            "    *///?}",
+            "        //? if <26.1 {",
+            "        /*foo();",
+            "        *///?}",
+            "        bar();",
+            "    }",
+            "}",
+        ).joinToString("\n")
+        assertEquals(body, format(body))
+    }
+
     private val eclipse = EclipseJdtFormatterStepImpl(Properties().apply { load(JavaFormat.eclipseProperties().reader()) }, emptyMap())
 
     private fun format(text: String): String =

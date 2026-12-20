@@ -11,8 +11,9 @@ import org.polyfrost.gradle.features.quality.SourceLexer
  * Formatters place a comment by the code before it, so a branch that opens a method header pushes the
  * branches after it into the method body. Every marker of one condition, and the disabled code and
  * comments that directly follow a marker ending in `{`, gets the indent of the first enabled code line
- * in the condition. When no branch is enabled, it gets the indent of the disabled code that ends right before it,
- * or else the indent the formatter gave the opening marker.
+ * in the condition. When no branch is enabled, it gets the indent the formatter gave the opening marker, or the
+ * indent of the next code line when the marker directly follows other disabled code, since formatters line it up
+ * with that code's closing comment instead.
  */
 object StonecutterIndent {
     fun align(text: String, language: SourceLanguage): String {
@@ -50,9 +51,10 @@ object StonecutterIndent {
                             else -> finish(chain, lines)
                         }
                     } else if (rest.endsWith("{")) {
-                        // formatters line up a comment with the `//?}` that ends disabled code on the line before
-                        val closer = (i - 1 downTo 0).firstOrNull { lines[it].isNotBlank() }?.takeIf { lines[it].trimStart().startsWith("*/") }
-                        open.addLast(Chain(i).apply { fallback = closer?.let { indent(lines[it]) } })
+                        // formatters line up a comment with the `//?}` that ends disabled code on the line before, where
+                        // they would otherwise give it the indent of the code that follows
+                        val afterCloser = (i - 1 downTo 0).firstOrNull { lines[it].isNotBlank() }?.let { lines[it].trimStart().startsWith("*/") } == true
+                        open.addLast(Chain(i).apply { if (afterCloser) fallback = nextCodeIndent(i, lines, layout) })
                         afterBrace = true
                     } else {
                         scopedMarker = i
@@ -89,6 +91,18 @@ object StonecutterIndent {
         for (m in chain.markers) lines[m] = " ".repeat(target) + lines[m].trimStart()
     }
 
+    private fun nextCodeIndent(from: Int, lines: List<String>, layout: Layout): Int? {
+        var j = from + 1
+        while (j < lines.size) {
+            when {
+                lines[j].isBlank() || layout.marker(j) != null || layout.continues(j) -> j++
+                layout.startsComment(j) -> j = layout.commentEnd(j) + 1
+                else -> return indent(lines[j]) + if (lines[j].trimStart().startsWith("}")) INDENT else 0
+            }
+        }
+        return null
+    }
+
     private fun shift(line: String, delta: Int): String = when {
         line.isBlank() -> line
         delta > 0 -> " ".repeat(delta) + line
@@ -105,6 +119,7 @@ object StonecutterIndent {
     }
 
     private const val MARKERS = "?$~"
+    private const val INDENT = 4
 
     internal class Layout(private val text: String, private val lines: List<String>, language: SourceLanguage) {
         private val starts = IntArray(lines.size)
