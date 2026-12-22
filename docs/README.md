@@ -37,6 +37,7 @@ Plugin IDs:
 | `org.polyfrost.mod` | `build.gradle.kts` (each node) | `PolyfrostModPlugin` |
 | `org.polyfrost.quality` | any JVM project, or a Stonecutter root or node without the mod plugins | `PolyfrostQualityPlugin` |
 | `org.polyfrost.release` | the root `build.gradle.kts` of a build without `org.polyfrost.mod.root` | `PolyfrostReleasePlugin` |
+| `org.polyfrost.release.project` | every other project of that build, from `settings.gradle.kts`, with isolated projects on | `PolyfrostReleaseProjectPlugin` |
 
 ### Building this repo
 

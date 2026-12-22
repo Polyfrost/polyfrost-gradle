@@ -10,7 +10,6 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
-import org.polyfrost.gradle.features.publish.GithubRelease
 import org.polyfrost.gradle.features.publish.ModPublishSetup
 import org.polyfrost.gradle.features.publish.PlatformInputs
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
@@ -80,7 +79,7 @@ object StandalonePublishing {
     fun isManaged(project: Project): Boolean =
         project.extensions.findByType(PolyfrostStandaloneExtension::class.java)?.publishing?.loader?.isPresent == true
 
-    fun configureUploads(publisher: Project, root: Project, version: String, lookup: (String) -> String?, mpp: ModPublishExtension) {
+    fun configureUploads(publisher: Project, version: String, lookup: (String) -> String?, mpp: ModPublishExtension) {
         val spec = publisher.extensions.getByType(PolyfrostStandaloneExtension::class.java).publishing
         val where = "polyfrost { publishing { } } in ${publisher.path}"
         val loaderId = spec.loader.get().trim()
@@ -93,9 +92,8 @@ object StandalonePublishing {
         if (!spec.file.isPresent) {
             throw GradleException("$where has no file to upload. Set file to the mod jar, for example file = tasks.jar.flatMap { it.archiveFile }.")
         }
-        val targets = Release.targets(root, lookup)
-        val rootExt = root.extensions.findByType(PolyfrostStandaloneExtension::class.java)
-        val modId = lookup("mod.id") ?: rootExt?.modId?.orNull ?: root.name
+        val targets = Release.targets(publisher, lookup)
+        val modId = Release.standaloneModId(publisher, lookup)
         val values = mapOf(
             "id" to modId,
             "name" to (lookup("mod.name") ?: modId),
@@ -106,6 +104,7 @@ object StandalonePublishing {
             "mc" to releases.first(),
         )
 
+        BuildState.of(publisher).managedUploads = true
         mpp.dryRun.set(targets.dryRun)
         mpp.file.set(spec.file)
         if (spec.sourcesFile.isPresent) mpp.additionalFiles.from(spec.sourcesFile)
@@ -121,9 +120,6 @@ object StandalonePublishing {
             )
         }
         mpp.modLoaders.add(loader.id)
-        if (GithubRelease.TASK !in root.tasks.names) {
-            GithubRelease.registerParent(root, targets, { version }) { values.getValue("name") }
-        }
         ModPublishSetup.platforms(
             publisher,
             mpp,
@@ -141,8 +137,6 @@ object StandalonePublishing {
             ),
         )
     }
-
-    fun dryRunReasons(root: Project, lookup: (String) -> String?): List<String> = Release.targets(root, lookup).reasons
 
     private fun configureMaven(project: Project, spec: StandalonePublishingSpec) {
         val names = spec.mavenRepositories.get()

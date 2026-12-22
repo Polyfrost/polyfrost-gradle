@@ -1,6 +1,9 @@
 package org.polyfrost.gradle.publish
 
+import com.sun.net.httpserver.HttpServer
 import java.io.File
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.util.concurrent.TimeUnit
 import org.gradle.testkit.runner.GradleRunner
 
@@ -24,21 +27,7 @@ class ReleaseFixture(root: File) {
         nodeScript: String = "",
     ) {
         dir.mkdirs()
-        gitConfig.writeText(
-            """
-            [user]
-                name = Test
-                email = test@example.com
-            [init]
-                defaultBranch = main
-            [commit]
-                gpgsign = false
-            [tag]
-                gpgSign = false
-            [core]
-                autocrlf = false
-            """.trimIndent(),
-        )
+        writeGitConfig()
         dir.resolve("settings.gradle.kts").writeText(
             """
             plugins { id("org.polyfrost.mod.settings") }
@@ -60,13 +49,89 @@ class ReleaseFixture(root: File) {
         dir.resolve("CHANGELOG.md").writeText(changelog)
         dir.resolve("src/main/java/example").mkdirs()
         dir.resolve("src/main/java/example/Example.java").writeText("package example;\n\npublic class Example {}\n")
-        dir.resolve(".gitignore").writeText("build/\n.gradle/\n.kotlin/\nversions/*/build/\n")
+        push()
+    }
+
+    // the layout of a build with its own mod setup: a library next to a Stonecutter controller, and one node that uploads nothing
+    fun setUpStandalone(
+        github: String = "",
+        hook: Boolean = true,
+        rootScript: String = "",
+        libraryScript: String = "",
+    ) {
+        dir.mkdirs()
+        writeGitConfig()
+        dir.resolve("gradle.properties").writeText(
+            "version=1.0.0\npublish.modrinth=abcdefgh\npublish.curseforge=\npublish.github=$github\n",
+        )
+        dir.resolve("settings.gradle.kts").writeText(
+            """
+            plugins { id("dev.kikugie.stonecutter") }
+            ${HOOK.takeIf { hook }.orEmpty()}
+            rootProject.name = "Example"
+            include(":library")
+            stonecutter {
+                create("minecraft") {
+                    versions("26.1", "26.2", "26.3")
+                    vcsVersion = "26.3"
+                }
+            }
+            """.trimIndent(),
+        )
+        dir.resolve("build.gradle.kts").writeText("plugins { id(\"org.polyfrost.release\") }\n$rootScript\n")
+        dir.resolve("library").mkdirs()
+        dir.resolve("library/build.gradle.kts").writeText(libraryScript)
+        dir.resolve("minecraft").mkdirs()
+        dir.resolve("minecraft/stonecutter.gradle.kts").writeText(
+            "plugins { id(\"dev.kikugie.stonecutter\") }\nstonecutter active \"26.3\"\n",
+        )
+        dir.resolve("minecraft/build.gradle.kts").writeText(
+            """
+            plugins {
+                java
+                id("org.polyfrost.quality")
+            }
+            if (project.name != "26.2") {
+                polyfrost {
+                    publishing {
+                        file = tasks.jar.flatMap { it.archiveFile }
+                        loader = "fabric"
+                        minecraftVersions(project.name)
+                    }
+                }
+            }
+            """.trimIndent(),
+        )
+        dir.resolve("CHANGELOG.md").writeText(CHANGELOG)
+        push()
+    }
+
+    private fun push() {
+        dir.resolve(".gitignore").writeText("build/\n.gradle/\n.kotlin/\n")
         git("init", "-q")
         commitAll("Initial")
         gitIn(remote.parentFile, "init", "-q", "--bare", remote.name)
         git("remote", "add", "origin", remote.absolutePath)
         git("push", "-q", "-u", "origin", "main")
         git("remote", "set-head", "origin", "main")
+    }
+
+    private fun writeGitConfig() {
+        gitConfig.writeText(
+            """
+            [user]
+                name = Test
+                email = test@example.com
+            [init]
+                defaultBranch = main
+            [commit]
+                gpgsign = false
+            [tag]
+                gpgSign = false
+            [core]
+                autocrlf = false
+            """.trimIndent(),
+        )
     }
 
     fun writeToml(version: String, toml: String = REAL_PUBLISH) {
@@ -104,13 +169,17 @@ class ReleaseFixture(root: File) {
 
     fun gitOrNull(vararg args: String): String? = runCatching { git(*args) }.getOrNull()
 
-    fun runner(vararg args: String): GradleRunner = GradleRunner.create()
+    fun runner(vararg args: String): GradleRunner = runnerWithoutIsolation(*args, "--isolated-projects")
+
+    fun runnerWithoutIsolation(vararg args: String): GradleRunner = GradleRunner.create()
         .withProjectDir(dir)
         .withPluginClasspath()
         .withEnvironment(env)
-        .withArguments(*args, "--configuration-cache", "--isolated-projects", "--stacktrace")
+        .withArguments(*args, "--configuration-cache", "--stacktrace")
 
     companion object {
+        const val HOOK = "gradle.lifecycle.beforeProject { if (path != \":\") pluginManager.apply(\"org.polyfrost.release.project\") }"
+
         const val TOKEN = "-Ppolyfrost.modrinth.token=fake-token"
 
         const val REAL_PUBLISH = "publish.modrinth = \"abcdefgh\"\npublish.curseforge = \"\"\npublish.github = \"\""
@@ -134,5 +203,49 @@ class ReleaseFixture(root: File) {
 
             - First release
         """.trimIndent() + "\n"
+
+        // port 1 on the loopback address refuses every connection
+        val REFUSED_MODRINTH = """
+            maxRetries = 1
+            modrinth {
+                apiEndpoint = "http://127.0.0.1:1"
+                accessToken = "fake-token"
+                projectId = "abcdefgh"
+                minecraftVersions.add("26.3")
+            }
+        """.trimIndent()
+
+        // accepts every upload and has nothing to download
+        fun <T> withRepository(action: (String) -> T): T {
+            val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+            server.createContext("/") { exchange ->
+                exchange.requestBody.readAllBytes()
+                exchange.sendResponseHeaders(if (exchange.requestMethod == "PUT") 201 else 404, -1)
+                exchange.close()
+            }
+            server.start()
+            try {
+                return action("http://127.0.0.1:${server.address.port}/")
+            } finally {
+                server.stop(0)
+            }
+        }
+
+        fun mavenNode(url: String, extra: String = "") = """
+            plugins { `maven-publish` }
+            publishing {
+                publications.create<MavenPublication>("lib") {
+                    groupId = "org.polyfrost"
+                    artifactId = "example"
+                    version = "1.0.0"
+                    artifact(rootDir.resolve("CHANGELOG.md")) { extension = "md" }
+                }
+                repositories.maven("$url") {
+                    name = "fixture"
+                    isAllowInsecureProtocol = true
+                }
+            }
+            $extra
+        """.trimIndent()
     }
 }

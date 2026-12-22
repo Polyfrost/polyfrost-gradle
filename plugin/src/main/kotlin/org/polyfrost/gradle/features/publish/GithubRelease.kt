@@ -10,6 +10,7 @@ import org.gradle.api.Project
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.polyfrost.gradle.BuildState
+import org.polyfrost.gradle.PolyfrostReleasePlugin
 
 class GithubParent(val options: GithubOptions, val result: Provider<RegularFile>)
 
@@ -54,6 +55,10 @@ object GithubRelease {
         github.tagName.set(parent.options.tagName)
         project.tasks.withType(PublishModTask::class.java).configureEach { if (platform === github) dependsOn(":$TASK") }
     }
+
+    // org.polyfrost.release registers the release before it knows whether any project uploads to it
+    fun isUnused(state: BuildState, task: PublishModTask): Boolean =
+        PolyfrostReleasePlugin.ID in state.rootPlugins && !state.managedUploads && task.platform === state.githubParent?.options
 
     fun registerParent(root: Project, targets: PublishTargets, releaseVersion: () -> String, releaseName: () -> String) {
         if (!targets.github.enabled) return

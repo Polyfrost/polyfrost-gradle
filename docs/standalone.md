@@ -71,7 +71,19 @@ Apply it to the root project only. On any other project the build fails. It adds
 - `polyCheck`, `polyFix`, `polyCheckSource`, `polyFixSource` and `polyCheckReport` on the root, with the changelog checks in `polyCheckSource`.
 - In every project with the mod-publish plugin: each upload and `publishMods` depend on `releasePreflight`, and `publishMods { }` gets the changelog section as its changelog, the release type from the version, and the version itself, unless the project sets them. Without a section the changelog is "No changelog provided.". A dry-run upload prints the changelog it would send and writes it to `build/publishMods/<task>-changelog.md`.
 - In every project with `maven-publish`: each publish task depends on `releasePreflight`.
-- On every Stonecutter controller: `publishModrinth` and `publishCurseforge` run one node at a time, as in a mod, and `publishMods` runs the nodes' `publishMods`. Nodes that don't upload to a platform get an empty task with its name.
+- On every Stonecutter controller: `publishModrinth` and `publishCurseforge` run one node at a time, as in a mod, and `publishMods` runs the nodes' `publishMods`. Nodes that don't upload to a platform get an empty task with its name. The controller gets the mod-publish plugin for its `publishMods`.
+
+### Isolated projects
+
+With Gradle's isolated projects on, the root project can't set up the others. Add this to `settings.gradle.kts`:
+
+```kotlin
+gradle.lifecycle.beforeProject {
+    if (path != ":") pluginManager.apply("org.polyfrost.release.project")
+}
+```
+
+`org.polyfrost.release.project` does the release setup of one project. It must reach every project, including those without other Polyfrost plugins, so that `releasePreflight` and `tagRelease` see every upload. When it is missing from one, the build fails and names the project. The plugin needs no version there, because it comes with `org.polyfrost.release`, from the root project's `plugins { }` or `buildSrc`. Without isolated projects the root sets up every project by itself, and the line does no harm.
 
 ### Publishing
 

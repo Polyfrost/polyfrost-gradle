@@ -35,6 +35,10 @@ object Uploads {
             names(project).filter { hasTask(prefix + it) }.forEach { name ->
                 val task = project.tasks.getByName(name)
                 val path = task.path
+                if (task is PublishModTask && GithubRelease.isUnused(state, task)) {
+                    task.enabled = false
+                    return@forEach
+                }
                 state.uploads += when (task) {
                     is PublishModTask -> Upload(path, if (task.platform is Github) UploadKind.GITHUB else UploadKind.MOD, task.dryRun.get(), null)
                     is PublishToMavenRepository -> Upload(path, UploadKind.MAVEN, false, task.repository?.url)

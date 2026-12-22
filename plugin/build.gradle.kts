@@ -66,6 +66,10 @@ gradlePlugin {
             id = "org.polyfrost.release"
             implementationClass = "org.polyfrost.gradle.PolyfrostReleasePlugin"
         }
+        create("releaseProject") {
+            id = "org.polyfrost.release.project"
+            implementationClass = "org.polyfrost.gradle.PolyfrostReleaseProjectPlugin"
+        }
     }
 }
 

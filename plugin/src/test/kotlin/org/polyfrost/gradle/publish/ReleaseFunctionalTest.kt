@@ -1,9 +1,6 @@
 package org.polyfrost.gradle.publish
 
-import com.sun.net.httpserver.HttpServer
 import java.io.File
-import java.net.InetAddress
-import java.net.InetSocketAddress
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -11,7 +8,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.polyfrost.gradle.publish.ReleaseFixture.Companion.REFUSED_MODRINTH
 import org.polyfrost.gradle.publish.ReleaseFixture.Companion.TOKEN
+import org.polyfrost.gradle.publish.ReleaseFixture.Companion.mavenNode
+import org.polyfrost.gradle.publish.ReleaseFixture.Companion.withRepository
 
 class ReleaseFunctionalTest {
     @TempDir
@@ -239,39 +239,6 @@ class ReleaseFunctionalTest {
         assertEquals(emptyList<String>(), remoteTags())
     }
 
-    // answers every upload with the status and every download with 404
-    private fun <T> withRepository(status: Int = 201, action: (String) -> T): T {
-        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
-        server.createContext("/") { exchange ->
-            exchange.requestBody.readAllBytes()
-            exchange.sendResponseHeaders(if (exchange.requestMethod == "PUT") status else 404, -1)
-            exchange.close()
-        }
-        server.start()
-        try {
-            return action("http://127.0.0.1:${server.address.port}/")
-        } finally {
-            server.stop(0)
-        }
-    }
-
-    private fun mavenNode(url: String, extra: String = "") = """
-        plugins { `maven-publish` }
-        publishing {
-            publications.create<MavenPublication>("lib") {
-                groupId = "org.polyfrost"
-                artifactId = "example"
-                version = "1.0.0"
-                artifact(rootDir.resolve("CHANGELOG.md")) { extension = "md" }
-            }
-            repositories.maven("$url") {
-                name = "fixture"
-                isAllowInsecureProtocol = true
-            }
-        }
-        $extra
-    """.trimIndent()
-
     private fun modNode(dryRun: Boolean, body: String = "") = """
         plugins { id("me.modmuss50.mod-publish-plugin") }
         publishMods {
@@ -283,17 +250,6 @@ class ReleaseFunctionalTest {
             type = STABLE
             modLoaders.add("fabric")
             $body
-        }
-    """.trimIndent()
-
-    // port 1 on the loopback address refuses every connection
-    private val refusedModrinth = """
-        maxRetries = 1
-        modrinth {
-            apiEndpoint = "http://127.0.0.1:1"
-            accessToken = "fake-token"
-            projectId = "abcdefgh"
-            minecraftVersions.add("26.3")
         }
     """.trimIndent()
 
@@ -329,7 +285,7 @@ class ReleaseFunctionalTest {
 
     @Test
     fun `tagRelease leaves no tag when a mod upload fails`() {
-        fixture.setUp(nodeScript = modNode(dryRun = false, body = refusedModrinth))
+        fixture.setUp(nodeScript = modNode(dryRun = false, body = REFUSED_MODRINTH))
         val output = fixture.runner("tagRelease", "publishMods", TOKEN, "--continue").buildAndFail().output
         assertTrue(output.contains("[polyfrost:release.publish-failed]"), output)
         assertTrue(output.contains(":26.3-fabric:publishModrinth"), output)
@@ -346,7 +302,7 @@ class ReleaseFunctionalTest {
 
     @Test
     fun `tagRelease is skipped when a node's upload is a dry run`() {
-        fixture.setUp(nodeScript = modNode(dryRun = true, body = refusedModrinth))
+        fixture.setUp(nodeScript = modNode(dryRun = true, body = REFUSED_MODRINTH))
         val output = fixture.runner("tagRelease", "publishMods", TOKEN).build().output
         assertTrue(output.contains(":26.3-fabric:publishModrinth is a dry run"), output)
         assertNull(localTag("v1.0.0"))

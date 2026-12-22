@@ -3,6 +3,7 @@ package org.polyfrost.gradle.features.publish
 import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Project
+import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.Catalog
 import org.polyfrost.gradle.PolyProperties
 
@@ -58,6 +59,9 @@ object Release {
             "org.polyfrost.release needs the version being released. Set mod.version in gradle.properties or $TOML, or set version in the root project.",
         )
     }
+
+    fun standaloneModId(project: Project, lookup: (String) -> String?): String =
+        lookup("mod.id") ?: BuildState.of(project).rootModId?.orNull ?: project.rootProject.name
 
     fun targets(project: Project, local: (String) -> String?): PublishTargets {
         val properties = PolyProperties.of(project)

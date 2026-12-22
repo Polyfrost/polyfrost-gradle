@@ -23,7 +23,6 @@
 
 Mods turn on Gradle's [isolated projects](https://docs.gradle.org/current/userguide/isolated_projects.html) in `gradle.properties` (see [Setting up a mod](setup.md#gradleproperties)). Every node configures without violations, and so do `build`, `check`, `polyCheck`, `polyFix`, `releasePreflight`, `tagRelease` and the uploads.
 
-These parts of polyfrost-gradle read other projects by design, so they fail with isolated projects on. Run them with `-Dorg.gradle.isolated-projects=false`:
+`org.polyfrost.release` needs [one line in `settings.gradle.kts`](standalone.md#isolated-projects) with isolated projects on.
 
-- `org.polyfrost.release`, which sets up every project of the build from the root.
-- `org.polyfrost.quality` on subprojects of a root without a Polyfrost plugin, because the first of them adds `polyCheck` and the other root tasks to the root project. Apply `org.polyfrost.quality`, `org.polyfrost.release` or `org.polyfrost.mod.root` to the root as well.
+`org.polyfrost.quality` still fails with isolated projects on when it is on subprojects of a root without a Polyfrost plugin, because the first of them adds `polyCheck` and the other root tasks to the root project. Apply `org.polyfrost.quality`, `org.polyfrost.release` or `org.polyfrost.mod.root` to the root as well.

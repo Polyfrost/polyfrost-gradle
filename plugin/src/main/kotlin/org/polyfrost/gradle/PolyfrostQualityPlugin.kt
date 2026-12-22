@@ -93,7 +93,10 @@ object Standalone {
         project.extensions.findByType(PolyfrostStandaloneExtension::class.java)
             ?: project.extensions.create(EXTENSION, PolyfrostStandaloneExtension::class.java).also { ext ->
                 ext.onPublishing = { StandalonePublishing.activate(project, ext) }
-                if (project == project.rootProject) BuildState.of(project).rootRatchetFrom = ext.format.ratchetFrom
+                if (project == project.rootProject) {
+                    BuildState.of(project).rootRatchetFrom = ext.format.ratchetFrom
+                    BuildState.of(project).rootModId = ext.modId
+                }
             }
 
     private val modPlugins = listOf("org.polyfrost.mod", PolyfrostRootPlugin.ID)

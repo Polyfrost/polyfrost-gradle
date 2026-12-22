@@ -21,6 +21,17 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
     @Volatile
     var rootRatchetFrom: Provider<String>? = null
 
+    @Volatile
+    var rootModId: Provider<String>? = null
+
+    // the version org.polyfrost.release releases
+    @Volatile
+    var releaseVersion: Provider<String>? = null
+
+    // the projects org.polyfrost.release.project wires, and the ones a Stonecutter controller owns
+    val releaseProjects: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    val releaseNodes: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     // subprojects whose polyCheckNode and polyFixNode the root's polyCheck and polyFix run
     val checkedProjects: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
@@ -35,6 +46,10 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
     // the release that every other project's GitHub upload joins, unless GitHub is off
     @Volatile
     var githubParent: GithubParent? = null
+
+    // whether any project uploads with publishing { loader }
+    @Volatile
+    var managedUploads: Boolean = false
 
     // the publish tasks tagRelease runs after, by path
     val tagAfter: MutableSet<String> = ConcurrentHashMap.newKeySet()
