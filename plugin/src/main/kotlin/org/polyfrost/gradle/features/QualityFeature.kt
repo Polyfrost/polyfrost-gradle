@@ -75,7 +75,7 @@ object QualityFeature : Feature {
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val target = QualityTarget(
             project.provider { ctx.modId },
-            project.provider { setOf(ctx.defaultGroup, ctx.modGroup) },
+            project.provider { setOfNotNull(PolyProperties.of(project).defaultGroup, ctx.modGroup) },
             ctx.mcVersion,
             ctx.loader.id,
             ctx::eval,

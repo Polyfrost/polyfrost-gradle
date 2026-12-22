@@ -49,7 +49,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
         val sc = project.extensions.findByType(StonecutterBuildExtension::class.java)
         val target = QualityTarget(
             ext.modId,
-            project.provider { setOf(PolyProperties.defaultGroup(project)) },
+            project.provider { setOfNotNull(PolyProperties.of(project).defaultGroup ?: project.group.toString().ifEmpty { null }) },
             sc?.current?.version,
             sc?.current?.project?.substringAfterLast('-'),
             { predicate -> sc != null && sc.eval(sc.current.version, predicate) },

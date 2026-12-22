@@ -86,7 +86,12 @@ object ErrorProneSettings {
         if (mcVersion != null) add("-XepOpt:Polyfrost:McVersion=$mcVersion")
         if (loader != null) add("-XepOpt:Polyfrost:Loader=$loader")
         if (javaPackages.isNotEmpty()) add("-XepOpt:Polyfrost:JavaPackages=${javaPackages.joinToString(",")}")
-        add("-XepOpt:NullAway:AnnotatedPackages=${nullSafePackages.joinToString(",")}")
+        // NullAway refuses to start without either of these
+        if (nullSafePackages.isEmpty()) {
+            add("-XepOpt:NullAway:OnlyNullMarked=true")
+        } else {
+            add("-XepOpt:NullAway:AnnotatedPackages=${nullSafePackages.joinToString(",")}")
+        }
         // reads the null annotations of code outside those packages, such as Minecraft before 1.21.11
         add("-XepOpt:NullAway:AcknowledgeRestrictiveAnnotations=true")
         add("-XepOpt:NullAway:TreatGeneratedAsUnannotated=true")

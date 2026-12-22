@@ -45,6 +45,13 @@ class PolyPropertiesTest {
     }
 
     @Test
+    fun `only a namespaced build without a group has no default group`() {
+        assertEquals("org.polyfrost", properties(null).defaultGroup)
+        assertEquals("dev.acme", properties("acme", "acme.group" to " dev.acme ").defaultGroup)
+        assertNull(properties("acme").defaultGroup)
+    }
+
+    @Test
     fun `polyfrost credentials in a namespaced build are ignored without a warning`() {
         val props = properties(
             "acme",

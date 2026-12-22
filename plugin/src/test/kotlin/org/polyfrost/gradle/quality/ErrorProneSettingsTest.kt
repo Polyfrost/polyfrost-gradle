@@ -16,8 +16,9 @@ class ErrorProneSettingsTest {
         modId: String? = "polysprint",
         javaPackages: Set<String> = emptySet(),
         warnOnly: Boolean = false,
+        nullSafePackages: Set<String> = setOf("org.polyfrost", "dev.example"),
     ): List<String> =
-        ErrorProneSettings.args(modId, "1.21.11", "fabric", errors, warnings, disabled, setOf("org.polyfrost", "dev.example"), javaPackages, warnOnly)
+        ErrorProneSettings.args(modId, "1.21.11", "fabric", errors, warnings, disabled, nullSafePackages, javaPackages, warnOnly)
 
     private fun severityFlags(args: List<String>): List<String> = args.filter { it.startsWith("-Xep:") }
 
@@ -37,6 +38,14 @@ class ErrorProneSettingsTest {
             ),
             severityFlags(args()),
         )
+    }
+
+    @Test
+    fun `without a group NullAway only checks NullMarked code`() {
+        assertTrue("-XepOpt:NullAway:AnnotatedPackages=org.polyfrost,dev.example" in args())
+        val flags = args(nullSafePackages = emptySet())
+        assertTrue("-XepOpt:NullAway:OnlyNullMarked=true" in flags)
+        assertFalse(flags.any { "AnnotatedPackages" in it })
     }
 
     @Test

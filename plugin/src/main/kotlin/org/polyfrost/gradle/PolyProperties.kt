@@ -32,6 +32,13 @@ class PolyProperties(
         return raw(key)
     }
 
+    /**
+     * The Maven group of a mod that sets none: `<namespace>.group`, or org.polyfrost without a namespace. Null in a
+     * namespaced build that does not set it.
+     */
+    val defaultGroup: String?
+        get() = this[GROUP]?.trim()?.takeIf(String::isNotEmpty) ?: ModContext.DEFAULT_GROUP.takeIf { namespace == null }
+
     /** The environment variable this build reads in place of `POLYFROST_<suffix>`, like `ACME_BETA`. */
     fun envName(suffix: String): String = (namespace ?: DEFAULT).uppercase().replace(NON_ENV, "_") + "_" + suffix
 
@@ -91,12 +98,12 @@ class PolyProperties(
             return project.providers.gradleProperty(properties.key(name))
         }
 
-        /** The Maven group for this build when a mod sets none: `<namespace>.group`, or org.polyfrost without a namespace. */
-        fun defaultGroup(project: Project): String {
+        /**
+         * [PolyProperties.defaultGroup], for callers that can't do without one.
+         */
+        fun requireDefaultGroup(project: Project): String {
             val properties = of(project)
-            properties[GROUP]?.trim()?.takeIf(String::isNotEmpty)?.let { return it }
-            if (properties.namespace == null) return ModContext.DEFAULT_GROUP
-            throw GradleException(
+            return properties.defaultGroup ?: throw GradleException(
                 "This build has no Maven group: mod.group is not set and neither is ${properties.key(GROUP)}. " +
                     "Set mod.group in ${ModContext.MOD_TOML}, or ${properties.key(GROUP)} in gradle.properties.",
             )

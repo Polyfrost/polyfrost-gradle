@@ -34,7 +34,7 @@ class ModContext(
     val modVersion: String by lazy { requireLocal("mod.version") }
     val isBeta: Boolean = BetaBuild.enabled(project)
     val buildVersion: String by lazy { BetaBuild.version(modVersion, isBeta) }
-    val defaultGroup: String by lazy { PolyProperties.defaultGroup(project) }
+    val defaultGroup: String by lazy { PolyProperties.requireDefaultGroup(project) }
     val modGroup: String by lazy { lookup.local("mod.group") ?: defaultGroup }
     val modDescription: String by lazy { lookup.local("mod.description").orEmpty() }
 
