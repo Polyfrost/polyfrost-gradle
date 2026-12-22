@@ -12,6 +12,7 @@ import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskProvider
+import org.gradle.api.tasks.bundling.Zip
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
@@ -46,6 +47,7 @@ object TestFeature : Feature {
     const val GENERATE_TESTS = "generatePolyfrostTests"
     const val GENERATE_SMOKE = "generatePolyfrostSmokeMod"
     const val SMOKE_JAR = "polyfrostSmokeJar"
+    const val STRICT_MOD_JAR = "polyfrostStrictModJar"
     const val SMOKE_SOURCE_SET = "polyfrostSmoke"
     const val PROD_SMOKE = "prodSmokeTest"
     const val ORNITHE_INTERMEDIARY = "polyfrostOrnitheIntermediary"
@@ -69,7 +71,7 @@ object TestFeature : Feature {
         addDependencies(project, ctx, platform)
         registerGeneratedTests(project, ext, ctx, platform != null)
         configureTestTasks(project)
-        registerSmokeTests(project, ctx, platform)
+        registerSmokeTests(project, ext, ctx, platform)
     }
 
     private fun addDependencies(project: Project, ctx: ModContext, platform: TestPlatform?) {
@@ -134,9 +136,9 @@ object TestFeature : Feature {
         }
     }
 
-    private fun registerSmokeTests(project: Project, ctx: ModContext, platform: TestPlatform?) {
+    private fun registerSmokeTests(project: Project, ext: PolyfrostExtension, ctx: ModContext, platform: TestPlatform?) {
         if (ctx.loader == ModLoader.FORGE) {
-            registerForgeSmoke(project, ctx)
+            registerForgeSmoke(project, ctx, registerStrictModJar(project, ext, ctx))
             return
         }
         if (platform == null) {
@@ -151,10 +153,25 @@ object TestFeature : Feature {
             PROD_SMOKE,
             "Launches the production mod jar in Minecraft with a smoke mod that audits every mixin, then exits.",
             ctx,
+            registerStrictModJar(project, ext, ctx),
             smokeJar,
             runtimeMods,
             intermediary,
         )
+    }
+
+    private fun registerStrictModJar(project: Project, ext: PolyfrostExtension, ctx: ModContext): TaskProvider<Zip> {
+        val optional = ext.modJson.optionalMixinConfigs
+        val required = optional.map { MixinsFeature.configs(project).toSet() - it }
+        return project.tasks.register(STRICT_MOD_JAR, Zip::class.java) {
+            description = "Copies the mod jar with its mixins required again, so the smoke test fails on a missed injection."
+            inputs.property("required", required)
+            from(project.zipTree(LoaderPlatforms.of(ctx).modJar(project).flatMap { it.archiveFile }))
+            filteringCharset = "UTF-8"
+            eachFile { if (path in required.get()) filter(RequireMixinConfig::class.java) }
+            archiveFileName.set("${ctx.modId}-strict.jar")
+            destinationDirectory.set(project.layout.buildDirectory.dir("polyfrost/smoke"))
+        }
     }
 
     private fun registerUnsupported(project: Project, name: String, ctx: ModContext) {
@@ -166,7 +183,7 @@ object TestFeature : Feature {
         }
     }
 
-    private fun registerForgeSmoke(project: Project, ctx: ModContext) {
+    private fun registerForgeSmoke(project: Project, ctx: ModContext, modJar: TaskProvider<Zip>) {
         val smokeJar = registerSmokeMod(project, forge = true)
         val runtimeMods = project.configurations.create(FORGE_PRODUCTION_MODS) {
             isCanBeConsumed = false
@@ -189,7 +206,7 @@ object TestFeature : Feature {
             group = VERIFICATION
             description = "Installs Forge $minecraft-$forge, launches the reobfuscated mod jar in it with a smoke mod that audits every mixin, then exits."
             this.installer.from(installer)
-            mods.from(LoaderPlatforms.of(ctx).modJar(project).flatMap { it.archiveFile }, smokeJar, runtimeMods)
+            mods.from(modJar, smokeJar, runtimeMods)
             minecraftVersion.set(minecraft)
             forgeVersion.set(forge)
             modId.set(ctx.modId)
@@ -279,6 +296,7 @@ object TestFeature : Feature {
         name: String,
         description: String,
         ctx: ModContext,
+        modJar: TaskProvider<Zip>,
         smokeJar: TaskProvider<Jar>,
         runtimeMods: TaskProvider<NestableJarGenerationTask>,
         intermediary: Configuration?,
@@ -290,7 +308,8 @@ object TestFeature : Feature {
         val configure: ClientProductionRunTask.() -> Unit = {
             group = VERIFICATION
             this.description = description
-            mods.from(smokeJar, runtimeMods.flatMap { it.outputDirectory }.map { it.asFileTree })
+            // replaces the released jar, which Loom adds itself
+            mods.setFrom(modJar, smokeJar, runtimeMods.flatMap { it.outputDirectory }.map { it.asFileTree })
             runDir.set(runDirectory)
             doFirst(HeavyLoadGuard(ci, force, forceKey))
         }

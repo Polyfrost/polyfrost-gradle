@@ -101,8 +101,8 @@ Forge packages:
 
 | Rule | Checks |
 |---|---|
-| `validation.mixin-config-required` | `"required": true`. |
-| `validation.mixin-default-require` | `"injectors": { "defaultRequire": 1 }` or higher. |
+| `validation.mixin-config-required` | `"required": true` in the sources (see [Mixin failures](#mixin-failures)). |
+| `validation.mixin-default-require` | `"injectors": { "defaultRequire": 1 }` or higher in the sources. |
 | `validation.mixin-compatibility-level` | `compatibilityLevel` is `JAVA_<n>` for the node. Write `"${java}"` and the plugin expands it. |
 | `validation.mixin-min-version` | `"minVersion": "0.8"`. |
 | `validation.mixin-unlisted` | Every `@Mixin` class (found with ASM) is in `mixins`, `client` or `server` of a loaded config: one that `fabric.mod.json` lists, or a resource with a `package` key whose path the compiled code names as a string, such as for `Mixins.addConfiguration`. A mixin in the package of a config with a `plugin` is skipped when the compiled code names that mixin as a string (relative to the package), because the plugin's `getMixins()` adds it. A plugin that only filters with `shouldApplyMixin` gets no exemption. |
@@ -162,11 +162,19 @@ Rule `test.mixin-test`. Each node generates a `MixinTest` and a `TestBootstrap` 
 - `fabric-loader-junit` is added to `testImplementation` on Fabric and Ornithe.
 - Turn it off per node with `polyfrost { tests { mixinTest = false } }`.
 
+### Mixin failures
+
+A mixin or injector that doesn't apply fails in development and carries on for players:
+
+- The mixin configs in the sources are strict: `"required": true` and `injectors.defaultRequire` 1. Dev runs, the generated `MixinTest` and `prodSmokeTest` stop on the first mixin or injector that doesn't apply.
+- The released jar gets `"required": false` and `injectors.defaultRequire` 0 when the `jar` task packs it, so a clash with another mod costs one feature instead of the game. An injector that sets its own `require` keeps it.
+- Mixin logs a mixin that fails to apply as a warning. It says nothing about a single injector that matched nothing.
+
 ### prodSmokeTest
 
-Rule `test.prod-smoke`. On Fabric and Ornithe this runs Loom's production client run with the remapped jar and a generated smoke mod (`polyfrost-smoke`). The smoke mod audits every mixin after Minecraft starts, then exits with 0 or 1.
+Rule `test.prod-smoke`. On Fabric and Ornithe this runs Loom's production client run with a copy of the released jar whose mixins are required again (`polyfrostStrictModJar`) and a generated smoke mod (`polyfrost-smoke`). The smoke mod audits every mixin after Minecraft starts, then exits with 0 or 1.
 
-On Forge 1.20.1 it installs the real Forge client with the official installer into `<gradle user home>/caches/polyfrost/forge-client/<mc>-<forge>`, then launches it the way the Minecraft launcher does, on the node's Java version with `-Xmx2G`. The mods folder gets the reobfuscated jar, a Forge smoke mod (`polyfrost_smoke`) and the published jars of the mod's runtime mods, such as Kotlin for Forge. When the title screen opens, the smoke mod checks that the mod is loaded, audits every mixin, then exits. The task passes only on exit code 0 with the smoke mod's success line, so a mod that closes the game early fails it. Forge's mod loading error screen also fails it.
+On Forge 1.20.1 it installs the real Forge client with the official installer into `<gradle user home>/caches/polyfrost/forge-client/<mc>-<forge>`, then launches it the way the Minecraft launcher does, on the node's Java version with `-Xmx2G`. The mods folder gets the same strict copy of the reobfuscated jar, a Forge smoke mod (`polyfrost_smoke`) and the published jars of the mod's runtime mods, such as Kotlin for Forge. When the title screen opens, the smoke mod checks that the mod is loaded, audits every mixin, then exits. The task passes only on exit code 0 with the smoke mod's success line, so a mod that closes the game early fails it. Forge's mod loading error screen also fails it.
 
 On NeoForge the task exists but fails with a message that it is not supported (rule `test.unsupported-loader`).
 

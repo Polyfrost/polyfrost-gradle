@@ -6,6 +6,7 @@ import java.io.File
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.jvm.tasks.Jar
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyfrostExtension
@@ -37,8 +38,13 @@ object MixinsFeature : Feature {
         val fletchingTable = project.extensions.getByType(FTBaseExtension::class.java) as ExtensionAware
         val mixins = fletchingTable.extensions.getByType(FTMixinExtension::class.java)
         mixins.backend.set(FTMixinExtension.MixinBackend.JAVA)
-        val configs = project.rootDir.resolve("src/main/resources").listFiles { file -> isMixinConfig(file) }.orEmpty().map { it.name }.sorted()
+        val configs = configs(project)
         if (configs.isEmpty()) return
+        project.tasks.named("jar", Jar::class.java) {
+            inputs.property("polyfrostMixinRequirements", "relaxed")
+            filteringCharset = "UTF-8"
+            filesMatching(configs) { filter(RelaxMixinConfig::class.java) }
+        }
         val main = project.extensions.getByType(SourceSetContainer::class.java).getByName("main")
         val repositories = project.repositories.toList()
         // this runs at apply time because Fletching Table adds its dependencies on the first mixin() call
@@ -46,6 +52,12 @@ object MixinsFeature : Feature {
         // Fletching Table adds an unfiltered mavenLocal() and its own snapshot repo; ModRepositories covers both
         project.repositories.removeIf { it !in repositories }
     }
+
+    /**
+     * The names of the mixin configs in the mod's resources.
+     */
+    fun configs(project: Project): List<String> =
+        project.rootDir.resolve("src/main/resources").listFiles { file -> isMixinConfig(file) }.orEmpty().map { it.name }.sorted()
 
     private fun isMixinConfig(file: File): Boolean {
         if (!file.isFile || file.extension != "json") return false

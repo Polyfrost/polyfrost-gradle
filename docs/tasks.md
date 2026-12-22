@@ -69,6 +69,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `generatePolyfrostTests` | node | Writes `MixinTest` and the test bootstrap. |
 | `prodSmokeTest` | node | Launches the production jar with a smoke mod that audits every mixin. Fabric, Ornithe and Forge 1.20.1. On NeoForge it fails with a message. Not part of `check`. |
 | `generatePolyfrostSmokeMod` / `polyfrostSmokeJar` | node | Build the smoke mod. |
+| `polyfrostStrictModJar` | node | Copies the released jar with its mixins required again, for `prodSmokeTest`. |
 
 ### API
 

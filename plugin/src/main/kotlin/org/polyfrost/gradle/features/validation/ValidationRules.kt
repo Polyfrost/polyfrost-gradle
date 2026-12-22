@@ -25,7 +25,7 @@ object ValidationRules {
         "validation.mixin-config-required",
         TOOL,
         Severity.ERROR,
-        "Every mixin config must set \"required\": true, so a mixin that fails to apply stops the game instead of silently doing nothing.",
+        "Every mixin config must set \"required\": true, so a mixin that fails to apply stops dev runs and tests. The released jar has it turned off.",
         "Set \"required\": true in the mixin config.",
     )
 
@@ -33,7 +33,7 @@ object ValidationRules {
         "validation.mixin-default-require",
         TOOL,
         Severity.ERROR,
-        "Every mixin config must set \"injectors\": { \"defaultRequire\": 1 }, so an injector that matches nothing is an error.",
+        "Every mixin config must set \"injectors\": { \"defaultRequire\": 1 }, so an injector that matches nothing stops dev runs and tests. The released jar has it turned off.",
         "Add \"injectors\": { \"defaultRequire\": 1 } to the mixin config.",
     )
 
