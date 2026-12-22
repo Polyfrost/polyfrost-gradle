@@ -68,6 +68,8 @@ javac gets `-Xlint:all`, `-Xmaxerrs 100000` and `-Xmaxwarns 100000` (so one comp
 | `-Xlint:-classfile` | It only reports problems in other people's class files: the remapped 1.8.9 jar's Java 6 classes with `MethodParameters` attributes, and log4j and JOML jars on modern nodes. Nothing in the mod can fix them. |
 | `-Xlint:-processing` | javac's note that no processor claimed some annotations. Mixin's processor never claims annotations it doesn't use. Mixin's own warnings still go through `-Werror`. |
 
+On mod nodes, kotlinc also gets `-Xno-param-assertions`, `-Xno-call-assertions` and `-Xno-receiver-assertions`. Without them it adds an `Intrinsics` call for every non-null parameter of a public function and for every Java call result used as non-null.
+
 kotlinc gets `allWarningsAsErrors` (unless turned off, rule `quality.kotlinc-werror`), `extraWarnings`, `progressiveMode` and `-Xrender-internal-diagnostic-names`. Version-dependent exemptions:
 
 | Nodes | Flag | Why |

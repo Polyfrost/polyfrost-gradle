@@ -208,6 +208,8 @@ object CoreFeature : Feature {
         project.pluginManager.withPlugin(KOTLIN_JVM) {
             project.tasks.withType(KotlinCompile::class.java).configureEach {
                 compilerOptions.jvmTarget.set(JvmTarget.fromTarget(java.majorVersion))
+                // Kotlin otherwise calls into Intrinsics for every parameter and Java call result it takes as non-null
+                compilerOptions.freeCompilerArgs.addAll("-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions")
             }
             val daemonArgs = project.providers.gradleProperty(DaemonArgs.KOTLIN_DAEMON_PROPERTY)
                 .map { DaemonArgs.kotlinDaemon(it, DaemonArgs.currentArgs()) }
