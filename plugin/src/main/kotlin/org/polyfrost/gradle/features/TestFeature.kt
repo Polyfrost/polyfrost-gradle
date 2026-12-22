@@ -311,6 +311,8 @@ object TestFeature : Feature {
             // replaces the released jar, which Loom adds itself
             mods.setFrom(modJar, smokeJar, runtimeMods.flatMap { it.outputDirectory }.map { it.asFileTree })
             runDir.set(runDirectory)
+            // Fabric Loader otherwise shows a crash in a window and waits for someone to close it
+            jvmArgs.add("-Dfabric.noGui=true")
             doFirst(HeavyLoadGuard(ci, force, forceKey))
         }
         if (intermediary == null) {
