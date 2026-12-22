@@ -84,7 +84,10 @@ object FabricPlatform : LoaderPlatform {
 
         deps.add("modImplementation", "net.fabricmc:fabric-loader:$loaderVersion")
         project.pluginManager.withPlugin(KOTLIN_JVM) {
-            deps.add("modLocalRuntime", "net.fabricmc:fabric-language-kotlin:${ctx.requireProp("deps.fabric_language_kotlin")}")
+            val languageKotlin = "net.fabricmc:fabric-language-kotlin:${ctx.requireProp("deps.fabric_language_kotlin")}"
+            deps.add("modLocalRuntime", languageKotlin)
+            // only the remapping Loom passes modLocalRuntime on to tests, and Fabric Loader won't start a mod whose dependency is missing
+            if (ctx.isUnobfuscated) deps.add("testRuntimeOnly", languageKotlin)
         }
         addLater(project, "modImplementation") {
             if (!ext.oneconfigEnabled.get()) return@addLater emptyList()
