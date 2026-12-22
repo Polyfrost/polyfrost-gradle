@@ -1,6 +1,9 @@
 package org.polyfrost.gradle.publish
 
+import com.sun.net.httpserver.HttpServer
 import java.io.File
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -234,5 +237,139 @@ class ReleaseFunctionalTest {
         assertTrue(output.contains("[polyfrost:release.beta-build]"), output)
         assertNull(localTag("v1.0.0"))
         assertEquals(emptyList<String>(), remoteTags())
+    }
+
+    // answers every upload with the status and every download with 404
+    private fun <T> withRepository(status: Int = 201, action: (String) -> T): T {
+        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+        server.createContext("/") { exchange ->
+            exchange.requestBody.readAllBytes()
+            exchange.sendResponseHeaders(if (exchange.requestMethod == "PUT") status else 404, -1)
+            exchange.close()
+        }
+        server.start()
+        try {
+            return action("http://127.0.0.1:${server.address.port}/")
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    private fun mavenNode(url: String, extra: String = "") = """
+        plugins { `maven-publish` }
+        publishing {
+            publications.create<MavenPublication>("lib") {
+                groupId = "org.polyfrost"
+                artifactId = "example"
+                version = "1.0.0"
+                artifact(rootDir.resolve("CHANGELOG.md")) { extension = "md" }
+            }
+            repositories.maven("$url") {
+                name = "fixture"
+                isAllowInsecureProtocol = true
+            }
+        }
+        $extra
+    """.trimIndent()
+
+    private fun modNode(dryRun: Boolean, body: String = "") = """
+        plugins { id("me.modmuss50.mod-publish-plugin") }
+        publishMods {
+            dryRun = $dryRun
+            file = rootDir.resolve("CHANGELOG.md")
+            version = "1.0.0"
+            displayName = "Example"
+            changelog = "Changes"
+            type = STABLE
+            modLoaders.add("fabric")
+            $body
+        }
+    """.trimIndent()
+
+    // port 1 on the loopback address refuses every connection
+    private val refusedModrinth = """
+        maxRetries = 1
+        modrinth {
+            apiEndpoint = "http://127.0.0.1:1"
+            accessToken = "fake-token"
+            projectId = "abcdefgh"
+            minecraftVersions.add("26.3")
+        }
+    """.trimIndent()
+
+    @Test
+    fun `tagRelease tags after live uploads, also from the configuration cache`() = withRepository { url ->
+        fixture.setUp(nodeScript = mavenNode(url))
+        val output = fixture.runner("tagRelease", "publish", TOKEN).build().output
+        assertTrue(output.indexOf("ToFixtureRepository") in 0 until output.indexOf(":tagRelease"), output)
+        assertEquals(listOf("v1.0.0"), remoteTags())
+
+        fixture.git("tag", "-d", "v1.0.0")
+        fixture.remoteGit("tag", "-d", "v1.0.0")
+        val cached = fixture.runner("tagRelease", "publish", TOKEN).build().output
+        assertTrue(cached.contains("Reusing configuration cache"), cached)
+        assertEquals(listOf("v1.0.0"), remoteTags())
+    }
+
+    @Test
+    fun `tagRelease leaves no tag when an upload fails, also from the configuration cache`() {
+        withRepository { url ->
+            fixture.setUp(nodeScript = mavenNode(url))
+            fixture.runner("tagRelease", "publish", TOKEN, "--continue").build()
+            fixture.git("tag", "-d", "v1.0.0")
+            fixture.remoteGit("tag", "-d", "v1.0.0")
+        }
+        val output = fixture.runner("tagRelease", "publish", TOKEN, "--continue").buildAndFail().output
+        assertTrue(output.contains("Reusing configuration cache"), output)
+        assertTrue(output.contains("[polyfrost:release.publish-failed]"), output)
+        assertTrue(output.contains(":26.3-fabric:publishLibPublicationToFixtureRepository"), output)
+        assertNull(localTag("v1.0.0"))
+        assertEquals(emptyList<String>(), remoteTags())
+    }
+
+    @Test
+    fun `tagRelease leaves no tag when a mod upload fails`() {
+        fixture.setUp(nodeScript = modNode(dryRun = false, body = refusedModrinth))
+        val output = fixture.runner("tagRelease", "publishMods", TOKEN, "--continue").buildAndFail().output
+        assertTrue(output.contains("[polyfrost:release.publish-failed]"), output)
+        assertTrue(output.contains(":26.3-fabric:publishModrinth"), output)
+        assertNull(localTag("v1.0.0"))
+    }
+
+    @Test
+    fun `tagRelease leaves no tag when an upload is skipped`() = withRepository { url ->
+        fixture.setUp(nodeScript = mavenNode(url, "tasks.withType<PublishToMavenRepository>().configureEach { enabled = false }"))
+        val output = fixture.runner("tagRelease", "publish", TOKEN).buildAndFail().output
+        assertTrue(output.contains("[polyfrost:release.publish-failed]"), output)
+        assertNull(localTag("v1.0.0"))
+    }
+
+    @Test
+    fun `tagRelease is skipped when a node's upload is a dry run`() {
+        fixture.setUp(nodeScript = modNode(dryRun = true, body = refusedModrinth))
+        val output = fixture.runner("tagRelease", "publishMods", TOKEN).build().output
+        assertTrue(output.contains(":26.3-fabric:publishModrinth is a dry run"), output)
+        assertNull(localTag("v1.0.0"))
+    }
+
+    @Test
+    fun `a live upload in a node makes the preflight strict, also from the configuration cache`() = withRepository { url ->
+        fixture.setUp(nodeScript = mavenNode(url))
+        fixture.dir.resolve("README.md").writeText("Dirty\n")
+        repeat(2) { run ->
+            val output = fixture.runner("publish").buildAndFail().output
+            assertTrue(output.contains("Release preflight for v1.0.0 failed"), output)
+            assertTrue(output.contains("[polyfrost:release.dirty-tree]"), output)
+            assertEquals(run == 1, output.contains("Reusing configuration cache"), output)
+        }
+    }
+
+    @Test
+    fun `the preflight refuses a live release whose Maven upload stays in the dry-run folder`() {
+        fixture.setUp(nodeScript = mavenNode("file://${fixture.dir}/build/polyfrost-maven-dry-run"))
+        val output = fixture.runner("tagRelease", "publish", TOKEN).buildAndFail().output
+        assertTrue(output.contains("[polyfrost:release.maven-local]"), output)
+        assertTrue(output.contains(":26.3-fabric:publishLibPublicationToFixtureRepository"), output)
+        assertNull(localTag("v1.0.0"))
     }
 }

@@ -2,10 +2,9 @@ package org.polyfrost.gradle.features
 
 import java.util.concurrent.Callable
 import org.gradle.api.GradleException
-import me.modmuss50.mpp.PublishModTask
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
-import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostRootExtension
@@ -16,6 +15,7 @@ import org.polyfrost.gradle.features.publish.KeepAChangelog
 import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.Release
 import org.polyfrost.gradle.features.publish.ReleaseProblem
+import org.polyfrost.gradle.features.publish.UploadKind
 
 object ReleaseTagFeature : Feature {
     override val name: String = "release-tag"
@@ -40,33 +40,34 @@ object ReleaseTagFeature : Feature {
         lookup: (String) -> String?,
     ) {
         val dir = project.rootDir
-        val graph = project.gradle.taskGraph
+        val service = BuildState.provider(project)
+        val state = service.get()
+        val scheduled = project.provider { state.uploads.toList() }
+        val versionValue = project.provider { modVersion() }
+        val targetReasons = project.provider { Release.targets(project, lookup).reasons }
+        val forced = project.provider { Release.flag(project, PublishTargets.DRY_RUN_PROPERTY) }
+        val noPush = project.provider { Release.flag(project, Release.NO_PUSH_PROPERTY) }
+        val noPushKey = PolyProperties.key(project, Release.NO_PUSH_PROPERTY)
         project.tasks.register(Release.TAG_TASK) {
             group = "publishing"
             description = "Creates the annotated tag v<mod.version> with the changelog section and pushes only that tag to origin."
             dependsOn(Release.PREFLIGHT_TASK)
-            mustRunAfter(Callable { PublishFeature.publishTasks(project).filter(PublishFeature::isTagGated) })
-            notCompatibleWithConfigurationCache("tagRelease checks how this build's upload tasks ended before it tags.")
+            mustRunAfter(Callable { state.tagAfter.toList() })
+            usesService(service)
             doLast {
-                val version = modVersion()
+                val version = versionValue.get()
                 val tag = Release.tagName(version)
-                val targets = Release.targets(project, lookup)
-                val uploads = graph.allTasks.filterIsInstance<PublishModTask>()
-                val dryUploads = uploads.filter { it.dryRun.get() }.map { "${it.path} is a dry run" }
-                val liveMaven = graph.allTasks.filterIsInstance<PublishToMavenRepository>().any { it.repository?.url?.scheme != "file" }
-                val noUploads = uploads.isEmpty() && !liveMaven
-                val forced = Release.flag(project, PublishTargets.DRY_RUN_PROPERTY)
-                val reasons = (if (targets.dryRun && (noUploads || forced)) targets.reasons else emptyList()) + dryUploads
+                val uploads = scheduled.get()
+                val dryUploads = uploads.filter { it.isMod && it.dryRun }.map { "${it.path} is a dry run" }
+                val noUploads = uploads.none { it.isMod || it.kind == UploadKind.MAVEN && it.url?.scheme != "file" }
+                val reasons = (if (noUploads || forced.get()) targetReasons.get() else emptyList()) + dryUploads
                 if (reasons.isNotEmpty()) {
                     logger.lifecycle("Skipping tag $tag: this is a dry run (${reasons.joinToString("; ")}).")
                     return@doLast
                 }
-                val failed = graph.allTasks.filter {
-                    PublishFeature.isTagGated(it) && (
-                        it.state.failure != null || !it.state.executed ||
-                            (it is PublishModTask || it is PublishToMavenRepository) && it.state.skipped
-                        )
-                }
+                val finished = service.get().finishedUploads
+                // the GitHub release is made from the tag, so its uploads run after this
+                val failed = uploads.filter { it.kind != UploadKind.GITHUB && it.path !in finished }
                 if (failed.isNotEmpty()) {
                     throw GradleException(
                         ReleaseProblem(
@@ -84,8 +85,7 @@ object ReleaseTagFeature : Feature {
                             "Add the section, or run ./gradlew patchChangelog, then run tagRelease again.",
                         ).format(),
                     )
-                val push = pushTag.get() && !Release.flag(project, Release.NO_PUSH_PROPERTY)
-                Release.tag(dir, version, message, push, logger::lifecycle, PolyProperties.key(project, Release.NO_PUSH_PROPERTY))
+                Release.tag(dir, version, message, pushTag.get() && !noPush.get(), logger::lifecycle, noPushKey)
             }
         }
     }

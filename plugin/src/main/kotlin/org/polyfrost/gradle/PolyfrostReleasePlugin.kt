@@ -38,7 +38,7 @@ class PolyfrostReleasePlugin : Plugin<Project> {
             val publisher = this
             publisher.pluginManager.withPlugin(MOD_PUBLISH) { wireModPublish(publisher, root, version, lookup, preflight) }
             publisher.pluginManager.withPlugin(STONECUTTER) { orderStonecutter(publisher) }
-            PublishFeature.gateMavenPublishing(publisher)
+            PublishFeature.gateUploads(publisher)
         }
     }
 

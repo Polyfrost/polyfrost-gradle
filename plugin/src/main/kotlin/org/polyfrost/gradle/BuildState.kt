@@ -6,6 +6,7 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.polyfrost.gradle.features.publish.Upload
 
 // isolated projects forbid reading another project's plugins, extensions and tasks, so the root project's plugins
 // leave here what the other projects need; Gradle always configures the root project before the others
@@ -30,8 +31,19 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
     // the problem and SARIF files of the checks in this build's task graph, the only ones polyCheckReport reads
     val checkReports: MutableSet<RegularFile> = ConcurrentHashMap.newKeySet()
 
+    // the publish tasks tagRelease runs after, by path
+    val tagAfter: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // the publish tasks in this build's task graph
+    val uploads: MutableSet<Upload> = ConcurrentHashMap.newKeySet()
+
+    // the publish tasks that succeeded, by path; filled while tasks run, so it is never read from the configuration cache
+    val finishedUploads: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     companion object {
-        fun of(project: Project): BuildState =
-            project.gradle.sharedServices.registerIfAbsent("polyfrostBuildState", BuildState::class.java) {}.get()
+        fun provider(project: Project): Provider<BuildState> =
+            project.gradle.sharedServices.registerIfAbsent("polyfrostBuildState", BuildState::class.java) {}
+
+        fun of(project: Project): BuildState = provider(project).get()
     }
 }

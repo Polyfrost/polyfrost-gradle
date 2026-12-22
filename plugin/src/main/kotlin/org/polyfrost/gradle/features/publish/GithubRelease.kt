@@ -2,8 +2,6 @@ package org.polyfrost.gradle.features.publish
 
 import me.modmuss50.mpp.ModPublishExtension
 import me.modmuss50.mpp.MppPlugin
-import me.modmuss50.mpp.PublishModTask
-import me.modmuss50.mpp.platforms.github.Github
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.Task
@@ -37,8 +35,6 @@ object GithubRelease {
             null
         }
     }
-
-    fun isUpload(task: Task): Boolean = task is PublishModTask && task.platform is Github
 
     fun parent(project: Project): TaskProvider<Task> = project.rootProject.tasks.named(TASK)
 

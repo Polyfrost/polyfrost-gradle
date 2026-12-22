@@ -6,11 +6,11 @@ import me.modmuss50.mpp.MppPlugin
 import me.modmuss50.mpp.PublishModTask
 import org.gradle.api.GradleException
 import org.gradle.api.Project
-import org.gradle.api.Task
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyProperties
@@ -32,6 +32,8 @@ import org.polyfrost.gradle.features.publish.ReleaseProblem
 import org.polyfrost.gradle.features.publish.ReleaseNames
 import org.polyfrost.gradle.features.publish.ReleaseType
 import org.polyfrost.gradle.features.publish.ReleaseTypes
+import org.polyfrost.gradle.features.publish.UploadKind
+import org.polyfrost.gradle.features.publish.Uploads
 import org.polyfrost.gradle.rootBuildDirectory
 import java.io.File
 import java.net.URI
@@ -52,8 +54,6 @@ object PublishFeature : Feature {
     private const val CURSEFORGE_COMPOSE = "publish.curseforge.compose-bundle.slug"
     private const val TOOL = "polyfrost"
     private const val JAVA_COMPONENT = "java"
-
-    val PUBLISH_TASK_NAMES: Set<String> = setOf(PUBLISH_MODS, PUBLISH_MODRINTH, PUBLISH_CURSEFORGE, "publish")
 
     override val rules: List<Rule> = listOf(
         Rule(
@@ -121,14 +121,6 @@ object PublishFeature : Feature {
         ),
     )
 
-    fun isPublishTask(task: Task): Boolean =
-        task.name in PUBLISH_TASK_NAMES || task is PublishModTask || task is PublishToMavenRepository
-
-    fun publishTasks(root: Project): List<Task> =
-        root.allprojects.flatMap { node -> node.tasks.matching(::isPublishTask).toList() }
-
-    fun isTagGated(task: Task): Boolean = isPublishTask(task) && task.name != PUBLISH_MODS && !GithubRelease.isUpload(task)
-
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         project.pluginManager.apply(MppPlugin::class.java)
         val forceDryRun = Release.flag(project, PublishTargets.DRY_RUN_PROPERTY)
@@ -191,10 +183,11 @@ object PublishFeature : Feature {
             lookup("mod.name") ?: lookup("mod.id") ?: project.name
         }
         // the settings plugin gates the other projects
-        gateMavenPublishing(project)
+        gateUploads(project)
     }
 
-    fun gateMavenPublishing(publisher: Project) {
+    fun gateUploads(publisher: Project) {
+        Uploads.record(publisher)
         val preflight = ":${Release.PREFLIGHT_TASK}"
         val forcedDryRun = publisher.provider { Release.flag(publisher, PublishTargets.DRY_RUN_PROPERTY) }
         val dryRunKey = PolyProperties.key(publisher, PublishTargets.DRY_RUN_PROPERTY)
@@ -220,50 +213,40 @@ object PublishFeature : Feature {
         val dryRunReasons = project.provider { Release.targets(project, lookup).let { if (it.dryRun) it.reasons else null } }
         val branchValue = PolyProperties.provider(project, Release.BRANCH_PROPERTY)
         val beta = project.provider { BetaBuild.enabled(project) }
-        val liveUpload = project.objects.property(Boolean::class.javaObjectType).convention(false)
-        val allUploadsDry = project.objects.property(Boolean::class.javaObjectType).convention(false)
-        val localMaven = project.objects.listProperty(String::class.java)
-        val dryRunDir = project.rootBuildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).asFile.toPath().normalize()
+        val state = BuildState.of(project)
+        val scheduled = project.provider { state.uploads.toList() }
+        val tagging = project.provider { project.gradle.taskGraph.hasTask(":${Release.TAG_TASK}") }
+        val dryRunDir = project.rootBuildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).asFile
         // only the namespace, so the task action does not capture the project
         val polyProperties = PolyProperties(PolyProperties.of(project).namespace, { null })
         val branchKey = PolyProperties.key(project, Release.BRANCH_PROPERTY)
         val mavenLogin = PolyProperties.of(project).let { "${it.key(PolyfrostMaven.USERNAME)} and ${it.key(PolyfrostMaven.TOKEN)}" }
-        project.gradle.taskGraph.whenReady {
-            // reading other projects' tasks breaks isolated projects, so builds without a release don't
-            if (!hasTask(":${Release.PREFLIGHT_TASK}")) return@whenReady
-            val uploads = allTasks.filterIsInstance<PublishModTask>()
-            val maven = allTasks.filterIsInstance<PublishToMavenRepository>()
-            val liveMaven = maven.any { it.repository?.url?.scheme?.let { s -> s != "file" } == true }
-            val tagging = allTasks.any { it.project == project && it.name == Release.TAG_TASK }
-            liveUpload.set(liveMaven || uploads.any { !it.dryRun.get() })
-            localMaven.set(
-                maven.filter { task ->
-                    task.repository?.url?.takeIf { it.scheme == "file" }?.let { File(it).toPath().normalize().startsWith(dryRunDir) } == true
-                }.map { it.path },
-            )
-            allUploadsDry.set(
-                if (tagging) {
-                    uploads.isNotEmpty() && uploads.all { it.dryRun.get() }
-                } else {
-                    !liveUpload.get() && (uploads.isNotEmpty() || maven.isNotEmpty())
-                },
-            )
-        }
         project.tasks.register(Release.PREFLIGHT_TASK) {
             group = "publishing"
             description = "Checks the git state and the changelog before any upload; only warns on a dry run."
             doLast {
                 val version = versionValue.get()
+                val mods = scheduled.get().filter { it.isMod }
+                val maven = scheduled.get().filter { it.kind == UploadKind.MAVEN }
+                val liveUpload = mods.any { !it.dryRun } || maven.any { it.url?.scheme?.let { s -> s != "file" } == true }
+                val allUploadsDry = if (tagging.get()) {
+                    mods.isNotEmpty() && mods.all { it.dryRun }
+                } else {
+                    !liveUpload && (mods.isNotEmpty() || maven.isNotEmpty())
+                }
+                val localMaven = maven.filter { upload ->
+                    upload.url?.takeIf { it.scheme == "file" }?.let { File(it).normalize().startsWith(dryRunDir.normalize()) } == true
+                }
                 val reasons = when {
-                    liveUpload.get() -> null
-                    allUploadsDry.get() -> dryRunReasons.orNull ?: listOf("every upload task in this build is a dry run")
+                    liveUpload -> null
+                    allUploadsDry -> dryRunReasons.orNull ?: listOf("every upload task in this build is a dry run")
                     else -> dryRunReasons.orNull
                 }
                 val strictProblems = if (reasons == null) {
-                    Release.remoteTagProblems(dir, version) + localMaven.get().map { path ->
+                    Release.remoteTagProblems(dir, version) + localMaven.map { upload ->
                         ReleaseProblem(
                             Release.MAVEN_LOCAL,
-                            "$path publishes to the local dry-run folder because the Maven credentials are missing, but this is a live release.",
+                            "${upload.path} publishes to the local dry-run folder because the Maven credentials are missing, but this is a live release.",
                             "Set $mavenLogin in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
                         )
                     }
