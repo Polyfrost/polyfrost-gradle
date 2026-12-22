@@ -37,7 +37,7 @@ These fail with a message that says how to fix them:
 | `replacements { }` | `forgePackages` | `true` | The same switch, as a `Property<Boolean>`. |
 | `replacements { }` | `sets` | empty | The selected sets (`legacyNames`, `classTweakerNamed`), as a `SetProperty<String>`. |
 | `release { }` | `push` | `true` | Whether `tagRelease` pushes the tag to `origin`. |
-| `format { }` | `ratchetFrom` | unset | Git ref for Spotless `ratchetFrom`. Unset means every file is checked. |
+| `format { }` | `ratchetFrom` | unset | Git ref for Spotless `ratchetFrom`. Unset means every file is checked. Setting it makes Gradle rebuild the configuration cache after every commit. |
 
 ## Node: `polyfrost { }` in build.gradle.kts
 

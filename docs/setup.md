@@ -80,14 +80,13 @@ polyfrost {
         classTweakerNamed()
     }
     release { push = true }
-    format { ratchetFrom = "origin/main" }
 }
 ```
 
 - `org.polyfrost.mod.root` applies Stonecutter on the root itself, so `id("dev.kikugie.stonecutter")` is optional.
 - The plugin registers the `publishModrinth` and `publishCurseforge` task ordering itself. Remove any `stonecutter { tasks { order(...) } }` block.
 - Replace the hand-written replacement blocks with the opt-in sets under `replacements { }`. `forgePackages()` is on by default. Turn it off with `forgePackages(false)` (see [Nodes and loaders](loaders.md)).
-- `release { push = true }` is the default. `format { ratchetFrom = ... }` limits Spotless to files changed since that ref.
+- `release { push = true }` is the default. Run `./gradlew spotlessApply` once so every file matches the shared style. `format { ratchetFrom = ... }` would limit Spotless to files changed since a ref, but then Gradle rebuilds the configuration cache after every commit.
 
 ## build.gradle.kts
 
