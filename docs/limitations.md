@@ -21,16 +21,9 @@
 
 ## Isolated projects
 
-A mod can't turn on Gradle's [isolated projects](https://docs.gradle.org/current/userguide/isolated_projects.html) yet. polyfrost-gradle itself configures without violations and runs `build`, `check`, `polyCheck`, `polyFix`, `releasePreflight`, `tagRelease` and the uploads with it, as the functional tests do. Two plugins it applies still break every mod node:
+Mods turn on Gradle's [isolated projects](https://docs.gradle.org/current/userguide/isolated_projects.html) in `gradle.properties` (see [Setting up a mod](setup.md#gradleproperties)). Every node configures without violations, and so do `build`, `check`, `polyCheck`, `polyFix`, `releasePreflight`, `tagRelease` and the uploads.
 
-| Plugin | Versions checked | Violation | Source |
-|---|---|---|---|
-| loom-back-compat | 0.4.2, 0.4.3 | Fabric and Ornithe nodes read `Gradle.extensions` | `LoomCompatProjectExtension` in `LoomCompatPlugin.kt` looks up the deprecated settings selector with `project.gradle.extensions.findByType(...)` |
-| ModDevGradle | 2.0.149, 2.0.151 | NeoForge and Forge nodes read `Gradle.plugins` | `ModDevPlugin.java:33` and `LegacyForgeModDevPlugin.java:64` call `project.getGradle().getPlugins().hasPlugin(...)` to skip the repositories applied in settings |
-
-Stonecutter, Fabric Loom, Ploceus, Fletching Table, the Kotlin and Compose compiler plugins, Detekt, the Error Prone plugin, Spotless and the changelog plugin report nothing in `help`, `build` and `polyCheck`.
-
-These parts of polyfrost-gradle read other projects by design, so they still fail with isolated projects on. Run them with `-Dorg.gradle.isolated-projects=false`:
+These parts of polyfrost-gradle read other projects by design, so they fail with isolated projects on. Run them with `-Dorg.gradle.isolated-projects=false`:
 
 - `org.polyfrost.release`, which sets up every project of the build from the root.
 - `org.polyfrost.quality` on subprojects of a root without a Polyfrost plugin, because the first of them adds `polyCheck` and the other root tasks to the root project. Apply `org.polyfrost.quality`, `org.polyfrost.release` or `org.polyfrost.mod.root` to the root as well.
