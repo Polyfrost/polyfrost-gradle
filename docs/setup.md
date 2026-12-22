@@ -9,6 +9,7 @@ A typical block:
 ```kotlin
 pluginManagement {
     repositories {
+        mavenCentral()
         val local = mavenLocal()
         val polyfrostReleases = maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" }
         val polyfrostSnapshots = maven("https://repo.polyfrost.org/snapshots") { name = "PolyfrostSnapshots" }
@@ -28,14 +29,12 @@ pluginManagement {
             }
         }
         exclusiveContent {
-            forRepository { maven("https://maven.neoforged.net/releases") { name = "NeoForged" } }
-            filter { includeGroupAndSubgroups("net.neoforged") }
+            forRepository { maven("https://maven.kikugie.dev/releases") { name = "KikuGie" } }
+            filter { includeGroup("dev.kikugie") }
         }
-        val kikugie = maven("https://maven.kikugie.dev/releases") { name = "KikuGie" }
-        val kikugieSnapshots = maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" }
         exclusiveContent {
-            forRepositories(kikugie, kikugieSnapshots)
-            filter { includeGroupAndSubgroups("dev.kikugie") }
+            forRepository { maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" } }
+            filter { includeGroup("dev.kikugie.fletching-table") }
         }
         exclusiveContent {
             forRepository { gradlePluginPortal() }
@@ -47,7 +46,6 @@ pluginManagement {
                 includeGroup("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext")
             }
         }
-        mavenCentral()
     }
 }
 
@@ -57,7 +55,8 @@ plugins {
 ```
 
 - The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin. KikuGie's snapshots repo hosts Fletching Table.
-- The NeoForged repo is needed even for a Fabric-only mod, because ModDevGradle is on the plugin's classpath.
+- Every repo but Maven Central is limited to its own groups with `exclusiveContent`, so Gradle never asks an unrelated repo for a package. Do the same for any repo you add.
+- Never add an unfiltered `gradlePluginPortal()`. The portal redirects everything it doesn't host to Maven Central, which skips the mirror CI sets up.
 - Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
 - `mavenLocal()` is only used for the `org.polyfrost` groups, and it comes first. To test a local plugin build, run the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Delete the local copies afterwards, or they shadow the published snapshot. Never add an unfiltered `mavenLocal()`.
 - The settings plugin applies Stonecutter, `dev.kikugie.loom-back-compat` and the foojay toolchain resolver itself, at the versions on its classpath. Remove those from the mod's `plugins {}` block.
@@ -129,6 +128,7 @@ org.gradle.jvmargs=-Xmx4G -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000 -XX:-G1Per
 org.gradle.parallel=true
 org.gradle.caching=true
 org.gradle.configuration-cache=true
+org.gradle.isolated-projects=true
 org.gradle.kotlin.dsl.allWarningsAsErrors=true
 detekt.use.worker.api=true
 org.gradle.mirror.maven.settings=true
@@ -139,7 +139,7 @@ org.gradle.mirror.maven.settings=true
 - `detekt.use.worker.api=true` runs Detekt in its own process. Inside the daemon it keeps its memory and holds jars open, so `clean` fails on Windows.
 - `org.gradle.mirror.maven.settings=true` makes Gradle use the Maven mirrors in `~/.m2/settings.xml`. The CI workflows set up a Maven Central mirror there.
 - `org.gradle.caching=true` lets a clean build, or another worktree of the same mod, reuse compile and test outputs.
-- `org.gradle.configuration-cache=true` skips configuration when nothing changed, and `org.gradle.kotlin.dsl.allWarningsAsErrors=true` fails on build script warnings, as the sources already do.
+- `org.gradle.configuration-cache=true` skips configuration when nothing changed, `org.gradle.isolated-projects=true` configures the nodes in parallel and only when a task needs them (see [Known limitations](limitations.md#isolated-projects)), and `org.gradle.kotlin.dsl.allWarningsAsErrors=true` fails on build script warnings, as the sources already do.
 - `org.polyfrost.mod.root` warns (rule `core.daemon-args`) when the flags, the Detekt line or the mirror line are missing, and prints the lines to add. Run `./gradlew --stop` once after changing `org.gradle.jvmargs`.
 - Each node's `test` boots Minecraft in its own JVM. At most two test JVMs run at once, so a full build doesn't start one per node.
 

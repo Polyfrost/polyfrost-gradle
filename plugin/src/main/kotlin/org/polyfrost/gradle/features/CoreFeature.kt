@@ -113,6 +113,7 @@ object CoreFeature : Feature {
         val platform = LoaderPlatforms.of(ctx)
         ModRepositories.configure(project.repositories, lwjglFromCentral = ctx.isOrnithe)
         platform.applyPlugins(project, ctx)
+        if (ctx.isForgeLike) ModRepositories.restrictModDev(project.repositories) else ModRepositories.restrictLoom(project.repositories)
 
         val jarTokens = ReleaseNames.values(ctx, ctx.buildVersion)
         ext.jarVersion.convention(if (ctx.isForgeLike) ReleaseNames.DEFAULT_FORGE_JAR_VERSION else ReleaseNames.DEFAULT_JAR_VERSION)

@@ -6,6 +6,10 @@ import org.gradle.api.artifacts.repositories.InclusiveRepositoryContentDescripto
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 
 object ModRepositories {
+    private val LOOM_DUPLICATES = setOf("Fabric", "MavenRepo2", "Ornithe")
+
+    private val MOJANG_ONLY = listOf("com.mojang", "com.paulscode", "org.lwjgl.lwjgl", "oshi-project", "tv.twitch")
+
     fun configure(
         repositories: RepositoryHandler,
         lwjglFromCentral: Boolean = false,
@@ -13,6 +17,7 @@ object ModRepositories {
     ) = with(repositories) {
         val local = mavenLocal { name = "MavenLocal" }
         val releases = maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostReleases")
+        releases.mavenContent { releasesOnly() }
         val snapshots = maven(url = "https://repo.polyfrost.org/snapshots", name = "PolyfrostSnapshots")
         scoped(exclusive, listOf(local, releases, snapshots)) { includeGroupAndSubgroups("org.polyfrost") }
         strict(exclusive, "https://maven.fabricmc.net/", "FabricMC") { includeGroupAndSubgroups("net.fabricmc") }
@@ -42,11 +47,55 @@ object ModRepositories {
         if (lwjglFromCentral) {
             scoped(exclusive, listOf(mavenCentral { name = "MavenCentralLWJGL" })) { includeGroup("org.lwjgl") }
         }
-        maven(url = "https://central.sonatype.com/repository/maven-snapshots", name = "SonatypeSnapshots")
-            .content { includeGroup("net.kyori") }
+        maven(url = "https://central.sonatype.com/repository/maven-snapshots", name = "SonatypeSnapshots").mavenContent {
+            snapshotsOnly()
+            includeGroup("net.kyori")
+        }
+        mavenCentral()
         maven(url = "https://redirector.kotlinlang.org/maven/compose-dev", name = "ComposeDev")
             .content { includeGroup("org.jetbrains.skiko") }
-        mavenCentral()
+    }
+
+    /**
+     * Limits the repositories Loom and Ploceus add to [repositories] to what only they have. Unfiltered, Gradle asks
+     * Mojang's library repository for every dependency, and Maven Central for Loom's own local artifacts.
+     */
+    fun restrictLoom(repositories: RepositoryHandler) = with(repositories) {
+        // the same servers as FabricMC, OrnitheMC and mavenCentral() above
+        removeIf { it.name in LOOM_DUPLICATES }
+        exclusiveContent {
+            forRepositories(getByName("LoomLocalRemappedMods"))
+            filter { includeGroupAndSubgroups("remapped") }
+        }
+        exclusiveContent {
+            forRepositories(getByName("LoomGlobalMinecraft"), getByName("LoomLocalMinecraft"))
+            filter {
+                includeGroup("net.minecraft")
+                includeGroup("loom")
+            }
+        }
+        val mojang = getByName("Mojang")
+        exclusiveContent {
+            forRepositories(mojang)
+            filter { MOJANG_ONLY.forEach { includeGroup(it) } }
+        }
+        mojang.content {
+            // natives and patched builds next to the ones on Maven Central
+            includeGroup("org.lwjgl")
+            includeModule("com.ibm.icu", "icu4j-core-mojang")
+            includeVersionByRegex(".*", ".*", ".*mojang.*")
+        }
+        matching { it.name == "Quilt" }.configureEach { content { includeGroupAndSubgroups("org.quiltmc") } }
+        matching { it.name == "Forge" }.configureEach { content { includeGroupAndSubgroups("net.minecraftforge") } }
+    }
+
+    /**
+     * Stops Gradle from asking Maven Central for what ModDevGradle's own [repositories] have.
+     */
+    fun restrictModDev(repositories: RepositoryHandler) {
+        repositories.getByName("MavenRepo").content {
+            listOf("cpw.mods", "net.minecraftforge", "net.neoforged").forEach { excludeGroupAndSubgroups(it) }
+        }
     }
 
     private fun RepositoryHandler.maven(url: String, name: String): MavenArtifactRepository = maven {
