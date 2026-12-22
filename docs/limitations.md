@@ -32,6 +32,5 @@ Stonecutter, Fabric Loom, Ploceus, Fletching Table, the Kotlin and Compose compi
 
 These parts of polyfrost-gradle read other projects by design, so they still fail with isolated projects on. Run them with `-Dorg.gradle.isolated-projects=false`:
 
-- GitHub uploads from mod nodes. They join the root's `publishGithub` through the mod-publish plugin's `github { parent(...) }`, which takes a task of another project.
 - `org.polyfrost.release`, which sets up every project of the build from the root.
 - `org.polyfrost.quality` on subprojects of a root without a Polyfrost plugin, because the first of them adds `polyCheck` and the other root tasks to the root project. Apply `org.polyfrost.quality`, `org.polyfrost.release` or `org.polyfrost.mod.root` to the root as well.

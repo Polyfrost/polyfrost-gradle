@@ -138,7 +138,6 @@ object StandalonePublishing {
                 curseforgeCompose = null,
                 modrinth = spec.modrinth,
                 curseforge = spec.curseforge,
-                githubParent = if (publisher != root) ({ GithubRelease.parent(root) }) else null,
             ),
         )
     }

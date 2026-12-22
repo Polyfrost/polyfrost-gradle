@@ -372,4 +372,21 @@ class ReleaseFunctionalTest {
         assertTrue(output.contains(":26.3-fabric:publishLibPublicationToFixtureRepository"), output)
         assertNull(localTag("v1.0.0"))
     }
+
+    @Test
+    fun `a node's GitHub upload joins the root's release`() {
+        fixture.setUp(
+            toml = "publish.modrinth = \"\"\npublish.curseforge = \"\"\npublish.github = \"Polyfrost/Example\"",
+            nodeScript = modNode(dryRun = true).let { script ->
+                "import org.polyfrost.gradle.BuildState\nimport org.polyfrost.gradle.features.publish.GithubRelease\n\n$script\n" +
+                    "publishMods { github { GithubRelease.join(project, this, checkNotNull(BuildState.of(project).githubParent)) } }"
+            },
+        )
+        val output = fixture.runner("publishGithub").build().output
+        val root = output.indexOf("Task :publishGithub")
+        assertTrue(root in 0 until output.indexOf("Task :26.3-fabric:publishGithub"), output)
+        val upload = output.substringAfter("Task :26.3-fabric:publishGithub")
+        assertTrue(upload.contains("Display name: Example 1.0.0"), output)
+        assertTrue(upload.contains("- Fixed the sprint toggle"), output)
+    }
 }

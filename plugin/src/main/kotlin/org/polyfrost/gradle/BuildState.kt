@@ -6,6 +6,7 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.polyfrost.gradle.features.publish.GithubParent
 import org.polyfrost.gradle.features.publish.Upload
 
 // isolated projects forbid reading another project's plugins, extensions and tasks, so the root project's plugins
@@ -30,6 +31,10 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
 
     // the problem and SARIF files of the checks in this build's task graph, the only ones polyCheckReport reads
     val checkReports: MutableSet<RegularFile> = ConcurrentHashMap.newKeySet()
+
+    // the release that every other project's GitHub upload joins, unless GitHub is off
+    @Volatile
+    var githubParent: GithubParent? = null
 
     // the publish tasks tagRelease runs after, by path
     val tagAfter: MutableSet<String> = ConcurrentHashMap.newKeySet()

@@ -2,10 +2,16 @@ package org.polyfrost.gradle.features.publish
 
 import me.modmuss50.mpp.ModPublishExtension
 import me.modmuss50.mpp.MppPlugin
+import me.modmuss50.mpp.PublishModTask
+import me.modmuss50.mpp.platforms.github.Github
+import me.modmuss50.mpp.platforms.github.GithubOptions
 import org.gradle.api.GradleException
 import org.gradle.api.Project
-import org.gradle.api.Task
-import org.gradle.api.tasks.TaskProvider
+import org.gradle.api.file.RegularFile
+import org.gradle.api.provider.Provider
+import org.polyfrost.gradle.BuildState
+
+class GithubParent(val options: GithubOptions, val result: Provider<RegularFile>)
 
 object GithubRelease {
     const val TASK = "publishGithub"
@@ -36,10 +42,18 @@ object GithubRelease {
         }
     }
 
-    fun parent(project: Project): TaskProvider<Task> = project.rootProject.tasks.named(TASK)
-
-    // the same check that decides whether the mod root registers the parent, since nodes can't look at its tasks
-    fun hasModParent(project: Project): Boolean = Release.targets(project, Release.releaseLookup(project)).github.enabled
+    // GithubOptions.parent does the same, but it needs the parent task, and isolated projects forbid using another project's
+    fun join(project: Project, github: Github, parent: GithubParent) {
+        github.releaseResult.set(parent.result)
+        github.version.set(parent.options.version)
+        github.changelog.set(parent.options.changelog)
+        github.type.set(parent.options.type)
+        github.displayName.set(parent.options.displayName)
+        github.repository.set(parent.options.repository)
+        github.commitish.set(parent.options.commitish)
+        github.tagName.set(parent.options.tagName)
+        project.tasks.withType(PublishModTask::class.java).configureEach { if (platform === github) dependsOn(":$TASK") }
+    }
 
     fun registerParent(root: Project, targets: PublishTargets, releaseVersion: () -> String, releaseName: () -> String) {
         if (!targets.github.enabled) return
@@ -64,6 +78,7 @@ object GithubRelease {
             commitish.set(root.provider { git(root, "rev-parse", "-q", "--verify", "HEAD^{commit}") ?: "HEAD" })
             tagName.set(root.provider { Release.tagName(releaseVersion()) })
             allowEmptyFiles.set(true)
+            BuildState.of(root).githubParent = GithubParent(this, root.layout.buildDirectory.file("publishMods/$TASK.json"))
         }
         root.tasks.named(TASK) {
             dependsOn(":${Release.PREFLIGHT_TASK}")

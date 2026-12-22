@@ -292,7 +292,6 @@ object PublishFeature : Feature {
                 curseforgeCompose = composeSlug(CURSEFORGE_COMPOSE),
                 modrinth = ext.publishing.modrinth,
                 curseforge = ext.publishing.curseforge,
-                githubParent = if (GithubRelease.hasModParent(project)) ({ GithubRelease.parent(project) }) else null,
             ),
         )
     }
