@@ -20,8 +20,8 @@
   {
     "id": "CancellableInject",
     "severity": "ERROR",
-    "summary": "Cancelling an injection skips every later injection in the method. An error when it cancels at HEAD on every call, a warning otherwise. Covers cancellable = true and @Cancellable.",
-    "fix": "To replace a method, use @WrapMethod. To skip or change a call or a result, use @WrapOperation, @WrapWithCondition or @ModifyReturnValue. Only cancel to stop the method at a point in the middle. On a hot path, name the wrap handler <modid>$inline$<name> so Polydium's OperationInliner removes the Operation allocation."
+    "summary": "Cancelling an injection skips every later injection in the method. An error when it cancels at HEAD on every call, a warning when it cancels further down. A cancel at HEAD in some cases is fine. Covers cancellable = true and @Cancellable.",
+    "fix": "To skip or change a call or a result, use @WrapOperation, @WrapWithCondition or @ModifyReturnValue. On a hot path, name the wrap handler <modid>$inline$<name> so Polydium's OperationInliner removes the Operation allocation. If the rest of the method must not run, add @AllowInjector.CancellableInject(reason = ...)."
   },
   {
     "id": "ModifyArgs",
@@ -38,8 +38,8 @@
   {
     "id": "OriginalCall",
     "severity": "ERROR",
-    "summary": "@WrapOperation and @WrapMethod handlers must call original.call(...) on at least one path and at most once on each path. A call inside a loop is a warning.",
-    "fix": "Call original.call(...) once, store the result in a local and reuse it. Calls in separate if/else or switch branches are fine, so restructure the handler that way first. To skip a void call on purpose, use @WrapWithCondition."
+    "summary": "@WrapOperation handlers must call original.call(...) on at least one path, @WrapMethod handlers on every path, and both at most once on each path. A @WrapMethod that skips it also skips every other mod's injection into the method. A call inside a loop is a warning.",
+    "fix": "To skip a method in some cases, use @Inject(at = @At(\"HEAD\"), cancellable = true) in a mixin with a priority above 1000. Otherwise call original.call(...) once, store the result in a local and reuse it. Calls in separate if/else or switch branches are fine, so restructure the handler that way first. To skip a void call on purpose, use @WrapWithCondition."
   },
   {
     "id": "NamedLocalOnObfuscated",
