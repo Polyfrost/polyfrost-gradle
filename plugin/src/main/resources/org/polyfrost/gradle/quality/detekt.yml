@@ -172,6 +172,9 @@ style:
     active: false
   UnusedParameter:
     ignoreAnnotated: ['Deprecated']
+  UnusedPrivateFunction:
+    # OneConfig calls these through reflection
+    ignoreAnnotated: ['Button', 'Handler', 'Subscribe']
   VarCouldBeVal:
     # OneConfig writes option fields through reflection
     ignoreAnnotated:

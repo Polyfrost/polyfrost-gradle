@@ -37,6 +37,7 @@ object ErrorProneSettings {
 
     val reflectiveHandlerAnnotations: List<String> = listOf(
         "org.polyfrost.oneconfig.api.commands.v1.factories.annotated.Handler",
+        "org.polyfrost.oneconfig.api.config.v1.annotations.Button",
         "org.polyfrost.oneconfig.api.event.v1.invoke.impl.Subscribe",
     )
 
