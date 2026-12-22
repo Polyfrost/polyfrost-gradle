@@ -21,6 +21,12 @@ class SpotlessProblemsTest {
     }
 
     @Test
+    fun `a file spotlessApply fixed in the same build is no problem`() {
+        for (tree in listOf("src/A.kt", "clean/src/A.kt")) dir.resolve(tree).apply { parentFile.mkdirs() }.writeText("val x = 1\n")
+        assertEquals(0, SpotlessProblems.find(dir, dir.resolve("clean")).size)
+    }
+
+    @Test
     fun `no clean directory means no problems`() {
         assertEquals(0, SpotlessProblems.find(dir, dir.resolve("missing")).size)
     }

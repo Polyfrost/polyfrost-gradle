@@ -96,9 +96,13 @@ object SpotlessProblems {
             val relative = clean.relativeTo(cleanDir).invariantSeparatorsPath
             val source = root.resolve(relative)
             if (!source.isFile) return@mapNotNull null
+            val sourceText = source.readText(Charsets.UTF_8)
+            val cleanText = clean.readText(Charsets.UTF_8)
+            // spotlessApply already fixed it in this build
+            if (sourceText == cleanText) return@mapNotNull null
             Problem(
                 path = relative,
-                line = firstDifference(source.readText(Charsets.UTF_8), clean.readText(Charsets.UTF_8)),
+                line = firstDifference(sourceText, cleanText),
                 tool = "spotless",
                 rule = rule,
                 severity = Severity.ERROR,
