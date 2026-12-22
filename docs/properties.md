@@ -38,7 +38,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 | `deps.kotlinforforge_kotlin` | `1.20.1-forge` | `2.4.21`, the Kotlin that Kotlin for Forge 4.13.0 bundles |
 | `deps.feather_build` | `1.8.9` | `2` |
 | `deps.osl_entrypoints` | `1.8.9` | `0.6.1+mc13w16a-mc1.14.4` |
-| `deps.pylon` | `1.8.9` | `0.2.6` |
+| `deps.pylon` | `1.8.9` | `0.3.3` |
 | `deps.fabric_language_kotlin` | `fabric`, `ornithe` | `1.14.4+kotlin.2.5.0` |
 | `mod.mc_compat` | each version | e.g. `~26.4`, `1.21.11` |
 | `mod.mc_releases` | each version | e.g. `["26.1", "26.1.1", "26.1.2"]` |
