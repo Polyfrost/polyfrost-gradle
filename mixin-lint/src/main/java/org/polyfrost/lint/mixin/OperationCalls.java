@@ -55,6 +55,7 @@ final class OperationCalls extends TreeScanner<Void, Void> {
     private int state = ZERO;
     private int exits = NONE;
     private int returns = NONE;
+    private boolean afterFailedCall;
     private boolean escaped;
     private @Nullable MethodInvocationTree firstCall;
     private @Nullable MethodInvocationTree repeatedCall;
@@ -459,7 +460,10 @@ final class OperationCalls extends TreeScanner<Void, Void> {
     @Override
     public Void visitReturn(ReturnTree node, Void unused) {
         scan(node.getExpression(), null);
-        returns |= exit(state);
+        int result = exit(state);
+        if (!afterFailedCall) {
+            returns |= result;
+        }
         state = NONE;
         return null;
     }
@@ -492,14 +496,20 @@ final class OperationCalls extends TreeScanner<Void, Void> {
         }
         scan(node.getResources(), null);
         int before = state;
+        int start = calls.size();
         scan(node.getBlock(), null);
         int out = state;
         int handlerEntry = before | out;
+        boolean outer = afterFailedCall;
+        // the exception most likely comes from the original, so it did run
+        boolean called = calls.size() > start;
+        afterFailedCall |= called;
         for (CatchTree catchTree : node.getCatches()) {
             state = handlerEntry;
             scan(catchTree.getBlock(), null);
-            out |= state;
+            out |= called && (state & ZERO) != 0 ? state & ~ZERO | ONE : state;
         }
+        afterFailedCall = outer;
         if (block != null) {
             finallies.pop();
             if (overlaps(out, block.counts) && repeatedCall == null) {

@@ -136,6 +136,48 @@ class OriginalCallTest {
     }
 
     @Test
+    void allowsMethodWrapsThatCatchWhatOriginalThrows() {
+        helper.addSourceLines("test/TargetMixin.java", mixin("""
+                  @WrapMethod(method = "compute")
+                  private int testmod$returnsInTry(int x, Operation<Integer> original) {
+                    try {
+                      return original.call(x);
+                    } catch (RuntimeException e) {
+                      return 0;
+                    }
+                  }
+                  @WrapMethod(method = "run")
+                  private void testmod$fallsThrough(Operation<Void> original) {
+                    try {
+                      original.call();
+                    } catch (RuntimeException e) {
+                      hashCode();
+                    }
+                  }
+                """))
+                .expectNoDiagnostics()
+                .doTest();
+    }
+
+    @Test
+    void flagsMethodWrapsThatSkipInACatchWithoutOriginalInTheTry() {
+        helper.addSourceLines("test/TargetMixin.java", mixin("""
+                  @WrapMethod(method = "compute")
+                  // BUG: Diagnostic contains: cancellable = true
+                  private int testmod$prepareFails(int x, Operation<Integer> original) {
+                    try {
+                      hashCode();
+                    } catch (RuntimeException e) {
+                      return 0;
+                    }
+                    return original.call(x);
+                  }
+                """))
+                .expectResult(Result.ERROR)
+                .doTest();
+    }
+
+    @Test
     void allowsOperationWrapsThatSkipAndMethodWrapsThatThrow() {
         helper.addSourceLines("test/TargetMixin.java", mixin(WRAP + """
                   private int testmod$skipsOneCall(Target self, int x, Operation<Integer> original) {
