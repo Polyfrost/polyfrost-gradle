@@ -44,7 +44,7 @@ polyfrost {
 |---|---|---|
 | Fabric | `fabric` | Fabric Loom through loom-back-compat, Mojang mappings. |
 | Ornithe | `ornithe` | Fabric Loom remap plus Ploceus, Feather gen2 mappings, intermediary gen 2. |
-| NeoForge | `neoforge` | ModDevGradle `2.0.149` at `deps.neoforge`. |
+| NeoForge | `neoforge` | Polyfrost's ModDevGradle fork (`org.polyfrost:moddev-gradle:2.0.153`) at `deps.neoforge`. |
 | Forge | `forge` | 1.20.1 only, through ModDevGradle's `legacyforge` plugin at `deps.forge`, reobfuscated to SRG names. |
 
 - A node name without a known loader suffix fails in settings with rule `core.node-name`.

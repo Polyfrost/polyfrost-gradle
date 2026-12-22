@@ -20,7 +20,7 @@ import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyfrostExtension
 
 object LegacyForgePlatform : LoaderPlatform {
-    const val PLUGIN = "net.neoforged.moddev.legacyforge"
+    const val PLUGIN = "org.polyfrost.moddev.legacyforge"
     const val REOBF_JAR = "reobfJar"
     const val GENERATE_SRG_AT = "generateSrgAccessTransformer"
     private const val CLIENT_RUN = "client"

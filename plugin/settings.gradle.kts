@@ -1,15 +1,17 @@
 pluginManagement {
     repositories {
+        mavenCentral()
+        // the plugin portal redirects whatever it doesn't host to Maven Central, past the mirror CI sets up
         exclusiveContent {
             forRepository { gradlePluginPortal() }
             filter { includeGroupAndSubgroups("org.gradle.kotlin") }
         }
-        mavenCentral()
     }
 }
 
 dependencyResolutionManagement {
     repositories {
+        mavenCentral()
         exclusiveContent {
             forRepository { maven("https://maven.fabricmc.net/") { name = "FabricMC" } }
             filter { includeGroupAndSubgroups("net.fabricmc") }
@@ -22,14 +24,16 @@ dependencyResolutionManagement {
             }
         }
         exclusiveContent {
-            forRepository { maven("https://maven.neoforged.net/releases") { name = "NeoForged" } }
-            filter { includeGroupAndSubgroups("net.neoforged") }
+            forRepository { maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" } }
+            filter { includeGroup("org.polyfrost") }
         }
-        val kikugie = maven("https://maven.kikugie.dev/releases") { name = "KikuGie" }
-        val kikugieSnapshots = maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" }
         exclusiveContent {
-            forRepositories(kikugie, kikugieSnapshots)
-            filter { includeGroupAndSubgroups("dev.kikugie") }
+            forRepository { maven("https://maven.kikugie.dev/releases") { name = "KikuGie" } }
+            filter { includeGroup("dev.kikugie") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.kikugie.dev/snapshots") { name = "KikuGieSnapshots" } }
+            filter { includeGroup("dev.kikugie.fletching-table") }
         }
         exclusiveContent {
             forRepository { gradlePluginPortal() }
@@ -41,7 +45,6 @@ dependencyResolutionManagement {
                 includeGroup("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext")
             }
         }
-        mavenCentral()
     }
 }
 

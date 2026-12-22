@@ -18,7 +18,7 @@ Nodes are named `<minecraft version>-<loader>`, like `1.21.11-fabric`. You pick 
 
 - Fabric on 1.21.1, 1.21.11 and 26.1 to 26.4 (and 1.20.1 when you add it), through Fabric Loom
 - Ornithe on 1.8.9, through Ploceus and Feather mappings
-- NeoForge on 1.21.1, through ModDevGradle
+- NeoForge on 1.21.1, through Polyfrost's ModDevGradle fork
 - Forge on 1.20.1 only, through ModDevGradle's `legacyforge` plugin with SRG reobf. Newer versions use NeoForge.
 
 `fabric.mod.json` stays the only metadata file a mod writes. On NeoForge and Forge the plugin generates `mods.toml` from it, turns the class tweaker into an access transformer, adds Kotlin for Forge for Kotlin mods and checks that a class carries `@Mod`. Sources share Stonecutter conditions like `//? if neoforge {` and `//? if forgelike {`.
@@ -66,8 +66,8 @@ polyfrost {
 
 Run `./gradlew polyCheck` before pushing, and `./gradlew polyFix` for what can be fixed for you. Locally they cover the active node plus the shared sources. CI covers every node.
 
-- Java compiles with `-Werror` and Error Prone, and Kotlin with warnings as errors, `extraWarnings` and `progressiveMode`
-- mixin-lint catches `@Redirect`, `@Overwrite`, `@ModifyConstant`, `@ModifyArgs`, overrides of target methods, cancellable injects that should be wraps, missing `@Unique` and `<modid>$` prefixes, named locals on obfuscated versions and `original.call(...)` mistakes
+- Java compiles with `-Werror`, Error Prone and NullAway, and Kotlin with warnings as errors, `extraWarnings` and `progressiveMode`
+- mixin-lint catches `@Redirect`, `@Overwrite`, `@ModifyConstant`, `@ModifyArgs`, overrides of target methods, cancellable injects that should be wraps, missing `@Unique` and `<modid>$` prefixes, named locals on obfuscated versions and `original.call(...)` mistakes, and Java classes that could be Kotlin
 - Detekt on Kotlin, with the Compose rules when Compose is used
 - Mixin configs, `fabric.mod.json`, lang files and JSON resources are validated against the compiled classes
 - Wildcard and unused imports are caught across every version, Stonecutter comments included

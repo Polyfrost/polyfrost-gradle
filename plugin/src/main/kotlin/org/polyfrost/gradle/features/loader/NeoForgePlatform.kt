@@ -11,7 +11,7 @@ import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyfrostExtension
 
 object NeoForgePlatform : LoaderPlatform {
-    const val PLUGIN = "net.neoforged.moddev"
+    const val PLUGIN = "org.polyfrost.moddev"
     private const val CLIENT_RUN = "client"
 
     override val compileOnlyModsConfiguration: String = "compileOnly"
