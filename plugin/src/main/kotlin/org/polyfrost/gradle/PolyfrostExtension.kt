@@ -178,6 +178,7 @@ abstract class LintSpec @Inject constructor(objects: ObjectFactory) {
     val javaWarningsAsErrors: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
     val kotlinWarningsAsErrors: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
     val ignoredLangKeys: SetProperty<String> = objects.setProperty(String::class.java)
+    val javaPackages: SetProperty<String> = objects.setProperty(String::class.java)
 
     fun error(vararg checks: String) {
         errors.addAll(*checks)
@@ -193,6 +194,13 @@ abstract class LintSpec @Inject constructor(objects: ObjectFactory) {
 
     fun ignoreLangKeys(vararg keys: String) {
         ignoredLangKeys.addAll(*keys)
+    }
+
+    /**
+     * Allows Java classes in [packages] and their subpackages, such as an API that other mods' Java code links against.
+     */
+    fun javaPackages(vararg packages: String) {
+        javaPackages.addAll(*packages)
     }
 }
 

@@ -11,6 +11,7 @@ object ErrorProneSettings {
         "ReferenceEquality",
         "DefaultCharset",
         "StringCaseLocaleUsage",
+        "NullAway",
     )
 
     val disabledChecks: List<String> = listOf(
@@ -72,6 +73,8 @@ object ErrorProneSettings {
         errors: Set<String>,
         warnings: Set<String>,
         disabled: Set<String>,
+        nullSafePackages: Set<String>,
+        javaPackages: Set<String>,
         warnOnly: Boolean,
     ): List<String> = buildList {
         severities(errors, warnings, disabled).forEach { (check, severity) -> add("-Xep:$check:$severity") }
@@ -81,6 +84,12 @@ object ErrorProneSettings {
         if (modId != null) add("-XepOpt:Polyfrost:ModId=$modId")
         if (mcVersion != null) add("-XepOpt:Polyfrost:McVersion=$mcVersion")
         if (loader != null) add("-XepOpt:Polyfrost:Loader=$loader")
+        if (javaPackages.isNotEmpty()) add("-XepOpt:Polyfrost:JavaPackages=${javaPackages.joinToString(",")}")
+        add("-XepOpt:NullAway:AnnotatedPackages=${nullSafePackages.joinToString(",")}")
+        // reads the null annotations of code outside those packages, such as Minecraft before 1.21.11
+        add("-XepOpt:NullAway:AcknowledgeRestrictiveAnnotations=true")
+        add("-XepOpt:NullAway:TreatGeneratedAsUnannotated=true")
+        add("-XepOpt:NullAway:ExcludedFieldAnnotations=$SHADOW")
         if (warnOnly) add("-XepAllErrorsAsWarnings")
     }
 }

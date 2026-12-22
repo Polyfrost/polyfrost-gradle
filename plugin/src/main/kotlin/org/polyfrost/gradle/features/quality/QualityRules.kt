@@ -72,6 +72,13 @@ object QualityRules {
             "toLowerCase()/toUpperCase() without a Locale breaks for players with a Turkish or similar system locale.",
             "Pass Locale.ROOT, e.g. name.toLowerCase(Locale.ROOT).",
         ),
+        Rule(
+            "NullAway",
+            ERRORPRONE,
+            Severity.ERROR,
+            "Java code dereferences, returns or passes a value that may be null. It reads the nullability of Kotlin code, Minecraft and libraries from their annotations.",
+            "Check for null first, or mark the type with org.jspecify.annotations.Nullable when null is allowed there.",
+        ),
     )
 
     private val compilers = listOf(

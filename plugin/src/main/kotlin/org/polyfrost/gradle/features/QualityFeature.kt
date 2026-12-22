@@ -39,6 +39,7 @@ import org.polyfrost.gradle.rootDirectory
 
 class QualityTarget(
     val modId: Provider<String>,
+    val nullSafePackages: Provider<Set<String>>,
     val mcVersion: String?,
     val loader: String?,
     val eval: (String) -> Boolean,
@@ -74,6 +75,7 @@ object QualityFeature : Feature {
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val target = QualityTarget(
             project.provider { ctx.modId },
+            project.provider { setOf(ctx.defaultGroup, ctx.modGroup) },
             ctx.mcVersion,
             ctx.loader.id,
             ctx::eval,
@@ -169,11 +171,17 @@ object QualityFeature : Feature {
         val deps = project.dependencies
         val version = target.prop("deps.errorprone")
         deps.add("errorprone", "com.google.errorprone:error_prone_core:$version")
+        deps.add("errorprone", "com.uber.nullaway:nullaway:${target.prop("deps.nullaway")}")
         deps.add("errorprone", "${PluginInfo.GROUP}:mixin-lint:${PluginInfo.version}")
         deps.add("compileOnly", "${PluginInfo.GROUP}:annotations:${PluginInfo.version}")
-        val annotations = "com.google.errorprone:error_prone_annotations:$version"
-        deps.add("compileOnly", annotations)
-        deps.add("testCompileOnly", annotations)
+        val annotations = listOf(
+            "com.google.errorprone:error_prone_annotations:$version",
+            "org.jspecify:jspecify:${target.prop("deps.jspecify")}",
+        )
+        annotations.forEach {
+            deps.add("compileOnly", it)
+            deps.add("testCompileOnly", it)
+        }
 
         val args = project.provider {
             ErrorProneSettings.args(
@@ -183,6 +191,8 @@ object QualityFeature : Feature {
                 target.lint.errors.get(),
                 target.lint.warnings.get(),
                 target.lint.disabled.get(),
+                target.nullSafePackages.get(),
+                target.lint.javaPackages.get(),
                 warnOnly.get(),
             )
         }

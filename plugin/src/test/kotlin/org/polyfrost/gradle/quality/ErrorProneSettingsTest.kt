@@ -14,8 +14,10 @@ class ErrorProneSettingsTest {
         warnings: Set<String> = emptySet(),
         disabled: Set<String> = emptySet(),
         modId: String? = "polysprint",
+        javaPackages: Set<String> = emptySet(),
         warnOnly: Boolean = false,
-    ): List<String> = ErrorProneSettings.args(modId, "1.21.11", "fabric", errors, warnings, disabled, warnOnly)
+    ): List<String> =
+        ErrorProneSettings.args(modId, "1.21.11", "fabric", errors, warnings, disabled, setOf("org.polyfrost", "dev.example"), javaPackages, warnOnly)
 
     private fun severityFlags(args: List<String>): List<String> = args.filter { it.startsWith("-Xep:") }
 
@@ -31,6 +33,7 @@ class ErrorProneSettingsTest {
                 "-Xep:ReferenceEquality:ERROR",
                 "-Xep:DefaultCharset:ERROR",
                 "-Xep:StringCaseLocaleUsage:ERROR",
+                "-Xep:NullAway:ERROR",
             ),
             severityFlags(args()),
         )
@@ -93,6 +96,12 @@ class ErrorProneSettingsTest {
         assertTrue("-XepOpt:Polyfrost:McVersion=1.21.11" in all)
         assertTrue("-XepOpt:Polyfrost:Loader=fabric" in all)
         assertFalse(args(modId = null).any { it.startsWith("-XepOpt:Polyfrost:ModId") })
+    }
+
+    @Test
+    fun `listed java packages go to mixin lint`() {
+        assertFalse(args().any { it.startsWith("-XepOpt:Polyfrost:JavaPackages") })
+        assertTrue("-XepOpt:Polyfrost:JavaPackages=net.minecraftforge,cc.api" in args(javaPackages = setOf("net.minecraftforge", "cc.api")))
     }
 
     @Test
