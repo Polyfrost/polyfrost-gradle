@@ -102,12 +102,52 @@ class OriginalCallTest {
                     return 0;
                   }
                   @WrapMethod(method = "compute")
-                  // BUG: Diagnostic contains: never calls original.call
+                  // BUG: Diagnostic contains: cancellable = true
                   private int testmod$neverMethod(int x, Operation<Integer> original) {
                     return x;
                   }
                 """))
                 .expectResult(Result.ERROR)
+                .doTest();
+    }
+
+    @Test
+    void flagsMethodWrapsThatCanReturnWithoutOriginal() {
+        helper.addSourceLines("test/TargetMixin.java", mixin("""
+                  @WrapMethod(method = "compute")
+                  // BUG: Diagnostic contains: cancellable = true
+                  private int testmod$early(int x, Operation<Integer> original) {
+                    if (x > 0) return 0;
+                    return original.call(x);
+                  }
+                  @WrapMethod(method = "run")
+                  // BUG: Diagnostic contains: cancellable = true
+                  private void testmod$fallsOffTheEnd(Operation<Void> original) {
+                    if (hashCode() > 0) original.call();
+                  }
+                  @WrapMethod(method = "compute")
+                  // BUG: Diagnostic contains: cancellable = true
+                  private int testmod$ternary(int x, Operation<Integer> original) {
+                    return x > 0 ? 0 : original.call(x);
+                  }
+                """))
+                .expectResult(Result.ERROR)
+                .doTest();
+    }
+
+    @Test
+    void allowsOperationWrapsThatSkipAndMethodWrapsThatThrow() {
+        helper.addSourceLines("test/TargetMixin.java", mixin(WRAP + """
+                  private int testmod$skipsOneCall(Target self, int x, Operation<Integer> original) {
+                    return x > 0 ? 0 : original.call(self, x);
+                  }
+                  @WrapMethod(method = "compute")
+                  private int testmod$throwsEarly(int x, Operation<Integer> original) {
+                    if (x > 0) throw new IllegalStateException();
+                    return x < 0 ? original.call(-x) : original.call(x);
+                  }
+                """))
+                .expectNoDiagnostics()
                 .doTest();
     }
 

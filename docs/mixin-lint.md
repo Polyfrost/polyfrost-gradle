@@ -7,10 +7,10 @@ The checks run inside Error Prone on every Java compile. Each check's default se
 | `NoRedirect` | ERROR | `@Redirect` breaks other mods' injections into the same call, and only one mod can redirect it. | Use `@WrapOperation`, take an `Operation<...> original` parameter, and call `original.call(...)` where the original call should run. |
 | `NoOverwrite` | ERROR | `@Overwrite` replaces the whole target method, so every other mod's injection into it fails or is lost. | Use `@WrapMethod` and call `original.call(...)`, or inject at the exact point you need to change. |
 | `NoModifyConstant` | ERROR | `@ModifyConstant` does not chain with other mods that change the same value. | Use `@ModifyExpressionValue` with `@At(value = "CONSTANT", args = "intValue=5")`, moving ordinal and slice onto the `@At`. Error Prone suggests the rewrite for simple cases. |
-| `CancellableInject` | ERROR / WARNING | Cancelling skips every later injection in the method. ERROR when it cancels at HEAD on every call, WARNING otherwise. Covers `cancellable = true` and `@Cancellable`. | Use `@WrapMethod` to replace a method; `@WrapOperation`, `@WrapWithCondition` or `@ModifyReturnValue` to skip or change a call or result. Only cancel to stop mid-method. On a hot path, name the wrap handler `<modid>$inline$<name>`. |
+| `CancellableInject` | ERROR / WARNING | Cancelling skips every later injection in the method. ERROR when it cancels at HEAD on every call, WARNING when it cancels further down. Cancelling at HEAD in some cases is fine. Covers `cancellable = true` and `@Cancellable`. | Use `@WrapOperation`, `@WrapWithCondition` or `@ModifyReturnValue` to skip or change a call or result. On a hot path, name the wrap handler `<modid>$inline$<name>`. |
 | `ModifyArgs` | WARNING | `@ModifyArgs` allocates an `Args` array on every call and loses the argument types. | Use one `@ModifyArg` per argument, with `index = <position>`. |
 | `MixinMemberPrefix` | ERROR | Added fields and methods need `@Unique` and a `<modid>$` prefix. Injector handlers and methods implementing an added interface need the prefix only. Accessors and invokers without the prefix are a WARNING. `@Shadow`, `@Overwrite`, `@Intrinsic` and constructors are skipped. Runs only with `-XepOpt:Polyfrost:ModId`. | Add `@Unique` (suggested fix) and rename to `<modid>$name`. For accessors and invokers, rename and name the target, e.g. `@Accessor("fieldName")`. |
-| `OriginalCall` | ERROR | `@WrapOperation` and `@WrapMethod` handlers must call `original.call(...)` on at least one path and at most once per path. A call inside a loop is a WARNING. | Call it once, store the result and reuse it, or move the calls into separate `if`/`else` branches. To skip a void call on purpose, use `@WrapWithCondition`. |
+| `OriginalCall` | ERROR | `@WrapOperation` handlers must call `original.call(...)` on at least one path, `@WrapMethod` handlers on every path that returns, and both at most once per path. A call inside a loop is a WARNING. | To skip a method in some cases, use a cancellable `@Inject` at HEAD (see [Skipping a method](#skipping-a-method)). Otherwise call it once, store the result and reuse it, or move the calls into separate `if`/`else` branches. To skip a void call on purpose, use `@WrapWithCondition`. |
 | `NamedLocalOnObfuscated` | ERROR | `@Local(name = ...)` and `@ModifyVariable(name = ...)` work in dev but fail silently in production below 26.1. Runs only with `-XepOpt:Polyfrost:McVersion`. | Use `ordinal = <n>`, or for a parameter of the enclosing method a trailing handler parameter or `argsOnly = true` for a parameter. |
 | `MixinOverride` | WARNING | A mixin method that overrides a superclass method adds an override to the target, and two mods doing the same clash. | Mix into the parent's method and check `this instanceof Target` there. |
 | `VanillaAccessor` | ERROR | `@Accessor` and `@Invoker` on a Minecraft class (`net.minecraft`, `com.mojang`) need a mixin where the class tweaker can open up the member. | Check for a public getter first, then add an `accessible` (plus `mutable` for a final field you assign) entry to `<modid>.ct` and use the member directly. Accessors stay for classes outside Minecraft. `accessible` on a private method also makes it final, so keep the invoker (suppressed, with that reason) when a subclass declares the same method. |
@@ -25,6 +25,22 @@ The WARNING cases inside `CancellableInject`, `MixinMemberPrefix` and `OriginalC
 The `<modid>$` prefix is the mod ID with every character that is not valid in a Java name replaced by `_`. The prefix match ignores case.
 
 The mod plugin always passes both options, so `MixinMemberPrefix` and `NamedLocalOnObfuscated` always run in mods. Change a default with `polyfrost { lint { warn("ModifyArgs") } }`, or turn a check off with `disable(...)`.
+
+## Skipping a method
+
+To make a method do nothing, or something else, in some cases, cancel it at HEAD:
+
+```java
+@Mixin(value = Target.class, priority = 1100)
+abstract class TargetMixin {
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void polysprint$hide(CallbackInfo ci) {
+        if (hidden) ci.cancel();
+    }
+}
+```
+
+HEAD injections run in the order their mixins apply, lowest priority first. With a priority above the default 1000, those of most other mods run before the cancel. A `@WrapMethod` that returns without `original.call(...)` skips them all, which breaks mods that read or reset state there. It is right for code around the whole method, such as a `try`/`finally`.
 
 ## Suppressing with @AllowInjector
 
@@ -56,6 +72,6 @@ private void polysprint$skipTick(Foo foo) {
 
 - Each one turns off only its own check, on the method (or, for `MixinMemberPrefix`, the field) it marks. Only `DuckInterface` goes on a class. They have SOURCE retention.
 - The `reason` says why the safer option does not work, in at most 100 characters. A blank or longer reason fails with `AllowInjectorReason`, which nothing suppresses.
-- Allocation is no reason for a cancellable `@Inject` over a wrap, and `AllowInjectorReason` rejects it. On a hot path, name the wrap handler `<modid>$inline$<name>` and call `original.call(...)` once: Polydium's OperationInliner then removes the `Operation` allocation, and `InlineWrap` checks that it can.
+- Allocation is no reason to cancel in the middle of a method instead of wrapping a call, and `AllowInjectorReason` rejects it. On a hot path, name the wrap handler `<modid>$inline$<name>` and call `original.call(...)` once: Polydium's OperationInliner then removes the `Operation` allocation, and `InlineWrap` checks that it can.
 - `OriginalCall` already accepts one call in each branch of an `if`/`else` or `switch`. Restructure the handler that way before reaching for `@AllowInjector.OriginalCall`.
 - They do not suppress the standard Error Prone checks. Use `@SuppressWarnings("<Check>")` for those.

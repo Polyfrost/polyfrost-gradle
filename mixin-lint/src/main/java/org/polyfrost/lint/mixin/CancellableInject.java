@@ -41,20 +41,20 @@ import org.jspecify.annotations.Nullable;
 import org.polyfrost.lint.annotations.AllowInjector;
 
 @BugPattern(
-        summary = "Cancellable injections skip every later injection in the method. Only cancel to stop a method"
-                + " part way through; use @WrapMethod to replace it.",
+        summary = "Cancelling skips every later injection in the method. Cancel at HEAD to skip a method in some"
+                + " cases, not to replace it or to skip a single call.",
         severity = SeverityLevel.ERROR,
         linkType = LinkType.NONE,
         suppressionAnnotations = AllowInjector.CancellableInject.class)
 public final class CancellableInject extends BugChecker implements MethodTreeMatcher {
     static final String ALWAYS_MESSAGE = "This @Inject cancels at HEAD on every call, so it replaces the whole"
-            + " method and every other mod's injection into it is skipped. Use @WrapMethod instead and call"
-            + " original.call(...) on the paths that keep the method. To replace it on every call, add"
-            + " @AllowInjector.OriginalCall(reason = ...) to the @WrapMethod handler.";
-    static final String SOMETIMES_MESSAGE = "Cancelling stops the rest of the target method, so injections from"
-            + " other mods after this point never run. Only cancel when you must stop the method at a point in the"
-            + " middle. To skip or replace a call or a result, use @WrapOperation, @WrapWithCondition,"
-            + " @ModifyReturnValue or @WrapMethod instead.";
+            + " method, and other mods' injections after HEAD never run. Change only what you need with"
+            + " @WrapOperation, @ModifyExpressionValue or @ModifyReturnValue. If the method really has to go, say"
+            + " why with @AllowInjector.CancellableInject(reason = ...).";
+    static final String SOMETIMES_MESSAGE = "Cancelling here stops the rest of the method, so injections from other"
+            + " mods after this point never run. To skip or replace one call or result, use @WrapOperation,"
+            + " @WrapWithCondition or @ModifyReturnValue. If the rest of the method must not run, say why with"
+            + " @AllowInjector.CancellableInject(reason = ...).";
     static final String INLINE_HINT = " Allocation is no reason to cancel: on a hot path, name the wrap handler"
             + " %sinline$<name> and call original.call(...) once, so Polydium's OperationInliner removes the"
             + " Operation allocation.";
@@ -92,13 +92,13 @@ public final class CancellableInject extends BugChecker implements MethodTreeMat
         if (position == null) {
             return Description.NO_MATCH;
         }
-        boolean always = inject != null
-                && atHead(inject)
-                && callback != null
-                && tree.getBody() != null
-                && alwaysCancels(tree.getBody().getStatements(), callback);
-        if (always) {
-            return buildDescription(position).setMessage(ALWAYS_MESSAGE + inlineHint).build();
+        if (inject != null && atHead(inject)) {
+            boolean always = callback != null
+                    && tree.getBody() != null
+                    && alwaysCancels(tree.getBody().getStatements(), callback);
+            return always
+                    ? buildDescription(position).setMessage(ALWAYS_MESSAGE).build()
+                    : Description.NO_MATCH;
         }
         return MixinTrees.softSeverity(
                         buildDescription(position).setMessage(SOMETIMES_MESSAGE + inlineHint), this, state)

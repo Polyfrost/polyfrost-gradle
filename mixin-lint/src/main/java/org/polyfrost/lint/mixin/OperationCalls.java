@@ -54,6 +54,7 @@ final class OperationCalls extends TreeScanner<Void, Void> {
     private final Set<MethodInvocationTree> loopCalls = new LinkedHashSet<>();
     private int state = ZERO;
     private int exits = NONE;
+    private int returns = NONE;
     private boolean escaped;
     private @Nullable MethodInvocationTree firstCall;
     private @Nullable MethodInvocationTree repeatedCall;
@@ -66,7 +67,7 @@ final class OperationCalls extends TreeScanner<Void, Void> {
     static OperationCalls analyze(Symbol operation, Tree body) {
         OperationCalls calls = new OperationCalls(operation);
         calls.scan(body, null);
-        calls.exit(calls.state);
+        calls.returns |= calls.exit(calls.state);
         return calls;
     }
 
@@ -76,6 +77,10 @@ final class OperationCalls extends TreeScanner<Void, Void> {
 
     boolean neverCalls() {
         return (exits & (ONE | MANY)) == 0;
+    }
+
+    boolean canReturnWithoutCall() {
+        return (returns & ZERO) != 0;
     }
 
     int callCount() {
@@ -119,7 +124,7 @@ final class OperationCalls extends TreeScanner<Void, Void> {
         return (counts & (ONE | MANY)) != 0 && (added & (ONE | MANY)) != 0;
     }
 
-    private void exit(int counts) {
+    private int exit(int counts) {
         int result = counts;
         for (Finally block : finallies) {
             if (overlaps(result, block.counts) && repeatedCall == null) {
@@ -128,6 +133,7 @@ final class OperationCalls extends TreeScanner<Void, Void> {
             result = add(result, block.counts);
         }
         exits |= result;
+        return result;
     }
 
     private boolean isOperation(@Nullable Tree tree) {
@@ -453,7 +459,7 @@ final class OperationCalls extends TreeScanner<Void, Void> {
     @Override
     public Void visitReturn(ReturnTree node, Void unused) {
         scan(node.getExpression(), null);
-        exit(state);
+        returns |= exit(state);
         state = NONE;
         return null;
     }

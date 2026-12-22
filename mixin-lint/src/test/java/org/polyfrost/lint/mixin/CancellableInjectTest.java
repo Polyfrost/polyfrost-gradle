@@ -12,7 +12,7 @@ class CancellableInjectTest {
         helper.addSourceLines("test/TargetMixin.java", Sources.mixin("""
                 @Mixin(Target.class)
                 abstract class TargetMixin {
-                  // BUG: Diagnostic contains: Use @WrapMethod instead
+                  // BUG: Diagnostic contains: replaces the whole method
                   @Inject(method = "run", at = @At("HEAD"), cancellable = true)
                   private void testmod$skip(CallbackInfo ci) {
                     ci.cancel();
@@ -28,7 +28,7 @@ class CancellableInjectTest {
         helper.addSourceLines("test/TargetMixin.java", Sources.mixin("""
                 @Mixin(Target.class)
                 abstract class TargetMixin {
-                  // BUG: Diagnostic contains: Use @WrapMethod instead
+                  // BUG: Diagnostic contains: replaces the whole method
                   @Inject(method = "compute", at = @At(value = "HEAD"), cancellable = true)
                   private void testmod$replace(int x, CallbackInfoReturnable<Integer> cir) {
                     int doubled = x * 2;
@@ -36,7 +36,7 @@ class CancellableInjectTest {
                       cir.setReturnValue(doubled);
                     }
                   }
-                  // BUG: Diagnostic contains: Use @WrapMethod instead
+                  // BUG: Diagnostic contains: replaces the whole method
                   @Inject(method = "compute", at = @At("HEAD"), cancellable = true)
                   private void testmod$branches(int x, CallbackInfoReturnable<Integer> cir) {
                     if (x > 0) {
@@ -52,24 +52,33 @@ class CancellableInjectTest {
     }
 
     @Test
-    void conditionalOrMidMethodCancelIsAWarning() {
+    void allowsConditionalCancelsAtHead() {
         helper.addSourceLines("test/TargetMixin.java", Sources.mixin("""
                 @Mixin(Target.class)
                 abstract class TargetMixin {
                   @Shadow
                   public int value;
-                  // BUG: Diagnostic contains: Only cancel
                   @Inject(method = "run", at = @At("HEAD"), cancellable = true)
                   private void testmod$maybe(CallbackInfo ci) {
                     if (value > 0) ci.cancel();
                   }
-                  // BUG: Diagnostic contains: Only cancel
                   @Inject(method = "run", at = @At("HEAD"), cancellable = true)
                   private void testmod$early(CallbackInfo ci) {
                     if (value > 0) return;
                     ci.cancel();
                   }
-                  // BUG: Diagnostic contains: Only cancel
+                }
+                """))
+                .expectNoDiagnostics()
+                .doTest();
+    }
+
+    @Test
+    void midMethodCancelIsAWarning() {
+        helper.addSourceLines("test/TargetMixin.java", Sources.mixin("""
+                @Mixin(Target.class)
+                abstract class TargetMixin {
+                  // BUG: Diagnostic contains: stops the rest of the method
                   @Inject(method = "run", at = @At(value = "INVOKE", target = "Ltest/Target;helper()V"), cancellable = true)
                   private void testmod$mid(CallbackInfo ci) {
                     ci.cancel();
@@ -87,7 +96,7 @@ class CancellableInjectTest {
                 abstract class TargetMixin {
                   @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Ltest/Target;helper()V"))
                   private void testmod$wrap(Target self, Operation<Void> original,
-                      // BUG: Diagnostic contains: Only cancel
+                      // BUG: Diagnostic contains: stops the rest of the method
                       @Cancellable CallbackInfo ci) {
                     original.call(self);
                     ci.cancel();
@@ -105,7 +114,7 @@ class CancellableInjectTest {
                 abstract class TargetMixin {
                   @Inject(method = "run", at = @At("HEAD"))
                   private void testmod$skip(
-                      // BUG: Diagnostic contains: Use @WrapMethod instead
+                      // BUG: Diagnostic contains: replaces the whole method
                       @Cancellable CallbackInfo ci) {
                     ci.cancel();
                   }
@@ -122,18 +131,13 @@ class CancellableInjectTest {
                 @Mixin(Target.class)
                 abstract class TargetMixin {
                   // BUG: Diagnostic contains: test_mod$inline$
-                  @Inject(method = "run", at = @At("HEAD"), cancellable = true)
-                  private void testmod$skip(CallbackInfo ci) {
-                    ci.cancel();
-                  }
-                  // BUG: Diagnostic contains: test_mod$inline$
                   @Inject(method = "run", at = @At("TAIL"), cancellable = true)
                   private void testmod$tail(CallbackInfo ci) {
                     ci.cancel();
                   }
                 }
                 """))
-                .expectResult(Result.ERROR)
+                .expectResult(Result.OK)
                 .doTest();
     }
 
@@ -143,7 +147,7 @@ class CancellableInjectTest {
                 .addSourceLines("test/TargetMixin.java", Sources.mixin("""
                 @Mixin(Target.class)
                 abstract class TargetMixin {
-                  // BUG: Diagnostic contains: Use @WrapMethod instead
+                  // BUG: Diagnostic contains: replaces the whole method
                   @Inject(method = "run", at = @At("HEAD"), cancellable = true)
                   private void testmod$skip(CallbackInfo ci) {
                     ci.cancel();
