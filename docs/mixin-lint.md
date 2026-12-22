@@ -42,6 +42,8 @@ abstract class TargetMixin {
 
 HEAD injections run in the order their mixins apply, lowest priority first. With a priority above the default 1000, those of most other mods run before the cancel. A `@WrapMethod` that returns without `original.call(...)` skips them all, which breaks mods that read or reset state there. It is right for code around the whole method, such as a `try`/`finally`.
 
+Keep the wrap, with `@AllowInjector.OriginalCall(reason = "...")`, when another mod changes state at HEAD and restores it at TAIL or RETURN. Raised moves the pose that way, for example. A cancel in between leaves the state changed, while a wrap skips both halves.
+
 ## Suppressing with @AllowInjector
 
 `@SuppressWarnings` does not suppress mixin-lint checks, except `PreferKotlin`. Use the `@AllowInjector.<Check>` annotation for the one check you need to break. They come from `org.polyfrost.gradle:annotations`, which the plugin adds as `compileOnly`.
