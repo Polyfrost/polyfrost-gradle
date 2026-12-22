@@ -18,6 +18,7 @@ The checks run inside Error Prone on every Java compile. Each check's default se
 | `InlineWrap` | ERROR | A handler named `<modid>$inline$<name>` must be one Polydium's OperationInliner can inline: one `Operation` parameter, one `original.call(...)` outside any loop, and no other use of `original`. Otherwise it still allocates. Not suppressible. | Work out the arguments first and call `original.call(...)` once, or drop `$inline$` from the name. |
 | `LocalArgument` | WARNING | `@Local` for a parameter of the enclosing method costs an allocation on `@WrapOperation`, `@ModifyExpressionValue`, `@ModifyReceiver`, `@ModifyReturnValue` and `@WrapWithCondition`, which take those parameters after their own. Caught for `argsOnly = true`, and for `ordinal`, `index` or a type that the target method's parameters on the compile classpath account for. `LocalRef` types are skipped. | Drop `@Local` and append the enclosing method's parameters, up to the one you need, at the end of the handler. |
 | `AllowInjectorReason` | ERROR | `@AllowInjector.<Check>` needs a reason of at most 100 characters, and allocation is no reason for `@AllowInjector.CancellableInject`. | Name the one fact that rules out the safer option. For allocation, use an inline wrap. |
+| `PreferKotlin` | ERROR | Java is only for mixins, classes that extend Mixin's own types (mixin config plugins, for example) and generated code. Runs on top-level classes. | Convert the class to Kotlin. If it has to be Java, add `@SuppressWarnings("PreferKotlin")` with a comment that says why, or list its package under `polyfrost { lint { javaPackages(...) } }`. |
 
 The WARNING cases inside `CancellableInject`, `MixinMemberPrefix` and `OriginalCall` stay warnings even when the check is set to ERROR with `lint { error(...) }`.
 
@@ -27,7 +28,7 @@ The mod plugin always passes both options, so `MixinMemberPrefix` and `NamedLoca
 
 ## Suppressing with @AllowInjector
 
-`@SuppressWarnings` does not suppress mixin-lint checks. Use the `@AllowInjector.<Check>` annotation for the one check you need to break. They come from `org.polyfrost.gradle:annotations`, which the plugin adds as `compileOnly`.
+`@SuppressWarnings` does not suppress mixin-lint checks, except `PreferKotlin`. Use the `@AllowInjector.<Check>` annotation for the one check you need to break. They come from `org.polyfrost.gradle:annotations`, which the plugin adds as `compileOnly`.
 
 ```java
 import org.polyfrost.lint.annotations.AllowInjector;

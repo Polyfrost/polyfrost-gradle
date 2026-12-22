@@ -82,5 +82,11 @@
     "severity": "ERROR",
     "summary": "@AllowInjector.<Check> needs a reason of at most 100 characters, and allocation is no reason for @AllowInjector.CancellableInject. Each @AllowInjector.<Check> turns off only that check on the element it marks; @SuppressWarnings does not.",
     "fix": "Name the one fact that rules out the safer option, e.g. @AllowInjector.Redirect(reason = \"Other mods must not see this call\")."
+  },
+  {
+    "id": "PreferKotlin",
+    "severity": "ERROR",
+    "summary": "Java is only for mixins, mixin config plugins and other classes that extend Mixin's own types. Generated classes and packages listed with lint.javaPackages are exempt.",
+    "fix": "Convert the class to Kotlin. If it really has to be Java, add @SuppressWarnings(\"PreferKotlin\") with a comment that says why, or list a whole package with lint.javaPackages(...)."
   }
 ]

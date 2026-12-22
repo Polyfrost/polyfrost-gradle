@@ -61,7 +61,8 @@ class RulesTest {
             DuckInterface.class,
             InlineWrap.class,
             LocalArgument.class,
-            AllowInjectorReason.class);
+            AllowInjectorReason.class,
+            PreferKotlin.class);
 
     private static final Pattern OBJECT = Pattern.compile("\\{([^{}]*)}");
     private static final Pattern FIELD = Pattern.compile("\"(\\w+)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
