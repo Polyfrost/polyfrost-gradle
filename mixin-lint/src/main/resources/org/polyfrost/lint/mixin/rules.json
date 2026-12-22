@@ -39,7 +39,7 @@
     "id": "OriginalCall",
     "severity": "ERROR",
     "summary": "@WrapOperation handlers must call original.call(...) on at least one path, @WrapMethod handlers on every path, and both at most once on each path. A @WrapMethod that skips it also skips every other mod's injection into the method. A call inside a loop is a warning.",
-    "fix": "To skip a method in some cases, use @Inject(at = @At(\"HEAD\"), cancellable = true) in a mixin with a priority above 1000. Otherwise call original.call(...) once, store the result in a local and reuse it. Calls in separate if/else or switch branches are fine, so restructure the handler that way first. To skip a void call on purpose, use @WrapWithCondition."
+    "fix": "To skip a method in some cases, use @Inject(at = @At(\"HEAD\"), cancellable = true, order = 1100). Otherwise call original.call(...) once, store the result in a local and reuse it. Calls in separate if/else or switch branches are fine, so restructure the handler that way first. To skip a void call on purpose, use @WrapWithCondition."
   },
   {
     "id": "NamedLocalOnObfuscated",

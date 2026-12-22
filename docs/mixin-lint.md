@@ -31,16 +31,16 @@ The mod plugin always passes both options, so `MixinMemberPrefix` and `NamedLoca
 To make a method do nothing, or something else, in some cases, cancel it at HEAD:
 
 ```java
-@Mixin(value = Target.class, priority = 1100)
+@Mixin(Target.class)
 abstract class TargetMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true, order = 1100)
     private void polysprint$hide(CallbackInfo ci) {
         if (hidden) ci.cancel();
     }
 }
 ```
 
-HEAD injections run in the order their mixins apply, lowest priority first. With a priority above the default 1000, those of most other mods run before the cancel. A `@WrapMethod` that returns without `original.call(...)` skips them all, which breaks mods that read or reset state there. It is right for code around the whole method, such as a `try`/`finally`.
+HEAD injections run by `order` first (1000 by default), then in the order their mixins apply: lowest priority first, then mod ID. With `order = 1100`, those of other mods run before the cancel, whatever the mod order. A mixin `priority` above 1000 does much the same, but moves every injector in the class. A `@WrapMethod` that returns without `original.call(...)` skips them all, which breaks mods that read or reset state there. It is right for code around the whole method, such as a `try`/`finally`.
 
 Keep the wrap, with `@AllowInjector.OriginalCall(reason = "...")`, when another mod changes state at HEAD and restores it at TAIL or RETURN. Raised moves the pose that way, for example. A cancel in between leaves the state changed, while a wrap skips both halves.
 

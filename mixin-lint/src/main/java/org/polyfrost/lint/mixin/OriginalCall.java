@@ -27,8 +27,8 @@ public final class OriginalCall extends BugChecker implements MethodTreeMatcher 
             + " paths that keep it.";
     static final String SKIPS_METHOD_MESSAGE = "This @WrapMethod can return without original.call(...), which skips"
             + " every other mod's injection into the method, also the ones at HEAD. To skip the method, use"
-            + " @Inject(at = @At(\"HEAD\"), cancellable = true) in a mixin with a priority above 1000, so other"
-            + " mods' HEAD injections still run first.";
+            + " @Inject(at = @At(\"HEAD\"), cancellable = true, order = 1100), so other mods' HEAD injections"
+            + " still run first.";
     static final String REPEATED_MESSAGE = "original.call(...) can run more than once on one path, so the wrapped"
             + " code and other mods' wrappers run twice. Call it once, store the result in a local, and reuse it."
             + " Calls in separate if/else or switch branches are fine, so restructure the handler that way before"
