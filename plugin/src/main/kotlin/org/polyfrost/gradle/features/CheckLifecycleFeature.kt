@@ -33,6 +33,8 @@ object CheckLifecycleFeature : Feature {
                 reports.sarif.required.set(true)
                 reports.sarif.outputLocation.set(sarif)
                 PolyCheck.reportIfScheduled(project, name, sarif)
+                // detektTest and the like aren't wired to polyCheck, but the report reads their files too
+                finalizedBy(":${PolyCheck.REPORT}")
             }
         }
     }
