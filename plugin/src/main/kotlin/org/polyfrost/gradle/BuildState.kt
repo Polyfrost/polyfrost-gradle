@@ -10,6 +10,10 @@ import org.gradle.api.services.BuildServiceParameters
 // isolated projects forbid reading another project's plugins, extensions and tasks, so the root project's plugins
 // leave here what the other projects need; Gradle always configures the root project before the others
 abstract class BuildState : BuildService<BuildServiceParameters.None> {
+    // the settings plugin gates every project's uploads, so a release without it would miss some
+    @Volatile
+    var settingsPlugin: Boolean = false
+
     val rootPlugins: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     @Volatile

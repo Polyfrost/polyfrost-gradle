@@ -17,6 +17,7 @@ class PolyfrostSettingsPlugin : Plugin<Settings> {
             afterEvaluate { rejectPinnedLoom(this) }
         }
         settings.gradle.lifecycle.beforeProject {
+            BuildState.of(this).settingsPlugin = true
             // empty for the root project itself, whose publish tasks org.polyfrost.mod.root gates
             if (PolyfrostRootPlugin.ID in BuildState.of(this).rootPlugins) PublishFeature.gateMavenPublishing(this)
         }

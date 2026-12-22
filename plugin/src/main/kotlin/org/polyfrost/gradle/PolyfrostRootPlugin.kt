@@ -16,8 +16,9 @@ class PolyfrostRootPlugin : Plugin<Project> {
         Standalone.rejectStandalone(project, "org.polyfrost.mod.root")
         project.pluginManager.apply(PolyfrostSettingsPlugin.STONECUTTER)
         val controller = project.extensions.findByType(StonecutterControllerExtension::class.java)
+            ?.takeIf { BuildState.of(project).settingsPlugin }
             ?: throw GradleException(
-                "Stonecutter is not set up for ${project.rootProject.name}. " +
+                "The Polyfrost settings plugin is missing from ${project.rootProject.name}. " +
                     "Apply id(\"org.polyfrost.mod.settings\") in settings.gradle.kts first.",
             )
         val ext = project.extensions.create(EXTENSION, PolyfrostRootExtension::class.java)

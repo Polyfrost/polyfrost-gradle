@@ -69,6 +69,22 @@ class RootFunctionalTest {
     }
 
     @Test
+    fun `the root plugin fails without the settings plugin`() {
+        project()
+        dir.resolve("settings.gradle.kts").writeText(
+            """
+            plugins {
+                id("org.polyfrost.mod.settings") apply false
+                id("dev.kikugie.stonecutter")
+            }
+            stonecutter { create(rootProject) { version("26.3-fabric", "26.3") } }
+            """.trimIndent(),
+        )
+        val output = runner("printVersions").buildAndFail().output
+        assertTrue(output.contains("Apply id(\"org.polyfrost.mod.settings\") in settings.gradle.kts first."), output)
+    }
+
+    @Test
     fun `a pinned loomx loom version fails with a fix`() {
         project(toml = """loomx.loom_version = "1.19-SNAPSHOT"""")
         val output = runner("printVersions").buildAndFail().output
