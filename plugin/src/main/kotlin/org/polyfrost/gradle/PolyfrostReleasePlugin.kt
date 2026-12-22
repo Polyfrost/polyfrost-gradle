@@ -74,7 +74,7 @@ class PolyfrostReleasePlugin : Plugin<Project> {
     private fun wireModPublish(publisher: Project, root: Project, version: () -> String, lookup: (String) -> String?, preflight: String) {
         val mpp = publisher.extensions.getByType(ModPublishExtension::class.java)
         mpp.version.convention(publisher.provider { version() })
-        mpp.changelog.convention(publisher.provider { ChangelogSections.render(root, version()) ?: NO_CHANGELOG })
+        mpp.changelog.convention(publisher.provider { ChangelogSections.render(root.rootDir, version()) ?: NO_CHANGELOG })
         mpp.type.convention(
             publisher.provider {
                 when (ReleaseTypes.of(version())) {

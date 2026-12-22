@@ -53,7 +53,7 @@ object GithubRelease {
         mpp.github {
             version.set(root.provider { releaseVersion() })
             displayName.set(root.provider { "${releaseName()} ${releaseVersion()}" })
-            changelog.set(root.provider { ChangelogSections.render(root, releaseVersion()) ?: NO_CHANGELOG })
+            changelog.set(root.provider { ChangelogSections.render(root.rootDir, releaseVersion()) ?: NO_CHANGELOG })
             type.set(
                 root.provider {
                     when (ReleaseTypes.of(releaseVersion())) {

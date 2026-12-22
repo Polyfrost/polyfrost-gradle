@@ -76,7 +76,7 @@ object ReleaseTagFeature : Feature {
                         ).format(),
                     )
                 }
-                val message = ChangelogSections.render(project, version)
+                val message = ChangelogSections.render(dir, version)
                     ?: throw GradleException(
                         ReleaseProblem(
                             Release.MISSING_SECTION,

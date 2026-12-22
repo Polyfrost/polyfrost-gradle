@@ -1,13 +1,17 @@
 package org.polyfrost.gradle.features.publish
 
+import java.io.File
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.ChangelogPlugin
 import org.jetbrains.changelog.ChangelogPluginExtension
+import org.jetbrains.changelog.ChangelogSectionUrlBuilder
 
 object ChangelogSections {
     const val HEADER_VERSION = """\d+(?:\.\d+)*(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"""
+
+    private val LINE_BREAK = Regex("\\R")
 
     fun install(project: Project, version: Provider<String>) {
         project.pluginManager.apply(ChangelogPlugin::class.java)
@@ -22,19 +26,33 @@ object ChangelogSections {
         }
     }
 
-    fun render(project: Project, version: String): String? {
-        val ext = project.extensions.findByType(ChangelogPluginExtension::class.java) ?: return null
-        if (!project.file(ext.path.get()).isFile) return null
-        val item = ext.getOrNull(version) ?: return null
+    // the changelog plugin is on the root project, which the other projects can't read, so this parses the file itself
+    fun render(rootDir: File, version: String): String? {
+        val file = rootDir.resolve(KeepAChangelog.FILE)
+        if (!file.isFile) return null
+        val changelog = Changelog(
+            content = file.readText(Charsets.UTF_8).replace(LINE_BREAK, "\n"),
+            defaultPreTitle = null,
+            defaultTitle = null,
+            defaultIntroduction = null,
+            unreleasedTerm = KeepAChangelog.UNRELEASED,
+            groups = KeepAChangelog.CATEGORIES,
+            headerParserRegex = Regex(HEADER_VERSION),
+            itemPrefix = "-",
+            repositoryUrl = null,
+            sectionUrlBuilder = ChangelogSectionUrlBuilder { url, _, _, _ -> url },
+            lineSeparator = "\n",
+            headerInlineLink = false,
+        )
+        val item = changelog.items[version] ?: return null
         val section = item.withHeader(false).withLinkedHeader(false).withLinks(false).withSummary(true).withEmptySections(false)
-        return ext.renderItem(section, Changelog.OutputType.MARKDOWN)
-            .replace("\r\n", "\n")
+        return changelog.renderItem(section, Changelog.OutputType.MARKDOWN)
             .trim()
             .ifBlank { null }
     }
 
-    fun raw(project: Project, version: String): String? {
-        val file = project.file(KeepAChangelog.FILE)
+    fun raw(rootDir: File, version: String): String? {
+        val file = rootDir.resolve(KeepAChangelog.FILE)
         if (!file.isFile) return null
         val heading = Regex("^##\\s+\\[?v?" + Regex.escape(version) + "]?(\\s.*)?$")
         val lines = file.readLines(Charsets.UTF_8)

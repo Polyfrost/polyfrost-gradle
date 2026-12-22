@@ -1,7 +1,6 @@
 package org.polyfrost.gradle.publish
 
 import java.io.File
-import org.gradle.api.Project
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -47,16 +46,14 @@ class ChangelogSectionsTest {
         [1.3.4]: https://github.com/Polyfrost/PolySprint/compare/v1.3.3...v1.3.4
     """.trimIndent()
 
-    private fun project(text: String, version: String = "1.3.5"): Project {
+    private fun render(text: String, version: String): String? {
         dir.resolve("CHANGELOG.md").writeText(text)
-        val project = ProjectBuilder.builder().withProjectDir(dir).build()
-        ChangelogSections.install(project, project.provider { version })
-        return project
+        return ChangelogSections.render(dir, version)
     }
 
     @Test
     fun `renders only the requested section without its heading`() {
-        val text = ChangelogSections.render(project(changelog), "1.3.5")
+        val text = render(changelog, "1.3.5")
         assertEquals(
             "### Changed\n\n- Updated to OneConfig 1.8.0\n\n### Fixed\n\n- Fixed sprinting in water",
             text,
@@ -65,7 +62,7 @@ class ChangelogSectionsTest {
 
     @Test
     fun `leaves out link references`() {
-        val text = ChangelogSections.render(project(changelog), "1.3.4")!!
+        val text = render(changelog, "1.3.4")!!
         assertFalse(text.contains("https://"), text)
         assertFalse(text.contains("[1.3.4]:"), text)
         assertEquals("### Removed\n\n- Removed the HUD text reset button", text)
@@ -73,25 +70,23 @@ class ChangelogSectionsTest {
 
     @Test
     fun `crlf files render with plain newlines`() {
-        val text = ChangelogSections.render(project(changelog.replace("\n", "\r\n")), "1.3.4")
+        val text = render(changelog.replace("\n", "\r\n"), "1.3.4")
         assertEquals("### Removed\n\n- Removed the HUD text reset button", text)
     }
 
     @Test
     fun `a missing section renders as null`() {
-        assertNull(ChangelogSections.render(project(changelog), "9.9.9"))
+        assertNull(render(changelog, "9.9.9"))
     }
 
     @Test
     fun `an empty section renders as null`() {
-        assertNull(ChangelogSections.render(project(changelog), "1.3.3"))
+        assertNull(render(changelog, "1.3.3"))
     }
 
     @Test
     fun `a missing changelog file renders as null`() {
-        val project = ProjectBuilder.builder().withProjectDir(dir).build()
-        ChangelogSections.install(project, project.provider { "1.0.0" })
-        assertNull(ChangelogSections.render(project, "1.0.0"))
+        assertNull(ChangelogSections.render(dir, "1.0.0"))
     }
 
     @Test
@@ -113,14 +108,14 @@ class ChangelogSectionsTest {
 
             - Pre-release work
         """.trimIndent()
-        val project = project(text, "2.0.1")
-        assertEquals("### Added\n\n- Pre-release work", ChangelogSections.render(project, "2.0.0.73-pre.12"))
-        assertEquals("### Fixed\n\n- Thing", ChangelogSections.render(project, "2.0.1"))
+        assertEquals("### Added\n\n- Pre-release work", render(text, "2.0.0.73-pre.12"))
+        assertEquals("### Fixed\n\n- Thing", render(text, "2.0.1"))
     }
 
     @Test
     fun `patchChangelog is available`() {
-        val project = project(changelog)
+        val project = ProjectBuilder.builder().withProjectDir(dir).build()
+        ChangelogSections.install(project, project.provider { "1.3.5" })
         assertTrue(project.tasks.names.contains("patchChangelog"))
     }
 }

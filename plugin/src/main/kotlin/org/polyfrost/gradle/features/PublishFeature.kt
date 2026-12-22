@@ -146,8 +146,8 @@ object PublishFeature : Feature {
         val rawChangelog = ext.publishing.rawChangelog
         mpp.changelog.set(
             project.provider {
-                val root = project.rootProject
-                (if (rawChangelog.get()) ChangelogSections.raw(root, version) else ChangelogSections.render(root, version)) ?: NO_CHANGELOG
+                val dir = project.rootDir
+                (if (rawChangelog.get()) ChangelogSections.raw(dir, version) else ChangelogSections.render(dir, version)) ?: NO_CHANGELOG
             },
         )
         mpp.type.set(
