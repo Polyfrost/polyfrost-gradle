@@ -28,7 +28,15 @@ object ModRepositories {
             includeGroup("de.oceanlabs.mcp")
         }
         strict(exclusive, "https://maven.kikugie.dev/snapshots", "KikuGieSnapshots") { includeGroup("dev.kikugie.fletching-table") }
-        strict(exclusive, "https://maven.taumc.org/releases", "TauMC") { includeGroup("dev.rdh") }
+        // the Polyfrost Maven has copies of the versions our mods use, because TauMC's server can be down for hours
+        val argentum = listOf(
+            maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostTauMCMirror"),
+            maven(url = "https://maven.taumc.org/releases", name = "TauMC"),
+        )
+        scoped(exclusive, argentum) {
+            includeGroup("dev.rdh")
+            includeGroup("org.embeddedt.celeritas")
+        }
         strict(exclusive, "https://maven.deftu.dev/releases", "Deftu") { includeGroupAndSubgroups("dev.deftu") }
         // Mod Menu's 1.8.9 port is published to OrnitheMC's maven under the Terraformers group
         val terraformers = listOf(
