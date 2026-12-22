@@ -4,6 +4,7 @@
 - Spotless is not part of `check`. It runs through `polyCheck`, `polyCheckSource`, `polyFix` and the pre-commit hook.
 - The pre-commit hook checks working-tree files. It passes the staged file names to Spotless, but Spotless reads the files on disk, so unstaged edits to a staged file are checked too.
 - Detekt runs on the active node only, and only with Kotlin. Code that only compiles on other nodes is not checked by Detekt.
+- Detekt does not load Kotlin compiler plugins. In a mod that uses kotlinx.serialization it cannot resolve the generated `serializer()` functions, prints "There were N compiler errors found during analysis", and its type-based rules skip the code around them. The Kotlin compiler still checks that code.
 - Compiler errors (javac, Error Prone, kotlinc) do not reach the summary and SARIF. They show in the build output, and on GitHub Actions through the problem matcher. The `loader.*` rules on NeoForge and Forge nodes also show only in the build output.
 - In Stonecutter builds, unused imports are never removed automatically. `org.polyfrost.quality` removes them only on projects outside Stonecutter. Kotlin convention imports are always treated as used.
 - The generated `MixinTest` supports Fabric 1.14.4+ and Ornithe 1.8.9 only. Other nodes, including NeoForge and Forge, skip it.
