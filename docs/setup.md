@@ -10,11 +10,8 @@ A typical block:
 pluginManagement {
     repositories {
         mavenCentral()
-        val local = mavenLocal()
-        val polyfrostReleases = maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" }
-        val polyfrostSnapshots = maven("https://repo.polyfrost.org/snapshots") { name = "PolyfrostSnapshots" }
         exclusiveContent {
-            forRepositories(local, polyfrostReleases, polyfrostSnapshots)
+            forRepository { maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" } }
             filter { includeGroupAndSubgroups("org.polyfrost") }
         }
         exclusiveContent {
@@ -50,15 +47,16 @@ pluginManagement {
 }
 
 plugins {
-    id("org.polyfrost.mod.settings") version "0.1.0-SNAPSHOT"
+    id("org.polyfrost.mod.settings") version "0.1.+"
 }
 ```
 
-- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repos that host the plugin. KikuGie's snapshots repo hosts Fletching Table.
+- The repo list covers what `plugin/settings.gradle.kts` resolves the plugin's own dependencies from, plus the Polyfrost repo that hosts the plugin. KikuGie's snapshots repo hosts Fletching Table.
 - Every repo but Maven Central is limited to its own groups with `exclusiveContent`, so Gradle never asks an unrelated repo for a package. Do the same for any repo you add.
 - Never add an unfiltered `gradlePluginPortal()`. The portal redirects everything it doesn't host to Maven Central, which skips the mirror CI sets up.
 - Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
-- `mavenLocal()` is only used for the `org.polyfrost` groups, and it comes first. To test a local plugin build, run the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Delete the local copies afterwards, or they shadow the published snapshot. Never add an unfiltered `mavenLocal()`.
+- `0.1.+` is the newest `0.1` release, which never needs changes to the build (see [Versions](README.md#versions)). Gradle looks for a new one once a day, or right away with `--refresh-dependencies`.
+- Keep the snapshots repo and `mavenLocal()` out of this block, because `0.1.+` would pick up snapshots from them. To test a snapshot, set its exact version and add `maven("https://repo.polyfrost.org/snapshots")`, or `mavenLocal()` for a local build made with the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Both need the `org.polyfrost` filter above. Don't commit that.
 - The settings plugin applies Stonecutter, `dev.kikugie.loom-back-compat` and the foojay toolchain resolver itself, at the versions on its classpath. Remove those from the mod's `plugins {}` block.
 - The node list defaults to the standard set (see [Nodes and loaders](loaders.md)). Change it with `polyfrost { loaders(...) }`, `minecraft(...)`, `exclude(...)` or `versions(...)` here.
 - `rootProject.name` is set from `mod.name` in `stonecutter.properties.toml`. Do not set it by hand.

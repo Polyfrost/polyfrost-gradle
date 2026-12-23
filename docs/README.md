@@ -26,7 +26,7 @@ The repo is an umbrella build. Each subdirectory is its own Gradle build, with i
 | `mixin-lint/` | `org.polyfrost.gradle:mixin-lint` | Custom Error Prone checks for mixins, Java 21. |
 | `plugin/` | `org.polyfrost.gradle:plugin` | The Gradle plugins, Kotlin, built with a Java 25 toolchain. |
 
-`VERSION` holds the version of all three (currently `0.1.0-SNAPSHOT`). Each build reads it with `rootDir.resolve("../VERSION")`. The plugin adds `mixin-lint` and `annotations` to mods at its own version, so always publish all three together.
+`VERSION` holds the version of all three. Each build reads it with `rootDir.resolve("../VERSION")`. The plugin adds `mixin-lint` and `annotations` to mods at its own version, so always publish all three together.
 
 Plugin IDs:
 
@@ -38,6 +38,12 @@ Plugin IDs:
 | `org.polyfrost.quality` | any JVM project, or a Stonecutter root or node without the mod plugins | `PolyfrostQualityPlugin` |
 | `org.polyfrost.release` | the root `build.gradle.kts` of a build without `org.polyfrost.mod.root` | `PolyfrostReleasePlugin` |
 | `org.polyfrost.release.project` | every other project of that build, from `settings.gradle.kts`, with isolated projects on | `PolyfrostReleaseProjectPlugin` |
+
+### Versions
+
+Mods use `0.1.+`, so they get a new patch release without a commit. A patch release (`0.1.1`) must not break or fail a build that worked before. Anything that can, such as a new check that fails the build, a changed default or a removed option, needs a new minor version (`0.2.0`), and each mod moves to `0.2.+` on its own.
+
+To release, set `VERSION` to the new version, commit, publish all three builds, and tag the commit `v<version>`. Then set `VERSION` to the next patch version with `-SNAPSHOT`.
 
 ### Building this repo
 

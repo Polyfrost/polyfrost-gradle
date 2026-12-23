@@ -29,7 +29,7 @@ In `settings.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("org.polyfrost.mod.settings") version "0.1.0-SNAPSHOT"
+    id("org.polyfrost.mod.settings") version "0.1.+"
 }
 
 polyfrost {
@@ -80,7 +80,7 @@ Fabric and Ornithe nodes also get a generated `MixinTest` that audits each mixin
 
 ## Releasing
 
-Changelogs follow Keep a Changelog. `patchChangelog` turns `[Unreleased]` into the new version, and `publishMods tagRelease` uploads the jars and sources jars to Modrinth and CurseForge, tags `v<version>` in git, then makes a GitHub release on that tag with every jar. Before anything uploads, `releasePreflight` checks for a clean tree, a commit pushed to the default branch, an unused tag and a dated changelog section. A missing ID or token turns the whole thing into a dry run, and `-Ppolyfrost.publish.dryRun` does the same on purpose.
+Changelogs follow Keep a Changelog. `patchChangelog` turns `[Unreleased]` into the new version, and `publishMods tagRelease` uploads the jars and sources jars to Modrinth and CurseForge, tags `v<version>` in git, then, with `publish.github` set, makes a GitHub release on that tag with every jar. Before anything uploads, `releasePreflight` checks for a clean tree, a commit pushed to the default branch, an unused tag and a dated changelog section. A missing ID or token turns the whole thing into a dry run, and `-Ppolyfrost.publish.dryRun` does the same on purpose.
 
 Beta builds are for testers. `-Ppolyfrost.beta=true` gives a `-beta` version and a `<modid>-build.properties` file the mod can read at runtime, for things like a staging backend. A beta build can never be released.
 
