@@ -87,6 +87,10 @@ potential-bugs:
     active: false
   HasPlatformType:
     excludes: ['**/test/**', '**/testFixtures/**']
+  LateinitUsage:
+    active: true
+    # JUnit fills in fields such as @TempDir
+    excludes: ['**/test/**', '**/testFixtures/**']
   UnconditionalJumpStatementInLoop:
     active: true
   UnnecessaryNotNullCheck:
