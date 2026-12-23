@@ -50,7 +50,7 @@ object ApiSetup {
         wireClasspaths(project, sourceSets, main, api)
         LoaderPlatforms.of(ctx).configureApi(project, ctx, main, api)
         includeInModJars(project, main, api)
-        val (classes, sources) = registerJars(project, ctx, api)
+        val (classes, sources) = registerJars(project, ctx.modId, LoaderPlatforms.of(ctx).remapsApi(ctx), api)
         registerPublication(project, ext, ctx, classes, sources)
         configureAbi(project, api)
     }
@@ -75,12 +75,12 @@ object ApiSetup {
         project.tasks.named(main.sourcesJarTaskName, Jar::class.java) { from(api.allSource) }
     }
 
-    private fun registerJars(
+    fun registerJars(
         project: Project,
-        ctx: ModContext,
+        modId: String,
+        remap: Boolean,
         api: SourceSet,
     ): Pair<TaskProvider<out AbstractArchiveTask>, TaskProvider<out AbstractArchiveTask>> {
-        val remap = LoaderPlatforms.of(ctx).remapsApi(ctx)
         val devLibs = project.layout.buildDirectory.dir("devlibs")
         val license = project.rootDir.resolve("LICENSE")
         val apiJar = project.tasks.register(API_JAR, Jar::class.java) {
@@ -89,7 +89,7 @@ object ApiSetup {
             archiveClassifier.set(if (remap) "api-dev" else "api")
             if (remap) destinationDirectory.set(devLibs)
             from(api.output)
-            from(license) { rename { "${it}_${ctx.modId}" } }
+            from(license) { rename { "${it}_$modId" } }
         }
         val apiSourcesJar = project.tasks.register(API_SOURCES_JAR, Jar::class.java) {
             group = BUILD_GROUP
@@ -97,7 +97,7 @@ object ApiSetup {
             archiveClassifier.set(if (remap) "api-dev-sources" else "api-sources")
             if (remap) destinationDirectory.set(devLibs)
             from(api.allSource)
-            from(license) { rename { "${it}_${ctx.modId}" } }
+            from(license) { rename { "${it}_$modId" } }
         }
         if (!remap) {
             finishJars(project, apiJar, apiSourcesJar)
@@ -160,11 +160,12 @@ object ApiSetup {
     }
 
     @OptIn(ExperimentalAbiValidation::class)
-    private fun configureAbi(project: Project, api: SourceSet) {
+    fun configureAbi(project: Project, api: SourceSet) {
         val root = project.rootDirectory
         project.pluginManager.withPlugin(KOTLIN_JVM) {
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
-            val included = project.provider { AbiClassNames.of(api.output.classesDirs.files) }
+            // unlike project.provider, this is read after the compile tasks even when the configuration cache stores it
+            val included = api.output.classesDirs.elements.map { dirs -> AbiClassNames.of(dirs.map { it.asFile }) }
             kotlin.abiValidation {
                 binariesSource.set(BinariesSource.NON_TEST_COMPILATIONS)
                 referenceDumpDir.set(root.dir(ApiCoordinates.ABI_DIR))

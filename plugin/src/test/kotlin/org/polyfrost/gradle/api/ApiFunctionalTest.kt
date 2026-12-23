@@ -1,0 +1,89 @@
+package org.polyfrost.gradle.api
+
+import java.io.File
+import java.util.zip.ZipFile
+import org.gradle.testkit.runner.GradleRunner
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+
+class ApiFunctionalTest {
+    @TempDir
+    lateinit var dir: File
+
+    @BeforeEach
+    fun setUp() {
+        dir.resolve("gradle.properties").writeText("org.gradle.jvmargs=-Xmx1g\n")
+        dir.resolve("settings.gradle.kts").writeText(
+            """
+            plugins { id("org.polyfrost.mod.settings") }
+            polyfrost { versions("$NODE") }
+            """.trimIndent(),
+        )
+        dir.resolve("stonecutter.gradle.kts").writeText(
+            """
+            plugins {
+                id("dev.kikugie.stonecutter")
+                id("org.polyfrost.mod.root")
+            }
+            stonecutter active "$NODE"
+            """.trimIndent(),
+        )
+        dir.resolve("stonecutter.properties.toml").writeText("mod.id = \"example\"\nmod.name = \"Example\"\nmod.version = \"1.0.0\"\n")
+        dir.resolve("build.gradle.kts").writeText(
+            """
+            import org.polyfrost.gradle.features.api.ApiSetup
+
+            plugins { kotlin("jvm") }
+
+            repositories { mavenCentral() }
+            val api = sourceSets.create("api")
+            dependencies { "apiImplementation"(kotlin("stdlib")) }
+            java { withSourcesJar() }
+            tasks.register("polyCheckNode")
+            ApiSetup.registerJars(project, "example", remap = false, api)
+            ApiSetup.configureAbi(project, api)
+            """.trimIndent(),
+        )
+        dir.resolve("LICENSE").writeText("Example license\n")
+        dir.resolve("src/main/kotlin").mkdirs()
+        dir.resolve("src/main/kotlin/Internal.kt").writeText("package example\n\nclass Internal\n")
+        dir.resolve("src/api/kotlin").mkdirs()
+        dir.resolve("src/api/kotlin/Api.kt").writeText("package example.api\n\ninterface Api {\n    class Nested\n}\n")
+    }
+
+    private fun run(vararg tasks: String) = GradleRunner.create()
+        .withProjectDir(dir)
+        .withPluginClasspath()
+        .withArguments(*tasks.map { ":$NODE:$it" }.toTypedArray(), "--configuration-cache", "--isolated-projects", "--no-build-cache", "--stacktrace")
+        .build()
+
+    @Test
+    fun `the api jars contain the api and the license`() {
+        run("apiJar", "apiSourcesJar")
+        val entries = dir.resolve("versions/$NODE/build/libs").listFiles().orEmpty().associate { jar ->
+            jar.name to ZipFile(jar).use { zip -> zip.entries().asSequence().map { it.name }.toSet() }
+        }
+        val classes = entries.entries.single { it.key.endsWith("-api.jar") }.value
+        val sources = entries.entries.single { it.key.endsWith("-api-sources.jar") }.value
+        assertTrue("example/api/Api.class" in classes && "LICENSE_example" in classes, classes.toString())
+        assertTrue("Api.kt" in sources && "LICENSE_example" in sources, sources.toString())
+    }
+
+    @Test
+    fun `the abi dump lists exactly the api when nothing was compiled before`() {
+        run("updateKotlinAbi")
+        val dump = dir.resolve("abi/$NODE.api").readText()
+        assertTrue("example/api/Api " in dump && "example/api/Api\$Nested" in dump, dump)
+        assertFalse("Internal" in dump, dump)
+
+        dir.resolve("versions/$NODE/build").deleteRecursively()
+        run("checkKotlinAbi")
+    }
+
+    private companion object {
+        const val NODE = "26.3-fabric"
+    }
+}
