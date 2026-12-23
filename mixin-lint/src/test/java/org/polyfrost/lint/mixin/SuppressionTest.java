@@ -48,8 +48,10 @@ class SuppressionTest {
                         private int testmod$y(int y) { return y; }
                         """),
                 Arguments.of(LocalArgument.class, "LocalArgument", """
-                        @ModifyExpressionValue(method = "compute", at = @At(value = "CONSTANT", args = "intValue=5"))
-                        private int testmod$five(int original, @Local(argsOnly = true) int x) { return original; }
+                        @WrapOperation(method = "twice", at = @At(value = "INVOKE", target = "Ltest/Target;compute(I)I"))
+                        private int testmod$twice(Target self, int x, Operation<Integer> original, @Local(argsOnly = true) int arg) {
+                          return original.call(self, x);
+                        }
                         """),
                 Arguments.of(MixinOverride.class, "MixinOverride", """
                         @Override

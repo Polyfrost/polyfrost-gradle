@@ -26,21 +26,22 @@ import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.lint.mixin.MixinTrees.MixinTarget;
 
 @BugPattern(
-        summary = "MixinExtras injectors take the enclosing method's parameters after their own, so @Local for one"
-                + " only adds an allocation.",
+        summary = "@WrapOperation takes the enclosing method's parameters after its own, so @Local for one only adds"
+                + " an allocation.",
         severity = SeverityLevel.WARNING,
         linkType = LinkType.NONE,
         suppressionAnnotations = AllowInjector.LocalArgument.class)
 public final class LocalArgument extends BugChecker implements MethodTreeMatcher {
     static final String MESSAGE = "This @Local captures a parameter of the enclosing method, which costs an extra"
-            + " allocation on every call. %s handlers can take the enclosing method's parameters after their own:"
+            + " allocation on every call. @WrapOperation handlers can take the enclosing method's parameters after their own:"
             + " drop @Local and append the parameters up to this one at the end of the handler.";
 
     @Override
     public Description matchMethod(MethodTree tree, VisitorState state) {
         AnnotationTree injector = null;
         for (AnnotationTree annotation : tree.getModifiers().getAnnotations()) {
-            if (MixinNames.TRAILING_ARGS_INJECTORS.contains(MixinTrees.annotationName(annotation))) {
+            // MixinExtras passes a @Local to these through a LocalRef, and to the other injectors as a plain value
+            if (MixinNames.WRAP_OPERATION.equals(MixinTrees.annotationName(annotation))) {
                 injector = annotation;
             }
         }
@@ -64,9 +65,7 @@ public final class LocalArgument extends BugChecker implements MethodTreeMatcher
                 argument = capturesArgument(mirror, type, targets, state.getTypes());
             }
             if (argument) {
-                state.reportMatch(buildDescription(local)
-                        .setMessage(String.format(MESSAGE, "@" + injector.getAnnotationType()))
-                        .build());
+                state.reportMatch(buildDescription(local).setMessage(MESSAGE).build());
             }
         }
         return Description.NO_MATCH;

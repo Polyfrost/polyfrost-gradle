@@ -59,16 +59,5 @@ public final class MixinNames {
 
     public static final Set<String> SUGAR = Set.of(LOCAL, SHARE, CANCELLABLE);
 
-    /**
-     * MixinExtras injectors whose handlers can take the enclosing method's parameters after their own.
-     */
-    public static final Set<String> TRAILING_ARGS_INJECTORS = Set.of(
-            WRAP_OPERATION,
-            MODIFY_EXPRESSION_VALUE,
-            MODIFY_RECEIVER,
-            MODIFY_RETURN_VALUE,
-            WRAP_WITH_CONDITION,
-            WRAP_WITH_CONDITION_V2);
-
     private MixinNames() {}
 }

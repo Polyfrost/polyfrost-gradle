@@ -18,46 +18,52 @@ class LocalArgumentTest {
 
     @Test
     void flagsLocalsThatCaptureAnEnclosingParameter() {
-        helper.addSourceLines("test/TargetMixin.java", mixin(COMPUTE + """
-                  private int testmod$byType(int original,
-                      // BUG: Diagnostic contains: enclosing method
-                      @Local int x) { return original; }
-                """ + COMPUTE + """
-                  private int testmod$argsOnly(int original,
-                      // BUG: Diagnostic contains: enclosing method
-                      @Local(argsOnly = true) int x) { return original; }
-                """ + COMPUTE + """
-                  private int testmod$ordinal(int original,
-                      // BUG: Diagnostic contains: enclosing method
-                      @Local(ordinal = 0) int x) { return original; }
-                """ + COMPUTE + """
-                  private int testmod$index(int original,
-                      // BUG: Diagnostic contains: enclosing method
-                      @Local(index = 1) int x) { return original; }
-                """ + TWICE + """
-                  private int testmod$wrap(Target self, int x, Operation<Integer> original,
+        helper.addSourceLines("test/TargetMixin.java", mixin(TWICE + """
+                  private int testmod$byType(Target self, int x, Operation<Integer> original,
                       // BUG: Diagnostic contains: enclosing method
                       @Local int arg) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$argsOnly(Target self, int x, Operation<Integer> original,
+                      // BUG: Diagnostic contains: enclosing method
+                      @Local(argsOnly = true) int arg) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$ordinal(Target self, int x, Operation<Integer> original,
+                      // BUG: Diagnostic contains: enclosing method
+                      @Local(ordinal = 0) int arg) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$index(Target self, int x, Operation<Integer> original,
+                      // BUG: Diagnostic contains: enclosing method
+                      @Local(index = 1) int arg) { return original.call(self, x); }
                 """))
                 .doTest();
     }
 
     @Test
     void allowsRealLocalsRefsAndOtherInjectors() {
-        helper.addSourceLines("test/TargetMixin.java", mixin(COMPUTE + """
-                  private int testmod$second(int original, @Local(ordinal = 1) int y) { return original; }
+        helper.addSourceLines("test/TargetMixin.java", mixin(TWICE + """
+                  private int testmod$second(Target self, int x, Operation<Integer> original,
+                      @Local(ordinal = 1) int y) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$slot(Target self, int x, Operation<Integer> original,
+                      @Local(index = 2) int y) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$ref(Target self, int x, Operation<Integer> original,
+                      @Local LocalIntRef arg) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$string(Target self, int x, Operation<Integer> original,
+                      @Local String text) { return original.call(self, x); }
+                """ + TWICE + """
+                  private int testmod$trailing(Target self, int x, Operation<Integer> original, int arg) {
+                    return original.call(self, x);
+                  }
                 """ + COMPUTE + """
-                  private int testmod$slot(int original, @Local(index = 2) int y) { return original; }
-                """ + COMPUTE + """
-                  private int testmod$ref(int original, @Local LocalIntRef x) { return original; }
-                """ + COMPUTE + """
-                  private int testmod$string(int original, @Local String text) { return original; }
-                """ + COMPUTE + """
-                  private int testmod$trailing(int original, int x) { return original; }
+                  private int testmod$plainLoad(int original, @Local(argsOnly = true) int x) { return original; }
                   @Inject(method = "compute", at = @At("TAIL"))
                   private void testmod$inject(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) int x) {}
-                  @ModifyExpressionValue(method = "doesNotExist", at = @At(value = "CONSTANT", args = "intValue=5"))
-                  private int testmod$unknown(int original, @Local int x) { return original; }
+                  @WrapOperation(method = "doesNotExist", at = @At(value = "INVOKE", target = "Ltest/Target;compute(I)I"))
+                  private int testmod$unknown(Target self, int x, Operation<Integer> original, @Local int arg) {
+                    return original.call(self, x);
+                  }
                 """))
                 .expectNoDiagnostics()
                 .doTest();

@@ -74,7 +74,7 @@
   {
     "id": "LocalArgument",
     "severity": "WARNING",
-    "summary": "@Local for a parameter of the enclosing method on @WrapOperation, @ModifyExpressionValue, @ModifyReceiver, @ModifyReturnValue or @WrapWithCondition costs an allocation those injectors avoid. Caught for argsOnly = true, and for ordinal, index or a type that matches the target method's parameters.",
+    "summary": "@Local for a parameter of the enclosing method costs an allocation on @WrapOperation, which can take that parameter directly. Caught for argsOnly = true, and for ordinal, index or a type that matches the target method's parameters.",
     "fix": "Drop @Local and append the enclosing method's parameters, up to the one you need, at the end of the handler."
   },
   {
