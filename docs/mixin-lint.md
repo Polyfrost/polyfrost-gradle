@@ -75,5 +75,5 @@ private void polysprint$skipTick(Foo foo) {
 - Each one turns off only its own check, on the method (or, for `MixinMemberPrefix`, the field) it marks. Only `DuckInterface` goes on a class. They have SOURCE retention.
 - The `reason` says why the safer option does not work, in at most 100 characters. A blank or longer reason fails with `AllowInjectorReason`, which nothing suppresses.
 - Allocation is no reason to cancel in the middle of a method instead of wrapping a call, and `AllowInjectorReason` rejects it. On a hot path, name the wrap handler `<modid>$inline$<name>` and call `original.call(...)` once: Polydium's OperationInliner then removes the `Operation` allocation, and `InlineWrap` checks that it can.
-- `OriginalCall` already accepts one call in each branch of an `if`/`else` or `switch`. Restructure the handler that way before reaching for `@AllowInjector.OriginalCall`.
+- `OriginalCall` already accepts one call in each branch of an `if`/`else` or `switch`. When a handler runs the original twice on purpose, such as for an extra draw pass, keep both calls and suppress the check. Calling the wrapped method directly for the second pass goes around other mods' wraps, so a mod that hides the armor would still get the extra pass.
 - They do not suppress the standard Error Prone checks. Use `@SuppressWarnings("<Check>")` for those.

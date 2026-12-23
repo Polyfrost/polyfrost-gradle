@@ -31,8 +31,9 @@ public final class OriginalCall extends BugChecker implements MethodTreeMatcher 
             + " still run first.";
     static final String REPEATED_MESSAGE = "original.call(...) can run more than once on one path, so the wrapped"
             + " code and other mods' wrappers run twice. Call it once, store the result in a local, and reuse it."
-            + " Calls in separate if/else or switch branches are fine, so restructure the handler that way before"
-            + " reaching for @AllowInjector.OriginalCall.";
+            + " Calls in separate if/else or switch branches are fine. If the second run is on purpose, such as an extra"
+            + " draw pass, keep it and say so with @AllowInjector.OriginalCall: calling the method directly instead"
+            + " goes around other mods' wrappers.";
     static final String LOOP_MESSAGE = "original.call(...) is inside a loop, so the wrapped code and other mods'"
             + " wrappers can run many times. Call it once outside the loop if you can, and reuse the result.";
 
