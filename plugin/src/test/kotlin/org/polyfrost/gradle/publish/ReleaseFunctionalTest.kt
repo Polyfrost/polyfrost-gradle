@@ -293,6 +293,15 @@ class ReleaseFunctionalTest {
     }
 
     @Test
+    fun `an upload set up by hand without a token is skipped`() {
+        val modrinth = REFUSED_MODRINTH.replace("accessToken = \"fake-token\"", "accessToken = providers.gradleProperty(\"unset\")")
+        fixture.setUp(nodeScript = modNode(dryRun = false, body = modrinth))
+        val output = fixture.runner("publishMods", TOKEN).build().output
+        assertTrue(output.contains("warning: :26.3-fabric:publishModrinth: Modrinth is skipped because"), output)
+        assertTrue(output.contains("Task :26.3-fabric:publishModrinth SKIPPED"), output)
+    }
+
+    @Test
     fun `tagRelease leaves no tag when an upload is skipped`() = withRepository { url ->
         fixture.setUp(nodeScript = mavenNode(url, "tasks.withType<PublishToMavenRepository>().configureEach { enabled = false }"))
         val output = fixture.runner("tagRelease", "publish", TOKEN).buildAndFail().output
@@ -372,11 +381,11 @@ class ReleaseFunctionalTest {
     }
 
     @Test
-    fun `the preflight refuses a live release whose Maven upload stays in the dry-run folder`() {
+    fun `a Maven upload that stays in the dry-run folder is skipped and makes no tag`() {
         fixture.setUp(nodeScript = mavenNode("file://${fixture.dir}/build/polyfrost-maven-dry-run"))
-        val output = fixture.runner("tagRelease", "publish", TOKEN).buildAndFail().output
-        assertTrue(output.contains("[polyfrost:release.maven-local]"), output)
-        assertTrue(output.contains(":26.3-fabric:publishLibPublicationToFixtureRepository"), output)
+        val output = fixture.runner("tagRelease", "publish", TOKEN).build().output
+        assertTrue(output.contains("warning: [polyfrost:publish.missing-token] Maven is skipped"), output)
+        assertTrue(output.contains("Skipping tag v1.0.0"), output)
         assertNull(localTag("v1.0.0"))
     }
 

@@ -5,15 +5,25 @@ import java.net.URI
 import java.util.concurrent.Callable
 import me.modmuss50.mpp.ModPublishExtension
 import me.modmuss50.mpp.PublishModTask
+import me.modmuss50.mpp.platforms.curseforge.Curseforge
 import me.modmuss50.mpp.platforms.github.Github
+import me.modmuss50.mpp.platforms.modrinth.Modrinth
 import org.gradle.api.Project
+import org.gradle.api.Task
+import org.gradle.api.provider.Provider
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import org.gradle.api.tasks.StopExecutionException
 import org.polyfrost.gradle.BuildState
+import org.polyfrost.gradle.PolyProperties
 
 enum class UploadKind { MOD, GITHUB, MAVEN, LIFECYCLE }
 
-data class Upload(val path: String, val kind: UploadKind, val dryRun: Boolean, val url: URI?) : Serializable {
-    val isMod: Boolean get() = kind == UploadKind.MOD || kind == UploadKind.GITHUB
+/**
+ * A publish task in the build. When [skipped] is set, the release goes on without it, for the reason it gives.
+ */
+data class Upload(val path: String, val kind: UploadKind, val dryRun: Boolean, val url: URI?, val skipped: String? = null) : Serializable {
+    val isMod: Boolean get() = skipped == null && (kind == UploadKind.MOD || kind == UploadKind.GITHUB)
+    val isLive: Boolean get() = if (kind == UploadKind.MAVEN) url != null && url.scheme != "file" else isMod && !dryRun
 }
 
 object Uploads {
@@ -42,14 +52,67 @@ object Uploads {
                     task.enabled = false
                     return@forEach
                 }
-                state.uploads += when (task) {
-                    is PublishModTask -> Upload(path, if (task.platform is Github) UploadKind.GITHUB else UploadKind.MOD, task.dryRun.get(), null)
-                    is PublishToMavenRepository -> Upload(path, UploadKind.MAVEN, false, task.repository?.url)
+                val upload = when (task) {
+                    is PublishModTask -> {
+                        val kind = if (task.platform is Github) UploadKind.GITHUB else UploadKind.MOD
+                        Upload(path, kind, task.dryRun.get(), null, missingToken(project, task))
+                    }
+                    is PublishToMavenRepository -> {
+                        val url = task.repository?.url
+                        Upload(path, UploadKind.MAVEN, false, url, PolyfrostMaven.skipReason(project, url))
+                    }
                     else -> Upload(path, UploadKind.LIFECYCLE, false, null)
                 }
+                state.uploads += upload
+                if (task is PublishModTask && upload.skipped != null) {
+                    // the preflight's warning doesn't reach uploads that are set up by hand
+                    task.onlyIf {
+                        it.logger.warn("warning: $path: ${upload.skipped}")
+                        false
+                    }
+                    return@forEach
+                }
                 task.usesService(service)
+                // a live upload in a forced dry run has to fail, not to be skipped
+                if (upload.isLive && !Release.flag(project, PublishTargets.DRY_RUN_PROPERTY)) skipPublished(project, task, service)
                 // added last, so it only runs once every other action of the task succeeded
                 task.doLast { service.get().finishedUploads += path }
+            }
+        }
+    }
+
+    private fun missingToken(project: Project, task: PublishModTask): String? {
+        if (task.dryRun.get() || !task.platform.accessToken.orNull.isNullOrEmpty()) return null
+        val (platform, property) = when (task.platform) {
+            is Modrinth -> "Modrinth" to PublishTargets.MODRINTH_TOKEN
+            is Curseforge -> "CurseForge" to PublishTargets.CURSEFORGE_TOKEN
+            is Github -> "GitHub" to PublishTargets.GITHUB_TOKEN
+            else -> return null
+        }
+        return "$platform is skipped because the Gradle property ${PolyProperties.key(project, property)} is not set."
+    }
+
+    // the platforms would take the same file twice, or fail a release that is run again to finish it
+    private fun skipPublished(project: Project, task: Task, service: Provider<BuildState>) {
+        val path = task.path
+        fun Task.skip(reason: String) {
+            logger.lifecycle("Skipping $path: $reason")
+            service.get().finishedUploads += path
+            throw StopExecutionException()
+        }
+        when (task) {
+            is PublishModTask -> {
+                val version = service.get().releaseVersion?.get() ?: Release.modVersion(project)
+                val curseforgeRecord = PublishedUploads.curseforgeRecord(project)
+                task.doFirst { PublishedUploads.find(this as PublishModTask, version, curseforgeRecord)?.let { skip(it) } }
+                task.doLast { PublishedUploads.record(this as PublishModTask, version, curseforgeRecord) }
+            }
+            is PublishToMavenRepository -> {
+                val url = task.repository?.url ?: return
+                val (group, artifact, version) = task.publication?.run { Triple(groupId, artifactId, version) } ?: return
+                task.doFirst {
+                    if (PublishedUploads.onMaven(url, group, artifact, version)) skip("$group:$artifact:$version is already at $url.")
+                }
             }
         }
     }

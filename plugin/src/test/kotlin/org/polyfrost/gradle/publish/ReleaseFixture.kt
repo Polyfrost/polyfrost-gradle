@@ -59,11 +59,13 @@ class ReleaseFixture(root: File) {
         hook: Boolean = true,
         rootScript: String = "",
         libraryScript: String = "",
+        nodeScript: String = "",
+        curseforge: String = "",
     ) {
         dir.mkdirs()
         writeGitConfig()
         dir.resolve("gradle.properties").writeText(
-            "version=1.0.0\npublish.modrinth=abcdefgh\npublish.curseforge=\npublish.github=$github\n",
+            "version=1.0.0\npublish.modrinth=abcdefgh\npublish.curseforge=$curseforge\npublish.github=$github\n",
         )
         dir.resolve("settings.gradle.kts").writeText(
             """
@@ -103,7 +105,7 @@ class ReleaseFixture(root: File) {
                     }
                 }
             }
-            """.trimIndent(),
+            """.trimIndent() + "\n$nodeScript\n",
         )
         dir.resolve("CHANGELOG.md").writeText(CHANGELOG)
         push()

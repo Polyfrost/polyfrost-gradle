@@ -43,10 +43,15 @@ class PublishTargetsTest {
     }
 
     @Test
-    fun `a missing token makes a dry run`() {
-        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), mapOf("polyfrost.modrinth.token" to "mr"))
-        assertTrue(targets.dryRun)
-        assertTrue(targets.reasons.any { it.contains("polyfrost.curseforge.token") }, targets.reasons.joinToString())
+    fun `only a build without any token is a dry run`() {
+        val toml = mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123")
+        val partial = resolve(toml, mapOf("polyfrost.modrinth.token" to "mr"))
+        assertFalse(partial.dryRun, partial.reasons.joinToString())
+        assertNull(partial.curseforge.token)
+
+        val none = resolve(toml, emptyMap())
+        assertTrue(none.dryRun)
+        assertTrue(none.reasons.any { it.contains("polyfrost.curseforge.token") }, none.reasons.joinToString())
     }
 
     @Test
@@ -73,7 +78,6 @@ class PublishTargetsTest {
         val on = resolve(toml + ("publish.github" to "Polyfrost/Example"))
         assertEquals("Polyfrost/Example", on.github.projectId)
         assertFalse(on.dryRun, on.reasons.joinToString())
-        assertTrue(resolve(toml + ("publish.github" to "Polyfrost/Example"), tokens - "polyfrost.github.token").dryRun)
     }
 
     @Test

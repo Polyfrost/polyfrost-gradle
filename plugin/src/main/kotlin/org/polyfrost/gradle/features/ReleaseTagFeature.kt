@@ -59,15 +59,16 @@ object ReleaseTagFeature : Feature {
                 val tag = Release.tagName(version)
                 val uploads = scheduled.get()
                 val dryUploads = uploads.filter { it.isMod && it.dryRun }.map { "${it.path} is a dry run" }
-                val noUploads = uploads.none { it.isMod || it.kind == UploadKind.MAVEN && it.url?.scheme != "file" }
-                val reasons = (if (noUploads || forced.get()) targetReasons.get() else emptyList()) + dryUploads
+                val noUploads = uploads.none { it.isMod || it.isLive }
+                val skipped = uploads.mapNotNull { it.skipped }.distinct().sorted()
+                val reasons = (if (noUploads || forced.get()) targetReasons.get().ifEmpty { skipped } else emptyList()) + dryUploads
                 if (reasons.isNotEmpty()) {
                     logger.lifecycle("Skipping tag $tag: this is a dry run (${reasons.joinToString("; ")}).")
                     return@doLast
                 }
                 val finished = service.get().finishedUploads
                 // the GitHub release is made from the tag, so its uploads run after this
-                val failed = uploads.filter { it.kind != UploadKind.GITHUB && it.path !in finished }
+                val failed = uploads.filter { it.kind != UploadKind.GITHUB && it.skipped == null && it.path !in finished }
                 if (failed.isNotEmpty()) {
                     throw GradleException(
                         ReleaseProblem(
@@ -86,6 +87,8 @@ object ReleaseTagFeature : Feature {
                         ).format(),
                     )
                 Release.tag(dir, version, message, pushTag.get() && !noPush.get(), logger::lifecycle, noPushKey)
+                // again, because the uploads have long pushed the preflight's warning off the screen
+                Release.warnSkipped(this, uploads)
             }
         }
     }

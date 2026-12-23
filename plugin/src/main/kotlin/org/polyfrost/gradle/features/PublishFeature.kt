@@ -29,13 +29,11 @@ import org.polyfrost.gradle.features.publish.PlatformInputs
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
 import org.polyfrost.gradle.features.publish.PublishTargets
 import org.polyfrost.gradle.features.publish.Release
-import org.polyfrost.gradle.features.publish.ReleaseProblem
 import org.polyfrost.gradle.features.publish.ReleaseNames
 import org.polyfrost.gradle.features.publish.ReleaseType
 import org.polyfrost.gradle.features.publish.ReleaseTypes
 import org.polyfrost.gradle.features.publish.UploadKind
 import org.polyfrost.gradle.features.publish.Uploads
-import org.polyfrost.gradle.rootBuildDirectory
 import java.io.File
 import java.net.URI
 
@@ -69,7 +67,7 @@ object PublishFeature : Feature {
             DRY_RUN_RULE,
             TOOL,
             Severity.WARNING,
-            "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
+            "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, no platform has a token, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
             "Set the project IDs in stonecutter.properties.toml and ${PublishTargets.MODRINTH_TOKEN} / ${PublishTargets.CURSEFORGE_TOKEN} / ${PublishTargets.GITHUB_TOKEN} in the user gradle.properties; an empty ID turns that platform off.",
         ),
         Rule(
@@ -108,11 +106,11 @@ object PublishFeature : Feature {
             "Bump mod.version for a new release; tags are never moved.",
         ),
         Rule(
-            Release.MAVEN_LOCAL,
+            Release.MISSING_TOKEN,
             TOOL,
-            Severity.ERROR,
-            "A release that uploads for real can't send its Maven publications to the local dry-run folder.",
-            "Set ${PolyfrostMaven.USERNAME} and ${PolyfrostMaven.TOKEN} in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
+            Severity.WARNING,
+            "A release skips the platforms whose token or Maven login is missing.",
+            "Set the missing properties in the user gradle.properties and run the same command again from the same commit; it uploads only what is missing.",
         ),
         Rule(
             Release.MISSING_SECTION,
@@ -226,43 +224,27 @@ object PublishFeature : Feature {
         val state = BuildState.of(project)
         val scheduled = project.provider { state.uploads.toList() }
         val tagging = project.provider { project.gradle.taskGraph.hasTask(":${Release.TAG_TASK}") }
-        val dryRunDir = project.rootBuildDirectory.dir(PolyfrostMaven.DRY_RUN_DIR).asFile
         // only the namespace, so the task action does not capture the project
         val polyProperties = PolyProperties(PolyProperties.of(project).namespace, { null })
         val branchKey = PolyProperties.key(project, Release.BRANCH_PROPERTY)
-        val mavenLogin = PolyProperties.of(project).let { "${it.key(PolyfrostMaven.USERNAME)} and ${it.key(PolyfrostMaven.TOKEN)}" }
         project.tasks.register(Release.PREFLIGHT_TASK) {
             group = "publishing"
             description = "Checks the git state and the changelog before any upload; only warns on a dry run."
             doLast {
                 val version = versionValue.get()
                 val mods = scheduled.get().filter { it.isMod }
-                val maven = scheduled.get().filter { it.kind == UploadKind.MAVEN }
-                val liveUpload = mods.any { !it.dryRun } || maven.any { it.url?.scheme?.let { s -> s != "file" } == true }
+                val liveUpload = scheduled.get().any { it.isLive }
                 val allUploadsDry = if (tagging.get()) {
                     mods.isNotEmpty() && mods.all { it.dryRun }
                 } else {
-                    !liveUpload && (mods.isNotEmpty() || maven.isNotEmpty())
-                }
-                val localMaven = maven.filter { upload ->
-                    upload.url?.takeIf { it.scheme == "file" }?.let { File(it).normalize().startsWith(dryRunDir.normalize()) } == true
+                    !liveUpload && scheduled.get().any { it.kind != UploadKind.LIFECYCLE }
                 }
                 val reasons = when {
                     liveUpload -> null
-                    allUploadsDry -> dryRunReasons.orNull ?: listOf("every upload task in this build is a dry run")
+                    allUploadsDry -> dryRunReasons.orNull ?: listOf("this build uploads nothing for real")
                     else -> dryRunReasons.orNull
                 }
-                val strictProblems = if (reasons == null) {
-                    Release.remoteTagProblems(dir, version) + localMaven.map { upload ->
-                        ReleaseProblem(
-                            Release.MAVEN_LOCAL,
-                            "${upload.path} publishes to the local dry-run folder because the Maven credentials are missing, but this is a live release.",
-                            "Set $mavenLogin in the user gradle.properties, or leave the Maven publish tasks out of the release build.",
-                        )
-                    }
-                } else {
-                    emptyList()
-                }
+                val strictProblems = if (reasons == null) Release.remoteTagProblems(dir, version) else emptyList()
                 val problems = Release.preflight(dir, version, branchValue.orNull, branchKey) +
                     listOfNotNull(BetaBuild.releaseProblem(version, polyProperties).takeIf { beta.get() }) + strictProblems
                 if (reasons != null) {
@@ -275,6 +257,8 @@ object PublishFeature : Feature {
                 } else {
                     logger.lifecycle("Release preflight for v$version passed.")
                 }
+                // a complete dry run already says what is missing
+                if (dryRunReasons.orNull == null) Release.warnSkipped(this, scheduled.get())
             }
         }
     }

@@ -4,6 +4,7 @@ import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Project
+import org.gradle.api.Task
 import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.Catalog
 import org.polyfrost.gradle.ModLoader
@@ -27,7 +28,7 @@ object Release {
     const val MISSING_SECTION = "release.missing-section"
     const val UNRELEASED = "release.unreleased-entries"
     const val PUBLISH_FAILED = "release.publish-failed"
-    const val MAVEN_LOCAL = "release.maven-local"
+    const val MISSING_TOKEN = "publish.missing-token"
     const val RENAMED_PROPERTY = "publish.renamed-property"
 
     fun tagName(version: String): String = "v$version"
@@ -97,6 +98,17 @@ object Release {
             flag(project, PublishTargets.DRY_RUN_PROPERTY),
             properties::key,
         )
+    }
+
+    fun warnSkipped(task: Task, uploads: Collection<Upload>) {
+        uploads.mapNotNull { it.skipped }.distinct().sorted().forEach { reason ->
+            val problem = ReleaseProblem(
+                MISSING_TOKEN,
+                reason,
+                "To finish the release, set it, for example in the user gradle.properties, and run the same command again. It uploads only what is missing.",
+            )
+            task.logger.warn("warning: ${problem.format()}")
+        }
     }
 
     fun warnRenamedProperties(root: Project) {

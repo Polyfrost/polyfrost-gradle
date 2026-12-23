@@ -35,10 +35,18 @@ data class PublishTargets(
             propertyKey: (String) -> String = { it },
         ): PublishTargets {
             val reasons = mutableListOf<String>()
+            val missingTokens = mutableListOf<String>()
             if (forceDryRun) reasons += "-P${propertyKey(DRY_RUN_PROPERTY)}=true is set"
-            val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, propertyKey, reasons)
-            val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, propertyKey, reasons)
-            val github = if (local("publish.github") == null) DISABLED else target("github", GITHUB_TOKEN, local, gradle, propertyKey, reasons)
+            val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, propertyKey, reasons, missingTokens)
+            val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, propertyKey, reasons, missingTokens)
+            val github = if (local("publish.github") == null) {
+                DISABLED
+            } else {
+                target("github", GITHUB_TOKEN, local, gradle, propertyKey, reasons, missingTokens)
+            }
+            // a platform without a token is skipped, unless that leaves nothing to upload
+            val nothingToUpload = missingTokens.isNotEmpty() && listOf(modrinth, curseforge, github).none { it.token != null }
+            if (reasons.isNotEmpty() || nothingToUpload) reasons += missingTokens
             return PublishTargets(modrinth, curseforge, github, reasons.isNotEmpty(), reasons)
         }
 
@@ -49,13 +57,14 @@ data class PublishTargets(
             gradle: (String) -> String?,
             propertyKey: (String) -> String,
             reasons: MutableList<String>,
+            missingTokens: MutableList<String>,
         ): PublishTarget {
             val key = "publish.$platform"
             val declared = local(key) ?: local("$key.id")
             if (declared != null && declared.isBlank()) return DISABLED
             val token = gradle(tokenKey)?.takeIf(String::isNotBlank)
             if (declared == null) reasons += "$key is not set in stonecutter.properties.toml or gradle.properties"
-            if (token == null) reasons += "the Gradle property ${propertyKey(tokenKey)} is not set"
+            if (token == null) missingTokens += "the Gradle property ${propertyKey(tokenKey)} is not set"
             return PublishTarget(true, declared?.trim(), token)
         }
     }

@@ -1,5 +1,6 @@
 package org.polyfrost.gradle.features.publish
 
+import java.io.File
 import java.net.URI
 import org.gradle.api.Project
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
@@ -37,16 +38,30 @@ object PolyfrostMaven {
         val configured = url(properties, name)
         val url = configured?.let(::URI)
         if (url?.scheme == "file") return Target(url, false, null)
-        val missing = listOf(USERNAME, TOKEN).filter { properties[it].isNullOrBlank() }.map(properties::key)
-        val reason = when {
-            forceDryRun -> "-P${properties.key(PublishTargets.DRY_RUN_PROPERTY)}=true is set"
-            url == null -> "neither ${properties.key(URL_PROPERTY)} nor ${properties.key(BASE_PROPERTY)} is set"
-            missing.isNotEmpty() -> "the Gradle properties ${missing.joinToString(" and ")} are not set"
-            else -> null
-        }
+        val reason = if (forceDryRun) "-P${properties.key(PublishTargets.DRY_RUN_PROPERTY)}=true is set" else missingSetup(properties, url != null)
         if (reason == null && url != null) return Target(url, false, null)
         val local = project.rootBuildDirectory.dir(if (name == null) DRY_RUN_DIR else "$DRY_RUN_DIR/$name").asFile.toURI()
         return Target(local, true, reason)
+    }
+
+    private fun missingSetup(properties: PolyProperties, hasUrl: Boolean): String? {
+        val missing = listOf(USERNAME, TOKEN).filter { properties[it].isNullOrBlank() }.map(properties::key)
+        return when {
+            !hasUrl -> "neither ${properties.key(URL_PROPERTY)} nor ${properties.key(BASE_PROPERTY)} is set"
+            missing.isNotEmpty() -> "the Gradle properties ${missing.joinToString(" and ")} are not set"
+            else -> null
+        }
+    }
+
+    /**
+     * Why a publication to [url] only reaches the local dry-run folder, or null when it goes anywhere else.
+     */
+    fun skipReason(project: Project, url: URI?): String? {
+        val dryRunDir = project.rootBuildDirectory.dir(DRY_RUN_DIR).asFile.normalize()
+        if (url?.scheme != "file" || !File(url).normalize().startsWith(dryRunDir)) return null
+        val properties = PolyProperties.of(project)
+        val reason = missingSetup(properties, url(properties) != null) ?: "its repository is the dry-run folder $dryRunDir"
+        return "Maven is skipped because $reason."
     }
 
     fun names(names: List<String>): List<String> = names.map(String::trim).filter(String::isNotEmpty).distinct()
