@@ -49,7 +49,7 @@ class ApiFunctionalTest {
             ApiSetup.configureAbi(project, api)
             """.trimIndent(),
         )
-        dir.resolve("LICENSE").writeText("Example license\n")
+        dir.resolve("LICENSE.md").writeText("Example license\n")
         dir.resolve("src/main/kotlin").mkdirs()
         dir.resolve("src/main/kotlin/Internal.kt").writeText("package example\n\nclass Internal\n")
         dir.resolve("src/api/kotlin").mkdirs()
@@ -70,8 +70,8 @@ class ApiFunctionalTest {
         }
         val classes = entries.entries.single { it.key.endsWith("-api.jar") }.value
         val sources = entries.entries.single { it.key.endsWith("-api-sources.jar") }.value
-        assertTrue("example/api/Api.class" in classes && "LICENSE_example" in classes, classes.toString())
-        assertTrue("Api.kt" in sources && "LICENSE_example" in sources, sources.toString())
+        assertTrue("example/api/Api.class" in classes && "LICENSE.md_example" in classes, classes.toString())
+        assertTrue("Api.kt" in sources && "LICENSE.md_example" in sources, sources.toString())
     }
 
     @Test

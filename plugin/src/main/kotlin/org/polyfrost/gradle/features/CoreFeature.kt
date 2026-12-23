@@ -35,6 +35,7 @@ import org.polyfrost.gradle.features.loader.LoaderPlatforms
 import org.polyfrost.gradle.features.loader.ModsToml
 import org.polyfrost.gradle.features.publish.Release
 import org.polyfrost.gradle.features.publish.ReleaseNames
+import java.io.File
 
 object CoreFeature : Feature {
     override val name: String = "core"
@@ -222,8 +223,11 @@ object CoreFeature : Feature {
         }
     }
 
+    fun licenseFile(project: Project): File =
+        LICENSE_FILES.map(project.rootDir::resolve).firstOrNull { it.isFile } ?: project.rootDir.resolve("LICENSE")
+
     private fun configureJar(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
-        val license = LICENSE_FILES.map(project.rootDir::resolve).firstOrNull { it.isFile } ?: project.rootDir.resolve("LICENSE")
+        val license = licenseFile(project)
         val licenseFiles = ext.jarLicense.map { if (it) listOf(license) else emptyList() }
         val modId = ctx.modId
         project.tasks.named("jar", Jar::class.java) {

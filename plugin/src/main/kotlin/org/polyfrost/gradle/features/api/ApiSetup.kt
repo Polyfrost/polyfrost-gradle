@@ -24,6 +24,7 @@ import org.polyfrost.gradle.PolyCheck
 import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
+import org.polyfrost.gradle.features.CoreFeature
 import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.publish.PolyfrostMaven
 import org.polyfrost.gradle.features.publish.PublishTargets
@@ -83,7 +84,7 @@ object ApiSetup {
         api: SourceSet,
     ): Pair<TaskProvider<out AbstractArchiveTask>, TaskProvider<out AbstractArchiveTask>> {
         val devLibs = project.layout.buildDirectory.dir("devlibs")
-        val license = project.rootDir.resolve("LICENSE")
+        val license = CoreFeature.licenseFile(project)
         val apiJar = project.tasks.register(API_JAR, Jar::class.java) {
             group = BUILD_GROUP
             description = "Builds a jar with only the API classes from src/api."
