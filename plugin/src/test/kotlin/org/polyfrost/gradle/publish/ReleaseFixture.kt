@@ -92,6 +92,8 @@ class ReleaseFixture(root: File) {
                 java
                 id("org.polyfrost.quality")
             }
+            // releases skip mavenLocal, and the version under test may not be on the Polyfrost Maven yet
+            configurations.configureEach { exclude(group = "org.polyfrost.gradle") }
             if (project.name != "26.2") {
                 polyfrost {
                     publishing {
