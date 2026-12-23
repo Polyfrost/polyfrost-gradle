@@ -13,9 +13,8 @@ class PolyfrostModPlugin : Plugin<Project> {
                 "org.polyfrost.mod only works on a Stonecutter version node, and ${project.path} is not one. " +
                     "Apply org.polyfrost.mod.settings in settings.gradle.kts and org.polyfrost.mod.root in stonecutter.gradle.kts.",
             )
-        val ext = project.extensions.create(EXTENSION, PolyfrostExtension::class.java)
         val ctx = ModContext(project, sc)
-        ext.context = ctx
+        val ext = project.extensions.create(EXTENSION, PolyfrostExtension::class.java, ctx)
         sc.properties.tags(ctx.mcVersion, ctx.loader.id)
         PolyCheck.registerNode(project)
         Features.all.forEach { it.apply(project, ext, ctx) }

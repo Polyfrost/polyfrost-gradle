@@ -14,7 +14,7 @@ import org.polyfrost.gradle.features.PublishFeature
 import org.polyfrost.gradle.features.publish.ReleaseNames
 import org.polyfrost.gradle.features.validation.ModJsonEntrypoint
 
-abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
+abstract class PolyfrostExtension @Inject constructor(internal val context: ModContext, objects: ObjectFactory) {
     val oneconfigEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val oneconfigModules: ListProperty<String> = objects.listProperty(String::class.java)
     val fabricApi: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(true)
@@ -75,8 +75,6 @@ abstract class PolyfrostExtension @Inject constructor(objects: ObjectFactory) {
     fun lint(action: Action<LintSpec>) = action.execute(lint)
 
     fun tests(action: Action<TestsSpec>) = action.execute(tests)
-
-    internal lateinit var context: ModContext
 
     fun prop(key: String): String = context.requireProp(key)
 
