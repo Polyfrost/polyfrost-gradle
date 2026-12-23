@@ -1,10 +1,12 @@
 package org.polyfrost.gradle.features.publish
 
+import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.Catalog
+import org.polyfrost.gradle.ModLoader
 import org.polyfrost.gradle.PolyProperties
 
 data class ReleaseProblem(val rule: String, val message: String, val fix: String) {
@@ -23,6 +25,7 @@ object Release {
     const val NOT_ON_DEFAULT = "release.not-on-default"
     const val TAG_TAKEN = "release.tag-taken"
     const val MISSING_SECTION = "release.missing-section"
+    const val UNRELEASED = "release.unreleased-entries"
     const val PUBLISH_FAILED = "release.publish-failed"
     const val MAVEN_LOCAL = "release.maven-local"
     const val RENAMED_PROPERTY = "publish.renamed-property"
@@ -46,6 +49,29 @@ object Release {
         val toml = rootLookup(root)
         return { key -> toml(key) ?: root.providers.gradleProperty(key).orNull }
     }
+
+    /**
+     * Finds the release IDs of a mod build in [local], then in the Gradle properties. CurseForge has no Ornithe loader,
+     * so it's turned off for a mod that has only Ornithe [nodes].
+     */
+    fun modLookup(project: Project, nodes: Collection<String>, local: (String) -> String?): (String) -> String? = { key ->
+        when {
+            key == CURSEFORGE_ID && nodes.isNotEmpty() && nodes.all { ModLoader.ofNode(it) == ModLoader.ORNITHE } -> ""
+            else -> local(key) ?: project.providers.gradleProperty(key).orNull
+        }
+    }
+
+    fun rootModLookup(root: Project): (String) -> String? {
+        val controller = root.extensions.getByType(StonecutterControllerExtension::class.java)
+        return modLookup(root, controller.versions.map { it.project }, rootLookup(root))
+    }
+
+    /**
+     * Whether this build was started to publish something other than to the local Maven repository.
+     */
+    fun requested(project: Project): Boolean = project.gradle.startParameter.taskNames
+        .map { it.substringAfterLast(':') }
+        .any { it.startsWith("publish") && !it.endsWith("ToMavenLocal") }
 
     fun standaloneVersion(root: Project): String {
         val declared = releaseLookup(root)("mod.version")?.trim()
@@ -129,6 +155,19 @@ object Release {
         }
     }
 
+    private fun unreleasedProblems(changelog: File, version: String): List<ReleaseProblem> {
+        if (!changelog.isFile) return emptyList()
+        val section = KeepAChangelog.parse(changelog.readText(Charsets.UTF_8)).sections.firstOrNull { it.unreleased }
+        if (section == null || section.isEmpty) return emptyList()
+        return listOf(
+            ReleaseProblem(
+                UNRELEASED,
+                "[${KeepAChangelog.UNRELEASED}] on line ${section.line} still has entries, and the release notes of $version would leave them out.",
+                "Raise mod.version and run ./gradlew patchChangelog, or move the entries into ## [$version].",
+            ),
+        )
+    }
+
     fun preflight(dir: File, version: String, branchOverride: String?, branchKey: String = BRANCH_PROPERTY): List<ReleaseProblem> {
         val problems = mutableListOf<ReleaseProblem>()
         val git = Git(dir)
@@ -142,6 +181,7 @@ object Release {
             gitProblems(git, version, branchOverride, branchKey, problems)
         }
         problems += sectionProblems(dir.resolve(KeepAChangelog.FILE), version)
+        problems += unreleasedProblems(dir.resolve(KeepAChangelog.FILE), version)
         return problems
     }
 
@@ -278,6 +318,7 @@ object Release {
         log("Pushed $tag to origin.")
     }
 
+    private const val CURSEFORGE_ID = "publish.curseforge"
     private const val STATUS_LINES = 10
     private const val SHORT_SHA = 10
 }

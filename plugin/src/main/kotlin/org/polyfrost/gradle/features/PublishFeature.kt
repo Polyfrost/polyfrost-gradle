@@ -13,6 +13,7 @@ import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.polyfrost.gradle.BuildState
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
+import org.polyfrost.gradle.ModLoader
 import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
@@ -54,6 +55,7 @@ object PublishFeature : Feature {
     private const val CURSEFORGE_COMPOSE = "publish.curseforge.compose-bundle.slug"
     private const val TOOL = "polyfrost"
     private const val JAVA_COMPONENT = "java"
+    private val OSL_MODULE = Regex(""""osl[a-z-]*"\s*:""")
 
     override val rules: List<Rule> = listOf(
         Rule(
@@ -119,12 +121,20 @@ object PublishFeature : Feature {
             "CHANGELOG.md needs a dated, non-empty \"## [<mod.version>] - YYYY-MM-DD\" section before publishing.",
             "Write the section, or run ./gradlew patchChangelog to turn [Unreleased] into it.",
         ),
+        Rule(
+            Release.UNRELEASED,
+            TOOL,
+            Severity.ERROR,
+            "[Unreleased] in CHANGELOG.md must be empty when publishing, or the release notes leave its entries out.",
+            "Raise mod.version and run ./gradlew patchChangelog.",
+        ),
     )
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         project.pluginManager.apply(MppPlugin::class.java)
         val forceDryRun = Release.flag(project, PublishTargets.DRY_RUN_PROPERTY)
-        val targets = Release.targets(project) { ctx.localProp(it) }
+        val nodes = ctx.sc.versions.map { it.project }
+        val targets = Release.targets(project, Release.modLookup(project, nodes) { ctx.localProp(it) })
         val platform = LoaderPlatforms.of(ctx)
         val mpp = project.extensions.getByType(ModPublishExtension::class.java)
         val version = ctx.modVersion
@@ -176,7 +186,7 @@ object PublishFeature : Feature {
             order(PUBLISH_MODRINTH)
             order(PUBLISH_CURSEFORGE)
         }
-        val lookup = Release.releaseLookup(project)
+        val lookup = Release.rootModLookup(project)
         Release.warnRenamedProperties(project)
         registerPreflight(project, { Release.modVersion(project) }, lookup)
         GithubRelease.registerParent(project, Release.targets(project, lookup), { Release.modVersion(project) }) {
@@ -287,6 +297,7 @@ object PublishFeature : Feature {
                 targets = targets,
                 oneconfig = ext.oneconfigEnabled.get(),
                 fabricApi = ext.fabricApi.get(),
+                osl = dependsOnOsl(project, ext),
                 kotlin = project.pluginManager.hasPlugin(KOTLIN_JVM),
                 modrinthCompose = composeSlug(MODRINTH_COMPOSE),
                 curseforgeCompose = composeSlug(CURSEFORGE_COMPOSE),
@@ -294,6 +305,12 @@ object PublishFeature : Feature {
                 curseforge = ext.publishing.curseforge,
             ),
         )
+    }
+
+    private fun dependsOnOsl(project: Project, ext: PolyfrostExtension): Boolean {
+        val modJson = project.rootDir.resolve("src/main/resources/fabric.mod.json")
+        return modJson.isFile && OSL_MODULE.containsMatchIn(modJson.readText(Charsets.UTF_8)) ||
+            ext.modJson.loaders.any { it.name == ModLoader.ORNITHE.id && it.depends.get().keys.any { id -> id.startsWith("osl") } }
     }
 
     private fun configureMaven(project: Project, ext: PolyfrostExtension, ctx: ModContext, platform: LoaderPlatform, forceDryRun: Boolean) {

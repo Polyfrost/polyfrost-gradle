@@ -78,10 +78,12 @@ object PublishDependencies {
 
     val fabricOnly: Set<String> = setOf(FABRIC_API, OSL, FABRIC_LANGUAGE_KOTLIN, "modmenu", "fabric")
 
-    fun modrinth(
+    // OSL is only on Modrinth, and so are Ornithe jars
+    fun slugs(
         loader: ModLoader,
         oneconfig: Boolean,
         fabricApi: Boolean,
+        osl: Boolean,
         composeBundle: String?,
         requires: List<String>,
         optional: List<String>,
@@ -91,41 +93,11 @@ object PublishDependencies {
             if (oneconfig) add(ONECONFIG)
             when {
                 loader.isForgeLike -> if (kotlin) add(KOTLIN_FOR_FORGE)
-                loader == ModLoader.ORNITHE -> add(OSL)
+                loader == ModLoader.ORNITHE -> if (osl) add(OSL)
                 fabricApi -> add(FABRIC_API)
             }
             if (kotlin && !loader.isForgeLike) add(FABRIC_LANGUAGE_KOTLIN)
         }
-        return slugs(loader, automatic, requires, composeBundle, optional)
-    }
-
-    fun curseforge(
-        loader: ModLoader,
-        oneconfig: Boolean,
-        fabricApi: Boolean,
-        composeBundle: String?,
-        requires: List<String>,
-        optional: List<String>,
-        kotlin: Boolean = false,
-    ): PublishSlugs {
-        val automatic = buildList {
-            if (oneconfig) add(ONECONFIG)
-            when {
-                loader.isForgeLike -> if (kotlin) add(KOTLIN_FOR_FORGE)
-                fabricApi -> add(FABRIC_API)
-            }
-            if (kotlin && !loader.isForgeLike) add(FABRIC_LANGUAGE_KOTLIN)
-        }
-        return slugs(loader, automatic, requires, composeBundle, optional)
-    }
-
-    private fun slugs(
-        loader: ModLoader,
-        automatic: List<String>,
-        requires: List<String>,
-        composeBundle: String?,
-        optional: List<String>,
-    ): PublishSlugs {
         val allowed: (String) -> Boolean = { !loader.isForgeLike || it !in fabricOnly }
         val required = (automatic + requires + listOfNotNull(composeBundle?.takeIf(String::isNotBlank)))
             .map(String::trim)

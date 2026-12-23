@@ -321,6 +321,57 @@ class ReleaseFunctionalTest {
     }
 
     @Test
+    fun `no node uploads before every node's file is built`() {
+        val modFile = """
+            val modFile = tasks.register<Zip>("modFile") {
+                from(rootDir.resolve("CHANGELOG.md"))
+                archiveFileName = "example.jar"
+                destinationDirectory = layout.buildDirectory
+                // fails late, when an upload that doesn't wait has long started
+                if (project.name == "26.3-fabric") {
+                    doFirst {
+                        Thread.sleep(5000)
+                        throw GradleException("26.3 does not build")
+                    }
+                }
+            }
+        """.trimIndent()
+        fixture.setUp(
+            nodes = listOf("26.2-fabric", "26.3-fabric"),
+            nodeScript = modNode(dryRun = false, body = REFUSED_MODRINTH)
+                .replace("file = rootDir.resolve(\"CHANGELOG.md\")", "file = modFile.flatMap { it.archiveFile }")
+                .replace("publishMods {", "$modFile\npublishMods {"),
+        )
+        val output = fixture.runner("publishMods", TOKEN).buildAndFail().output
+        assertTrue(output.contains("26.3 does not build"), output)
+        assertTrue(output.contains("Task :26.2-fabric:modFile"), output)
+        assertFalse(output.contains("Task :26.2-fabric:publishModrinth"), output)
+    }
+
+    @Test
+    fun `uploading one node builds only that node`() {
+        fixture.setUp(nodes = listOf("26.2-fabric", "26.3-fabric"), nodeScript = modNode(dryRun = true, body = REFUSED_MODRINTH))
+        val output = fixture.runner(":26.2-fabric:publishModrinth", TOKEN).build().output
+        assertTrue(output.contains("Task :26.2-fabric:prepareRelease"), output)
+        assertFalse(output.contains(":26.3-fabric:"), output)
+    }
+
+    @Test
+    fun `preflight fails when unreleased entries would be left out of the notes`() {
+        fixture.setUp(changelog = ReleaseFixture.CHANGELOG.replace("## [Unreleased]\n", "## [Unreleased]\n\n### Added\n\n- Forgotten\n"))
+        val output = fixture.runner("releasePreflight", TOKEN).buildAndFail().output
+        assertTrue(output.contains("[polyfrost:release.unreleased-entries]"), output)
+        assertTrue(output.contains("patchChangelog"), output)
+    }
+
+    @Test
+    fun `a mod that only builds for Ornithe needs no CurseForge project`() {
+        fixture.setUp(toml = "publish.modrinth = \"abcdefgh\"\npublish.github = \"\"", nodes = listOf("1.8.9-ornithe"))
+        val output = fixture.runner("releasePreflight", TOKEN).build().output
+        assertTrue(output.contains("Release preflight for v1.0.0 passed"), output)
+    }
+
+    @Test
     fun `the preflight refuses a live release whose Maven upload stays in the dry-run folder`() {
         fixture.setUp(nodeScript = mavenNode("file://${fixture.dir}/build/polyfrost-maven-dry-run"))
         val output = fixture.runner("tagRelease", "publish", TOKEN).buildAndFail().output

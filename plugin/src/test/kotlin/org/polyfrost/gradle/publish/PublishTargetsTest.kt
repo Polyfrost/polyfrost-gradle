@@ -72,10 +72,11 @@ class PublishTargetsTest {
 
     @Test
     fun `fabric nodes require oneconfig and fabric-api before the dsl slugs`() {
-        val slugs = PublishDependencies.modrinth(
+        val slugs = PublishDependencies.slugs(
             loader = ModLoader.FABRIC,
             oneconfig = true,
             fabricApi = true,
+            osl = false,
             composeBundle = null,
             requires = listOf("fabric-language-kotlin"),
             optional = listOf("modmenu"),
@@ -85,34 +86,39 @@ class PublishTargetsTest {
     }
 
     @Test
-    fun `ornithe nodes require osl on modrinth instead of fabric-api`() {
-        val slugs = PublishDependencies.modrinth(
+    fun `ornithe nodes never require fabric-api and require osl only when the mod uses it`() {
+        val slugs = PublishDependencies.slugs(
             loader = ModLoader.ORNITHE,
             oneconfig = true,
             fabricApi = true,
+            osl = true,
             composeBundle = null,
             requires = listOf("fabric-language-kotlin"),
             optional = emptyList(),
         )
         assertEquals(listOf("oneconfig", "osl", "fabric-language-kotlin"), slugs.requires)
+
+        val withoutOsl = PublishDependencies.slugs(ModLoader.ORNITHE, oneconfig = false, fabricApi = true, osl = false, composeBundle = null, requires = emptyList(), optional = emptyList())
+        assertEquals(emptyList<String>(), withoutOsl.requires)
     }
 
     @Test
     fun `kotlin mods on fabric and ornithe require fabric language kotlin`() {
         for (loader in listOf(ModLoader.FABRIC, ModLoader.ORNITHE)) {
-            val slugs = PublishDependencies.modrinth(loader, oneconfig = false, fabricApi = false, composeBundle = null, requires = emptyList(), optional = emptyList(), kotlin = true)
+            val slugs = PublishDependencies.slugs(loader, oneconfig = false, fabricApi = false, osl = loader == ModLoader.ORNITHE, composeBundle = null, requires = emptyList(), optional = emptyList(), kotlin = true)
             assertEquals(listOf("osl", "fabric-language-kotlin").filter { loader == ModLoader.ORNITHE || it != "osl" }, slugs.requires)
         }
-        val curseforge = PublishDependencies.curseforge(ModLoader.FABRIC, oneconfig = true, fabricApi = true, composeBundle = null, requires = emptyList(), optional = emptyList(), kotlin = true)
+        val curseforge = PublishDependencies.slugs(ModLoader.FABRIC, oneconfig = true, fabricApi = true, osl = false, composeBundle = null, requires = emptyList(), optional = emptyList(), kotlin = true)
         assertEquals(listOf("oneconfig", "fabric-api", "fabric-language-kotlin"), curseforge.requires)
     }
 
     @Test
     fun `fabric-api can be turned off and oneconfig is only added when used`() {
-        val slugs = PublishDependencies.modrinth(
+        val slugs = PublishDependencies.slugs(
             loader = ModLoader.FABRIC,
             oneconfig = false,
             fabricApi = false,
+            osl = false,
             composeBundle = null,
             requires = emptyList(),
             optional = emptyList(),
@@ -122,10 +128,11 @@ class PublishTargetsTest {
 
     @Test
     fun `the compose bundle is required last and duplicates collapse`() {
-        val slugs = PublishDependencies.curseforge(
+        val slugs = PublishDependencies.slugs(
             loader = ModLoader.FABRIC,
             oneconfig = true,
             fabricApi = true,
+            osl = false,
             composeBundle = "compose-multiplatform",
             requires = listOf("fabric-language-kotlin", "oneconfig"),
             optional = listOf("fabric-language-kotlin", "modmenu"),
@@ -136,10 +143,11 @@ class PublishTargetsTest {
 
     @Test
     fun `forge-like nodes require kotlin for forge and drop fabric-only slugs`() {
-        val slugs = PublishDependencies.modrinth(
+        val slugs = PublishDependencies.slugs(
             loader = ModLoader.NEOFORGE,
             oneconfig = true,
             fabricApi = true,
+            osl = false,
             composeBundle = null,
             requires = listOf("fabric-language-kotlin", "polycompose"),
             optional = listOf("modmenu", "controlify"),
@@ -151,10 +159,11 @@ class PublishTargetsTest {
 
     @Test
     fun `a java mod on forge needs no kotlin for forge`() {
-        val slugs = PublishDependencies.curseforge(
+        val slugs = PublishDependencies.slugs(
             loader = ModLoader.FORGE,
             oneconfig = false,
             fabricApi = true,
+            osl = false,
             composeBundle = null,
             requires = emptyList(),
             optional = emptyList(),

@@ -12,6 +12,7 @@ data class PlatformInputs(
     val targets: PublishTargets,
     val oneconfig: Boolean,
     val fabricApi: Boolean,
+    val osl: Boolean,
     val kotlin: Boolean,
     val modrinthCompose: String?,
     val curseforgeCompose: String?,
@@ -28,10 +29,11 @@ object ModPublishSetup {
     fun platforms(project: Project, mpp: ModPublishExtension, inputs: PlatformInputs) {
         val targets = inputs.targets
         if (targets.modrinth.enabled) {
-            val slugs = PublishDependencies.modrinth(
+            val slugs = PublishDependencies.slugs(
                 inputs.loader,
                 inputs.oneconfig,
                 inputs.fabricApi,
+                inputs.osl,
                 inputs.modrinthCompose,
                 inputs.modrinth.requiredSlugs.get(),
                 inputs.modrinth.optionalSlugs.get(),
@@ -41,16 +43,18 @@ object ModPublishSetup {
                 projectId.set(targets.modrinth.projectId ?: PLACEHOLDER_ID)
                 accessToken.set(if (targets.dryRun) "" else targets.modrinth.token.orEmpty())
                 minecraftVersions.addAll(inputs.minecraftVersions)
+                environment.set(CLIENT_ONLY)
                 if (slugs.requires.isNotEmpty()) requires(*slugs.requires.toTypedArray())
                 if (slugs.optional.isNotEmpty()) optional(*slugs.optional.toTypedArray())
             }
         }
 
         if (targets.curseforge.enabled && inputs.loader != ModLoader.ORNITHE) {
-            val slugs = PublishDependencies.curseforge(
+            val slugs = PublishDependencies.slugs(
                 inputs.loader,
                 inputs.oneconfig,
                 inputs.fabricApi,
+                inputs.osl,
                 inputs.curseforgeCompose,
                 inputs.curseforge.requiredSlugs.get(),
                 inputs.curseforge.optionalSlugs.get(),

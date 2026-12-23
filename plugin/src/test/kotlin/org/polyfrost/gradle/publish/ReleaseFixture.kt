@@ -25,13 +25,14 @@ class ReleaseFixture(root: File) {
         toml: String = REAL_PUBLISH,
         rootScript: String = "",
         nodeScript: String = "",
+        nodes: List<String> = listOf("26.3-fabric"),
     ) {
         dir.mkdirs()
         writeGitConfig()
         dir.resolve("settings.gradle.kts").writeText(
             """
             plugins { id("org.polyfrost.mod.settings") }
-            polyfrost { versions("26.3-fabric") }
+            polyfrost { versions(${nodes.joinToString { "\"$it\"" }}) }
             """.trimIndent(),
         )
         dir.resolve("stonecutter.gradle.kts").writeText(
@@ -40,7 +41,7 @@ class ReleaseFixture(root: File) {
                 id("dev.kikugie.stonecutter")
                 id("org.polyfrost.mod.root")
             }
-            stonecutter active "26.3-fabric"
+            stonecutter active "${nodes.last()}"
             $rootScript
             """.trimIndent(),
         )

@@ -111,7 +111,7 @@ Automatic required dependencies:
 
 | Platform | Added |
 |---|---|
-| Modrinth | `oneconfig` when `oneconfig(...)` is called; `osl` on Ornithe; `kotlin-for-forge` on NeoForge and Forge with Kotlin; otherwise `fabric-api` when `fabricApi` is on; and `fabric-language-kotlin` on Fabric and Ornithe with Kotlin. |
+| Modrinth | `oneconfig` when `oneconfig(...)` is called; `osl` on Ornithe when `fabric.mod.json` depends on an OSL module (`osl` or `osl-*`), directly or through `onlyOn("ornithe") { depends(...) }`; `kotlin-for-forge` on NeoForge and Forge with Kotlin; otherwise `fabric-api` when `fabricApi` is on; and `fabric-language-kotlin` on Fabric and Ornithe with Kotlin. |
 | CurseForge | `oneconfig` when `oneconfig(...)` is called; `kotlin-for-forge` on NeoForge and Forge with Kotlin; otherwise `fabric-api` when `fabricApi` is on; and `fabric-language-kotlin` on Fabric with Kotlin. |
 
 On NeoForge and Forge nodes, Fabric-only slugs are dropped from both lists, including the ones from `requires(...)` and `optional(...)`. These are `fabric-api`, `fabric-language-kotlin`, `osl`, `modmenu` and `fabric`.

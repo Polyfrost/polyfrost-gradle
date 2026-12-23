@@ -31,7 +31,7 @@ object ReleaseTagFeature : Feature {
     )
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) =
-        register(project, ext.release.push, { Release.modVersion(project) }, Release.releaseLookup(project))
+        register(project, ext.release.push, { Release.modVersion(project) }, Release.rootModLookup(project))
 
     fun register(
         project: Project,

@@ -129,6 +129,7 @@ object StandalonePublishing {
                 targets = targets,
                 oneconfig = false,
                 fabricApi = spec.fabricApi.get(),
+                osl = true,
                 kotlin = publisher.pluginManager.hasPlugin(KOTLIN_JVM),
                 modrinthCompose = null,
                 curseforgeCompose = null,
