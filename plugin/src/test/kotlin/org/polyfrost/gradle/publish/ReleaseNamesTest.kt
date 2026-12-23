@@ -18,9 +18,9 @@ class ReleaseNamesTest {
     )
 
     @Test
-    fun `the defaults name the mod, loader and game version and keep version numbers unique per file`() {
+    fun `the defaults name the mod, loader and game version and number every file alike`() {
         assertEquals("PolySprint 1.3.5 (Fabric 1.21.11)", ReleaseNames.render(ReleaseNames.DEFAULT_NAME, values, "displayName"))
-        assertEquals("1.3.5+1.21.11-fabric", ReleaseNames.render(ReleaseNames.DEFAULT_VERSION, values, "versionNumber"))
+        assertEquals("v1.3.5", ReleaseNames.render(ReleaseNames.DEFAULT_VERSION, values, "versionNumber"))
     }
 
     @Test

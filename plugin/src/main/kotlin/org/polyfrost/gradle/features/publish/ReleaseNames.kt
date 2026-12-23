@@ -6,7 +6,7 @@ import org.polyfrost.gradle.ModContext
 
 object ReleaseNames {
     const val DEFAULT_NAME = "{name} {version} ({loader} {minecraft})"
-    const val DEFAULT_VERSION = "{version}+{mc}-{loaderId}"
+    const val DEFAULT_VERSION = "v{version}"
     const val DEFAULT_ARTIFACT_ID = "{id}-{mc}-{loaderId}"
     const val DEFAULT_MAVEN_VERSION = "{version}"
     const val DEFAULT_JAR_NAME = "{id}"
