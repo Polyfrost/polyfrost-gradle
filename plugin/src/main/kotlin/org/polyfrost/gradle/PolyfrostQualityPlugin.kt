@@ -14,6 +14,7 @@ import org.polyfrost.gradle.features.CheckLifecycleFeature
 import org.polyfrost.gradle.features.FormatFeature
 import org.polyfrost.gradle.features.QualityFeature
 import org.polyfrost.gradle.features.QualityTarget
+import org.polyfrost.gradle.features.publish.Release
 
 abstract class PolyfrostStandaloneExtension @Inject constructor(objects: ObjectFactory) {
     val modId: Property<String> = objects.property(String::class.java)
@@ -41,7 +42,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
         Standalone.requireAlone(project, ID)
         if (project == project.rootProject) BuildState.of(project).rootPlugins.add(ID)
         val ext = Standalone.extension(project)
-        ModRepositories.configure(project.repositories, exclusive = false)
+        ModRepositories.configure(project.repositories, exclusive = false, local = !Release.requested(project))
         PolyCheck.registerStandalone(project)
 
         val root = project == project.rootProject

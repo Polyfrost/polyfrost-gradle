@@ -14,12 +14,15 @@ object ModRepositories {
         repositories: RepositoryHandler,
         lwjglFromCentral: Boolean = false,
         exclusive: Boolean = true,
+        local: Boolean = true,
     ) = with(repositories) {
-        val local = mavenLocal { name = "MavenLocal" }
+        val own = mutableListOf<MavenArtifactRepository>()
+        if (local) own += mavenLocal { name = "MavenLocal" }
         val releases = maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostReleases")
         releases.mavenContent { releasesOnly() }
         val snapshots = maven(url = "https://repo.polyfrost.org/snapshots", name = "PolyfrostSnapshots")
-        scoped(exclusive, listOf(local, releases, snapshots)) { includeGroupAndSubgroups("org.polyfrost") }
+        own += listOf(releases, snapshots)
+        scoped(exclusive, own) { includeGroupAndSubgroups("org.polyfrost") }
         strict(exclusive, "https://maven.fabricmc.net/", "FabricMC") { includeGroupAndSubgroups("net.fabricmc") }
         strict(exclusive, "https://maven.ornithemc.net/releases", "OrnitheMC") { includeGroupAndSubgroups("net.ornithemc") }
         strict(exclusive, "https://thedarkcolour.github.io/KotlinForForge/", "KotlinForForge") { includeGroup("thedarkcolour") }

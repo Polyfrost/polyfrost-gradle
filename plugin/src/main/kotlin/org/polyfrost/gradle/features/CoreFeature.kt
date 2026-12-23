@@ -33,6 +33,7 @@ import org.polyfrost.gradle.VersionsJson
 import org.polyfrost.gradle.features.loader.ForgeLike
 import org.polyfrost.gradle.features.loader.LoaderPlatforms
 import org.polyfrost.gradle.features.loader.ModsToml
+import org.polyfrost.gradle.features.publish.Release
 import org.polyfrost.gradle.features.publish.ReleaseNames
 
 object CoreFeature : Feature {
@@ -111,7 +112,8 @@ object CoreFeature : Feature {
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val platform = LoaderPlatforms.of(ctx)
-        ModRepositories.configure(project.repositories, lwjglFromCentral = ctx.isOrnithe)
+        // a release has to use what everyone else can download, not a local build of the same version
+        ModRepositories.configure(project.repositories, lwjglFromCentral = ctx.isOrnithe, local = !Release.requested(project))
         platform.applyPlugins(project, ctx)
         if (ctx.isForgeLike) ModRepositories.restrictModDev(project.repositories) else ModRepositories.restrictLoom(project.repositories)
 
