@@ -101,7 +101,7 @@ polyfrost {
 | `mavenVersion` | `{version}` | Maven version. `{version}` here is the build version, so beta builds keep their `-beta` suffix. |
 | `mavenDependencies` | `false` | Publishes the `java` component instead of the two jars, so the POM lists the mod's `api` and `implementation` dependencies. A library that other mods build against needs this. |
 | `displayName` | `{name} {version} ({loader} {minecraft})` | Name of each upload on Modrinth and CurseForge. |
-| `versionNumber` | `v{version}` | Modrinth version number of each upload. All files of a release share it by default. Use `{version}+{mc}-{loaderId}` to give every file its own, for example when other projects depend on the mod through Modrinth's Maven. |
+| `versionNumber` | `{version}+{mc}-{loaderId}` | Modrinth version number of each upload. By default every file has its own, so Modrinth's Maven and version links can tell them apart. |
 | `releaseType` | unset | `stable`, `beta` or `alpha` for every upload. Unset, the type comes from `mod.version`, see [Releasing](releasing.md). |
 | `rawChangelog` | `false` | Uploads the changelog section as written: every line between the `## <mod.version>` heading (with or without brackets and a leading `v`) and the next `## ` heading, trimmed. Off, the section is rendered as Keep a Changelog Markdown. |
 
