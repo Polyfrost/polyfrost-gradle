@@ -67,16 +67,12 @@ publishing {
         }
     }
     repositories {
-        mapOf(
-            "polyfrostReleases" to "https://repo.polyfrost.org/releases",
-            "polyfrostSnapshots" to "https://repo.polyfrost.org/snapshots",
-        ).forEach { (repoName, repoUrl) ->
-            maven(repoUrl) {
-                name = repoName
-                credentials {
-                    username = providers.gradleProperty("polyfrost.maven.username").orNull
-                    password = providers.gradleProperty("polyfrost.maven.token").orNull
-                }
+        val snapshot = version.toString().endsWith("-SNAPSHOT")
+        maven("https://repo.polyfrost.org/${if (snapshot) "snapshots" else "releases"}") {
+            name = if (snapshot) "polyfrostSnapshots" else "polyfrostReleases"
+            credentials {
+                username = providers.gradleProperty("polyfrost.maven.username").orNull
+                password = providers.gradleProperty("polyfrost.maven.token").orNull
             }
         }
     }
