@@ -6,6 +6,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
@@ -119,11 +120,15 @@ abstract class ValidateMixinConfigs : ValidationTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sourceConfigs: ConfigurableFileCollection
 
+    @get:Input
+    abstract val ownConfigs: ListProperty<String>
+
     override fun problems(): List<Problem> {
         val doc = modJsonDocument() ?: return emptyList()
         val optional = optionalConfigs.get()
         val sources = sourceConfigs.files.associateBy { it.name }
-        return MixinConfigChecks.configsOf(doc.value).distinct().flatMap { name ->
+        // the mod may load some of its configs from code
+        return (MixinConfigChecks.configsOf(doc.value) + ownConfigs.get()).distinct().flatMap { name ->
             val file = resource(name)
             val listed = sources[name]?.let { MixinConfigChecks.listed(resourcePath(name), it.readText(Charsets.UTF_8)) }.orEmpty()
             if (!file.isFile) {
@@ -183,6 +188,9 @@ abstract class ValidateModJson : ValidationTask() {
     @get:Input
     abstract val kotlin: Property<Boolean>
 
+    @get:Input
+    abstract val advertisedVersions: ListProperty<String>
+
     init {
         checkEntrypoints.convention(true)
         kotlin.convention(false)
@@ -212,6 +220,7 @@ abstract class ValidateModJson : ValidationTask() {
                 index::hasClass,
                 compiledVersions.get(),
                 kotlin.get(),
+                advertisedVersions.get(),
             ),
         ).filter { checkEntrypoints.get() || it.rule != ValidationRules.modJsonEntrypoint }
     }

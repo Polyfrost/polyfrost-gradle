@@ -36,6 +36,40 @@ object FabricVersions {
         return version.split('.').takeWhile { it != "x" && it != "X" && it != "*" }.joinToString(".").ifEmpty { null }
     }
 
+    /**
+     * Whether [predicate] from a depends block allows [version]. A term this doesn't understand allows everything.
+     */
+    fun matches(predicate: Any?, version: String): Boolean = when (predicate) {
+        is String -> predicate.trim().split(Regex("\\s+")).all { termAllows(it, version) }
+        is List<*> -> predicate.any { matches(it, version) }
+        else -> true
+    }
+
+    private fun termAllows(term: String, version: String): Boolean {
+        val op = operators.firstOrNull(term::startsWith) ?: ""
+        val bound = term.removePrefix(op)
+        if (bound.isEmpty() || !bound.first().isDigit()) return true
+        val parts = bound.split('.')
+        val fixed = parts.takeWhile { it != "x" && it != "X" && it != "*" }
+        if (fixed.size < parts.size) return sharesCore(fixed.joinToString("."), version, fixed.size)
+        val order = compare(version, bound)
+        return when (op) {
+            ">=" -> order >= 0
+            "<=" -> order <= 0
+            ">" -> order > 0
+            "<" -> order < 0
+            "^" -> order >= 0 && sharesCore(bound, version, 1)
+            "~" -> order >= 0 && sharesCore(bound, version, 2)
+            else -> order == 0
+        }
+    }
+
+    private fun sharesCore(a: String, b: String, count: Int): Boolean {
+        val left = split(a).core
+        val right = split(b).core
+        return (0 until count).all { left.getOrElse(it) { 0 } == right.getOrElse(it) { 0 } }
+    }
+
     private class Parts(val core: List<Int>, val pre: String?)
 
     private fun split(version: String): Parts {

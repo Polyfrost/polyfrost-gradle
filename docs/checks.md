@@ -114,7 +114,8 @@ Forge packages:
 | `validation.mod-json-kotlin` | With the Kotlin plugin on Fabric or Ornithe, `depends` has `fabric-language-kotlin` or OneConfig, which brings it. Without one, players have no Kotlin library and the game crashes. |
 | `validation.mod-json-entrypoint` | Entrypoint classes exist in the compiled output. Fabric and Ornithe only. |
 | `validation.mod-json-file` | Mixin configs, icon and access widener exist. |
-| `validation.mod-json-dependency-bound` | `depends` lower bounds for `oneconfig`, `fabricloader`, `fabric-api` and `polycompose` are at least the compiled-against versions. |
+| `validation.mod-json-dependency-bound` | `depends` lower bounds for `oneconfig`, `fabricloader` and `polycompose` are at least the compiled-against versions. `fabric-api` can stay `"*"`: a higher minimum would keep the game from starting for players with an older Fabric API that works. |
+| `validation.mod-json-advertised-version` | `depends.minecraft` allows every version in `mod.mc_releases`, the ones the jar is uploaded for. |
 | `validation.mod-json-loader` | `modJson { onlyOn(...) }` names `fabric`, `ornithe`, `neoforge` or `forge`. |
 | `validation.mod-entry` | On NeoForge and Forge, a class is annotated `@Mod("<modid>")` for that loader. |
 | `validation.lang-missing-key` | Strings in compiled classes that start with `<modid>.` exist in `en_us.json`. A string written as the property name, the first argument, of `System.getProperty`, `setProperty`, `clearProperty`, `Boolean.getBoolean`, `Integer.getInteger` or `Long.getLong` is skipped. That includes calls with a second argument, such as `getProperty(key, "x")`, `setProperty(key, value)` or `Integer.getInteger(key, 5)`, as long as the second argument is a literal, `null`, a local variable or a static field. A name stored in a variable first, or a longer expression as the second argument, still gets checked. The keys in `lint { ignoreLangKeys(...) }` are skipped too. ERROR. |
@@ -161,6 +162,8 @@ Rule `test.mixin-test`. Each node generates a `MixinTest` and a `TestBootstrap` 
 - NeoForge and Forge nodes skip it (rule `test.unsupported-loader`).
 - `fabric-loader-junit` is added to `testImplementation` on Fabric and Ornithe.
 - Turn it off per node with `polyfrost { tests { mixinTest = false } }`.
+
+The four config rules cover every mixin config in the root of `src/main/resources`, also one that only code loads. List a config whose mixins may not apply in `modJson { optionalMixins(...) }`.
 
 ### Mixin failures
 

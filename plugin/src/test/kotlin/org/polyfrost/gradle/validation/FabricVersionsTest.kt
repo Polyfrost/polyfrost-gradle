@@ -1,6 +1,7 @@
 package org.polyfrost.gradle.validation
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -28,5 +29,36 @@ class FabricVersionsTest {
         assertNull(FabricVersions.lowerBound("*"))
         assertNull(FabricVersions.lowerBound("<1.9.0"))
         assertNull(FabricVersions.lowerBound(listOf(">=1.2.0", "*")))
+    }
+
+    @Test
+    fun `matches versions against predicates like Fabric Loader`() {
+        for ((predicate, version) in listOf(
+            "1.21.1" to "1.21.1",
+            "=1.8" to "1.8.0",
+            "~26.1" to "26.1.2",
+            "^1.8.0" to "1.9.0",
+            "26.2.x" to "26.2",
+            "26.2.x" to "26.2.1",
+            ">=26.1 <=26.1.2" to "26.1.2",
+            ">=26.4-alpha <26.5-alpha" to "26.4.1",
+            "*" to "26.4",
+            listOf("1.21.1", "~26.1") to "26.1.1",
+            null to "1.21.1",
+            "something else" to "1.21.1",
+        )) {
+            assertTrue(FabricVersions.matches(predicate, version), "$predicate should allow $version")
+        }
+        for ((predicate, version) in listOf(
+            "1.21.1" to "1.21",
+            "~26.1" to "26.2",
+            "^1.8.0" to "2.0.0",
+            "26.2.x" to "26.3",
+            ">=26.1 <=26.1.2" to "26.2",
+            ">1.21.1" to "1.21.1",
+            listOf("1.21.1", "~26.1") to "1.21.11",
+        )) {
+            assertFalse(FabricVersions.matches(predicate, version), "$predicate should reject $version")
+        }
     }
 }

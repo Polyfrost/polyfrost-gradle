@@ -129,8 +129,16 @@ object ValidationRules {
         "validation.mod-json-dependency-bound",
         TOOL,
         Severity.ERROR,
-        "A depends entry for oneconfig, fabricloader, fabric-api or polycompose allows versions older than the one this mod compiles against.",
+        "A depends entry for oneconfig, fabricloader or polycompose allows versions older than the one this mod compiles against.",
         "Raise the lower bound to the compiled version, e.g. \">=\${oneconfig_version}\" or \">=\${loader_version}\".",
+    )
+
+    val modJsonAdvertisedVersion = Rule(
+        "validation.mod-json-advertised-version",
+        TOOL,
+        Severity.ERROR,
+        "mod.mc_releases lists a Minecraft version that depends.minecraft in fabric.mod.json refuses, so players would download a jar that doesn't start.",
+        "Drop the version from mod.mc_releases, or widen mod.mc_compat if the jar really runs there.",
     )
 
     val modJsonLoader = Rule(
@@ -204,6 +212,7 @@ object ValidationRules {
         modJsonEntrypoint,
         modJsonFile,
         modJsonDependencyBound,
+        modJsonAdvertisedVersion,
         modJsonLoader,
         langMissingKey,
         langUnusedKey,

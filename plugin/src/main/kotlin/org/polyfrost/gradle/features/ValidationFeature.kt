@@ -81,13 +81,14 @@ object ValidationFeature : Feature {
             "java_version" to ctx.requiredJava.majorVersion,
         )
         val encodedPlan = plan.map(ModJsonTransform::encode)
+        val ownConfigs = MixinsFeature.configs(project)
         project.tasks.named(PROCESS_RESOURCES, ProcessResources::class.java) {
             inputs.property("polyfrostModJsonPlan", encodedPlan)
             inputs.property("polyfrostMixinJava", javaLevel)
             val source = lazy { sourceModJson.takeIf(File::isFile)?.readText(Charsets.UTF_8)?.let { expand(it, placeholders) } }
             val mixinConfigs = lazy {
                 val listed = source.value?.let { text -> runCatching { MixinConfigChecks.configsOf(StrictJson.parse(text).value) }.getOrNull() }
-                (listed.orEmpty() + entries.get().values.flatMap { it.mixins }).toSet()
+                (listed.orEmpty() + entries.get().values.flatMap { it.mixins } + ownConfigs).toSet()
             }
             val excluded = lazy { source.value?.let { ModJsonTransform.excludedFiles(it, plan.get()) }.orEmpty() }
             filesMatching(MOD_JSON) {
@@ -137,6 +138,7 @@ object ValidationFeature : Feature {
         register("validateMixinConfigs", ValidateMixinConfigs::class.java, "Checks the settings of every mixin config fabric.mod.json loads.") {
             requiredJava.set(ctx.requiredJava.majorVersion.toInt())
             optionalConfigs.set(ext.modJson.optionalMixinConfigs)
+            ownConfigs.set(MixinsFeature.configs(project))
             sourceConfigs.from(project.fileTree(project.rootDir.resolve("src/main/resources")) { include("*.json") })
         }
         register("validateMixins", ValidateMixins::class.java, "Checks that every @Mixin class is listed in a mixin config and every listed class exists.") {
@@ -147,6 +149,7 @@ object ValidationFeature : Feature {
             modId.set(ctx.modId)
             modVersion.set(ctx.buildVersion)
             compiledVersions.set(compiledVersions(project, ctx))
+            advertisedVersions.set(ctx.propList("mod.mc_releases"))
             checkEntrypoints.set(!ctx.isForgeLike)
             kotlin.set(project.provider { !ctx.isForgeLike && project.pluginManager.hasPlugin(KOTLIN_JVM) })
         }
@@ -191,7 +194,6 @@ object ValidationFeature : Feature {
         return when {
             group == "org.polyfrost.oneconfig" && module == node -> ModJsonChecks.ONECONFIG
             group == "net.fabricmc" && module == "fabric-loader" -> ModJsonChecks.FABRIC_LOADER
-            group == "net.fabricmc.fabric-api" && module == "fabric-api" -> ModJsonChecks.FABRIC_API
             group == "org.polyfrost" && (module == "polycompose" || module == "polycompose-$node") -> ModJsonChecks.POLYCOMPOSE
             else -> null
         }

@@ -11,12 +11,12 @@ class ModJsonInput(
     val classExists: (String) -> Boolean,
     val compiled: Map<String, String>,
     val kotlin: Boolean = false,
+    val advertised: List<String> = emptyList(),
 )
 
 object ModJsonChecks {
     const val ONECONFIG = "oneconfig"
     const val FABRIC_LOADER = "fabricloader"
-    const val FABRIC_API = "fabric-api"
     const val POLYCOMPOSE = "polycompose"
     const val FABRIC_LANGUAGE_KOTLIN = "fabric-language-kotlin"
 
@@ -27,7 +27,6 @@ object ModJsonChecks {
     private val libraries = listOf(
         Library(ONECONFIG, "OneConfig", listOf("oneconfig", "oneconfigv1"), "oneconfig_version"),
         Library(FABRIC_LOADER, "Fabric Loader", listOf("fabricloader"), "loader_version"),
-        Library(FABRIC_API, "Fabric API", listOf("fabric-api"), null),
         Library(POLYCOMPOSE, "PolyCompose", listOf("polycompose"), null),
     )
 
@@ -136,6 +135,15 @@ object ModJsonChecks {
 
     private fun bounds(input: ModJsonInput, doc: JsonDocument, root: Map<*, *>, problems: MutableList<Problem>) {
         val depends = root["depends"] as? Map<*, *> ?: emptyMap<Any, Any>()
+        val refused = input.advertised.filterNot { FabricVersions.matches(depends["minecraft"], it) }
+        if (refused.isNotEmpty()) {
+            problems += Problem(
+                ValidationRules.modJsonAdvertisedVersion,
+                input.file,
+                doc.lineOf("depends", "minecraft") ?: 1,
+                "This jar would be uploaded for Minecraft ${refused.joinToString()}, but depends.minecraft is \"${depends["minecraft"]}\", so Fabric Loader refuses it there.",
+            )
+        }
         for (library in libraries) {
             val compiled = input.compiled[library.key] ?: continue
             val keys = library.dependsKeys.filter { depends.containsKey(it) }

@@ -14,7 +14,6 @@ class ModJsonChecksTest {
     private val compiled = mapOf(
         ModJsonChecks.ONECONFIG to "1.8.0",
         ModJsonChecks.FABRIC_LOADER to "0.19.3",
-        ModJsonChecks.FABRIC_API to "0.141.6+1.21.11",
         ModJsonChecks.POLYCOMPOSE to "1.2.0",
     )
 
@@ -24,6 +23,7 @@ class ModJsonChecksTest {
         classes: Set<String> = this.classes,
         compiled: Map<String, String> = this.compiled,
         kotlin: Boolean = false,
+        advertised: List<String> = emptyList(),
     ): List<Problem> = ModJsonChecks.check(
         ModJsonInput(
             "src/main/resources/fabric.mod.json",
@@ -34,12 +34,22 @@ class ModJsonChecksTest {
             classes::contains,
             compiled,
             kotlin,
+            advertised,
         ),
     )
 
     @Test
     fun `a complete fabric mod json passes`() {
         assertEquals(emptyList<Problem>(), run("valid.json"))
+    }
+
+    @Test
+    fun `every advertised Minecraft version must be one the jar accepts`() {
+        val accepted = Fixtures.text("modjson/valid.json").let { Regex(""""minecraft": "([0-9.]+)"""").find(it) }
+        assertEquals(emptyList<Problem>(), run("valid.json", advertised = listOf(checkNotNull(accepted).groupValues[1])))
+        val problems = run("valid.json", advertised = listOf(accepted.groupValues[1], "1.7.10"))
+        Fixtures.assertRules(listOf(ValidationRules.modJsonAdvertisedVersion), problems)
+        assertTrue("1.7.10" in problems.single().format(), problems.single().format())
     }
 
     @Test
@@ -80,11 +90,12 @@ class ModJsonChecksTest {
     @Test
     fun `depends lower bounds below the compiled versions fail`() {
         val problems = run("low-bounds.json")
-        Fixtures.assertRules(List(4) { ValidationRules.modJsonDependencyBound }, problems)
+        Fixtures.assertRules(List(3) { ValidationRules.modJsonDependencyBound }, problems)
         val text = problems.joinToString("\n") { it.format() }
         assertTrue("depends.oneconfig allows 1.7.0" in text && "OneConfig 1.8.0" in text, text)
         assertTrue("depends.fabricloader allows 0.15.0" in text, text)
-        assertTrue("depends.fabric-api has no lower bound" in text, text)
+        // players have whatever Fabric API their other mods needed
+        assertTrue("fabric-api" !in text, text)
         assertTrue("depends.polycompose allows 1.0.0" in text, text)
     }
 
