@@ -68,7 +68,9 @@ jobs:
       - name: List nodes
         id: versions
         run: |
-          nodes="$(./gradlew printVersions -q --console=plain | tail -n 1)"
+          # not piped, so a failed build stops the step with its own error
+          output="$(./gradlew printVersions -q --console=plain)"
+          nodes="$(tail -n 1 <<< "$output")"
           if ! echo "$nodes" | jq -e 'type == "array" and length > 0' > /dev/null; then
             echo "::error::printVersions did not print a JSON array of nodes. It printed: $nodes"
             exit 1
