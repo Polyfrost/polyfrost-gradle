@@ -9,6 +9,7 @@ import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.tasks.Jar
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
+import org.polyfrost.gradle.PluginInfo
 import org.polyfrost.gradle.PolyfrostExtension
 
 object MixinsFeature : Feature {
@@ -16,6 +17,7 @@ object MixinsFeature : Feature {
 
     private const val FLETCHING_TABLE_MIXIN = "dev.kikugie.fletching-table.mixin"
     private const val MIXIN_CONSTRAINTS = "com.moulberry:mixinconstraints"
+    private const val MIXIN_CONSTRAINTS_LICENSE = "LICENSE_MixinConstraints"
     private val mixinConfigKeys = Regex(""""(?:minVersion|compatibilityLevel)"\s*:""")
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
@@ -30,6 +32,23 @@ object MixinsFeature : Feature {
                     },
                 )
             }
+        }
+        bundleLicense(project, ext)
+    }
+
+    // MixinConstraints' own jar doesn't contain its license, which has to come with every copy
+    private fun bundleLicense(project: Project, ext: PolyfrostExtension) {
+        val file = project.layout.buildDirectory.file("generated/polyfrost/$MIXIN_CONSTRAINTS_LICENSE")
+        val license = project.tasks.register("generateMixinConstraintsLicense") {
+            val text = checkNotNull(PluginInfo::class.java.getResource(MIXIN_CONSTRAINTS_LICENSE)) { "$MIXIN_CONSTRAINTS_LICENSE is missing from the plugin jar" }.readText()
+            inputs.property("text", text)
+            outputs.file(file)
+            doLast { file.get().asFile.writeText(text) }
+        }
+        val licenses = ext.mixinConstraintsEnabled.map { if (it) listOf(file.get()) else emptyList() }
+        project.tasks.named("jar", Jar::class.java) {
+            dependsOn(license)
+            from(licenses)
         }
     }
 
