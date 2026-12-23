@@ -69,7 +69,7 @@ object PublishFeature : Feature {
             DRY_RUN_RULE,
             TOOL,
             Severity.WARNING,
-            "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, publish.github is missing and origin is not on GitHub, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
+            "Uploads are a dry run when publish.modrinth or publish.curseforge is missing, a token is missing, or -P${PublishTargets.DRY_RUN_PROPERTY}=true is set.",
             "Set the project IDs in stonecutter.properties.toml and ${PublishTargets.MODRINTH_TOKEN} / ${PublishTargets.CURSEFORGE_TOKEN} / ${PublishTargets.GITHUB_TOKEN} in the user gradle.properties; an empty ID turns that platform off.",
         ),
         Rule(

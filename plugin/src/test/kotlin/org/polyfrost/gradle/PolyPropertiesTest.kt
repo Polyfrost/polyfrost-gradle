@@ -123,7 +123,6 @@ class PolyPropertiesTest {
             mapOf("publish.modrinth" to "abc", "publish.curseforge" to "", "publish.github" to "")::get,
             props::get,
             false,
-            null,
             props::key,
         )
         assertNull(targets.modrinth.token)

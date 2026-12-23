@@ -16,18 +16,7 @@ class GithubParent(val options: GithubOptions, val result: Provider<RegularFile>
 
 object GithubRelease {
     const val TASK = "publishGithub"
-    private const val PLACEHOLDER_REPOSITORY = "dry-run/dry-run"
     private const val NO_CHANGELOG = "No changelog provided."
-    private val REMOTE = Regex("""^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/]([^/]+)/([^/]+?)(?:\.git)?/?$""", RegexOption.IGNORE_CASE)
-
-    fun repositoryFrom(url: String): String? {
-        val match = REMOTE.matchEntire(url.trim()) ?: return null
-        val (host, owner, repo) = match.destructured
-        if (!host.contains("github", ignoreCase = true)) return null
-        return "$owner/$repo"
-    }
-
-    fun originRepository(project: Project): String? = git(project, "remote", "get-url", "origin")?.let(::repositoryFrom)
 
     // providers.exec keeps git a configuration cache input instead of an untracked process
     private fun git(project: Project, vararg args: String): String? {
@@ -79,7 +68,7 @@ object GithubRelease {
                 },
             )
             accessToken.set(if (targets.dryRun) "" else targets.github.token.orEmpty())
-            repository.set(targets.github.projectId ?: PLACEHOLDER_REPOSITORY)
+            repository.set(targets.github.projectId)
             commitish.set(root.provider { git(root, "rev-parse", "-q", "--verify", "HEAD^{commit}") ?: "HEAD" })
             tagName.set(root.provider { Release.tagName(releaseVersion()) })
             allowEmptyFiles.set(true)

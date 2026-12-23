@@ -13,7 +13,7 @@ class PublishTargetsTest {
     private val tokens = mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.curseforge.token" to "cf", "polyfrost.github.token" to "gh")
 
     private fun resolve(toml: Map<String, String>, gradle: Map<String, String> = tokens, force: Boolean = false) =
-        PublishTargets.resolve(toml::get, gradle::get, force, "Polyfrost/Example")
+        PublishTargets.resolve(toml::get, gradle::get, force)
 
     @Test
     fun `ids and tokens present means a real publish`() {
@@ -44,7 +44,7 @@ class PublishTargetsTest {
 
     @Test
     fun `a missing token makes a dry run`() {
-        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.github.token" to "gh"))
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123"), mapOf("polyfrost.modrinth.token" to "mr"))
         assertTrue(targets.dryRun)
         assertTrue(targets.reasons.any { it.contains("polyfrost.curseforge.token") }, targets.reasons.joinToString())
     }
@@ -59,8 +59,21 @@ class PublishTargetsTest {
 
     @Test
     fun `the token for a disabled platform is not needed`() {
-        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to ""), mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.github.token" to "gh"))
+        val targets = resolve(mapOf("publish.modrinth" to "abc", "publish.curseforge" to ""), mapOf("polyfrost.modrinth.token" to "mr"))
         assertFalse(targets.dryRun, targets.reasons.joinToString())
+    }
+
+    @Test
+    fun `github releases are off until the repository is set`() {
+        val toml = mapOf("publish.modrinth" to "abc", "publish.curseforge" to "123")
+        val off = resolve(toml, tokens - "polyfrost.github.token")
+        assertFalse(off.github.enabled)
+        assertFalse(off.dryRun, off.reasons.joinToString())
+
+        val on = resolve(toml + ("publish.github" to "Polyfrost/Example"))
+        assertEquals("Polyfrost/Example", on.github.projectId)
+        assertFalse(on.dryRun, on.reasons.joinToString())
+        assertTrue(resolve(toml + ("publish.github" to "Polyfrost/Example"), tokens - "polyfrost.github.token").dryRun)
     }
 
     @Test

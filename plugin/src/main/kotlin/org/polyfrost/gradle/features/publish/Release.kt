@@ -95,7 +95,6 @@ object Release {
             local,
             properties::get,
             flag(project, PublishTargets.DRY_RUN_PROPERTY),
-            GithubRelease.originRepository(project),
             properties::key,
         )
     }

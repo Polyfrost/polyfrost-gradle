@@ -16,7 +16,7 @@ data class PublishTargets(
         const val MODRINTH_TOKEN = "polyfrost.modrinth.token"
         const val CURSEFORGE_TOKEN = "polyfrost.curseforge.token"
         const val GITHUB_TOKEN = "polyfrost.github.token"
-        private const val GITHUB = "github"
+        private val DISABLED = PublishTarget(false, null, null)
 
         val RENAMED_PROPERTIES: Map<String, String> = mapOf(
             "modrinth.token" to MODRINTH_TOKEN,
@@ -32,14 +32,13 @@ data class PublishTargets(
             local: (String) -> String?,
             gradle: (String) -> String?,
             forceDryRun: Boolean,
-            originRepository: String? = null,
             propertyKey: (String) -> String = { it },
         ): PublishTargets {
             val reasons = mutableListOf<String>()
             if (forceDryRun) reasons += "-P${propertyKey(DRY_RUN_PROPERTY)}=true is set"
             val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, propertyKey, reasons)
             val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, propertyKey, reasons)
-            val github = target(GITHUB, GITHUB_TOKEN, local, gradle, propertyKey, reasons, originRepository)
+            val github = if (local("publish.github") == null) DISABLED else target("github", GITHUB_TOKEN, local, gradle, propertyKey, reasons)
             return PublishTargets(modrinth, curseforge, github, reasons.isNotEmpty(), reasons)
         }
 
@@ -50,19 +49,14 @@ data class PublishTargets(
             gradle: (String) -> String?,
             propertyKey: (String) -> String,
             reasons: MutableList<String>,
-            fallback: String? = null,
         ): PublishTarget {
             val key = "publish.$platform"
             val declared = local(key) ?: local("$key.id")
-            if (declared != null && declared.isBlank()) return PublishTarget(false, null, null)
-            val raw = declared ?: fallback
+            if (declared != null && declared.isBlank()) return DISABLED
             val token = gradle(tokenKey)?.takeIf(String::isNotBlank)
-            if (raw == null) {
-                val origin = if (platform == GITHUB) ", and origin is not a GitHub repository" else ""
-                reasons += "$key is not set in stonecutter.properties.toml or gradle.properties$origin"
-            }
+            if (declared == null) reasons += "$key is not set in stonecutter.properties.toml or gradle.properties"
             if (token == null) reasons += "the Gradle property ${propertyKey(tokenKey)} is not set"
-            return PublishTarget(true, raw?.trim(), token)
+            return PublishTarget(true, declared?.trim(), token)
         }
     }
 }
