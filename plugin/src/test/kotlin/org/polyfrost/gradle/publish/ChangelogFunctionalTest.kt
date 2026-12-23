@@ -47,6 +47,18 @@ class ChangelogFunctionalTest {
     }
 
     @Test
+    fun `changelogLint notices a new tag although the changelog is unchanged`() {
+        fixture.setUp()
+        val full = fixture.git("rev-parse", "HEAD")
+        changelog().writeText(ReleaseFixture.CHANGELOG.substringBefore("## [0.9.0]"))
+        fixture.commitAll("Drop old section")
+        fixture.runner("changelogLint").build()
+        fixture.git("tag", "-a", "v1.0.0", "-m", "1.0.0", full)
+        val output = fixture.runner("changelogLint").buildAndFail().output
+        assertTrue(output.contains("[polyfrost:changelog.removed-section]"), output)
+    }
+
+    @Test
     fun `changelogLint reports a section removed since the last tag`() {
         fixture.setUp()
         fixture.git("tag", "-a", "v1.0.0", "-m", "1.0.0")

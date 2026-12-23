@@ -137,8 +137,9 @@ object ChangelogFeature : Feature {
         val lint = project.tasks.register(LINT_TASK) {
             group = GROUP
             description = "Checks that CHANGELOG.md follows Keep a Changelog and keeps every section from the last tag."
-            inputs.files(file).optional()
             outputs.file(lintProblems)
+            // it also reads the changelog at the last git tag
+            outputs.upToDateWhen { false }
             doLast { runLint(dir, file, lintProblems.asFile, logger::warn) }
         }
         PolyCheck.check(project, lint, CheckTier.SOURCE)
