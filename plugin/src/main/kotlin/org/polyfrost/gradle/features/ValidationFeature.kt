@@ -16,6 +16,7 @@ import org.polyfrost.gradle.PolyCheck
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.features.loader.PROCESSED_CLASS_TWEAKER
+import org.polyfrost.gradle.features.publish.Uploads
 import org.polyfrost.gradle.features.validation.FabricVersions
 import org.polyfrost.gradle.features.validation.LoaderEntries
 import org.polyfrost.gradle.features.validation.MixinConfigChecks
@@ -173,6 +174,7 @@ object ValidationFeature : Feature {
     private fun wire(project: Project, task: TaskProvider<*>) {
         PolyCheck.check(project, task, CheckTier.NODE)
         project.tasks.named("check") { dependsOn(task) }
+        project.tasks.named(Uploads.PREPARE_TASK) { dependsOn(task) }
     }
 
     private fun compiledVersions(project: Project, ctx: ModContext): Provider<Map<String, String>> = project.provider {

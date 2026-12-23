@@ -88,6 +88,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `validateChangelog` | root | Checks for a dated, non-empty section for `mod.version`. |
 | `patchChangelog` | root | Moves `[Unreleased]` into `## [<mod.version>] - <today>`. |
 | `releasePreflight` | root | Git and changelog checks before any upload. Every publish task depends on it. |
+| `prepareRelease` | every project | Builds and checks the files that project uploads. No upload starts before all of these in the build are done. |
 | `publishMods` | node | Uploads to Modrinth, CurseForge and GitHub. Running it from the root runs it on every node. |
 | `publishModrinth` / `publishCurseforge` | node | One platform. A node that does not publish to a platform gets an empty task of the same name. |
 | `publishGithub` | root, node | On the root, creates the GitHub release. On a node, adds that node's jar and sources jar to it. |

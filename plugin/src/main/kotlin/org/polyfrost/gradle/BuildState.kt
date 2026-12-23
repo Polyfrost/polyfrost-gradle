@@ -51,6 +51,9 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
     @Volatile
     var managedUploads: Boolean = false
 
+    // the tasks that build and check what each project uploads, by path
+    val prepareTasks: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     // the publish tasks tagRelease runs after, by path
     val tagAfter: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
