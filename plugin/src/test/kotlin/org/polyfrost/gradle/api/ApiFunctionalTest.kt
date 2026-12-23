@@ -1,8 +1,10 @@
 package org.polyfrost.gradle.api
 
 import java.io.File
+import java.util.jar.JarFile
 import java.util.zip.ZipFile
 import org.gradle.testkit.runner.GradleRunner
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -70,6 +72,14 @@ class ApiFunctionalTest {
         val sources = entries.entries.single { it.key.endsWith("-api-sources.jar") }.value
         assertTrue("example/api/Api.class" in classes && "LICENSE_example" in classes, classes.toString())
         assertTrue("Api.kt" in sources && "LICENSE_example" in sources, sources.toString())
+    }
+
+    @Test
+    fun `mods that use a remapped api have it remapped to their own mappings`() {
+        dir.resolve("build.gradle.kts").apply { writeText(readText().replace("remap = false", "remap = true")) }
+        run("apiJar")
+        val jar = dir.resolve("versions/$NODE/build/devlibs").listFiles().orEmpty().single()
+        assertEquals("true", JarFile(jar).use { it.manifest.mainAttributes.getValue("Fabric-Loom-Remap") })
     }
 
     @Test

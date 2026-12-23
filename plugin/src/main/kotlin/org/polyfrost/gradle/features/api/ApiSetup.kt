@@ -2,6 +2,7 @@ package org.polyfrost.gradle.features.api
 
 import net.fabricmc.loom.task.RemapJarTask
 import net.fabricmc.loom.task.RemapSourcesJarTask
+import net.fabricmc.loom.util.Constants
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.Task
@@ -87,7 +88,11 @@ object ApiSetup {
             group = BUILD_GROUP
             description = "Builds a jar with only the API classes from src/api."
             archiveClassifier.set(if (remap) "api-dev" else "api")
-            if (remap) destinationDirectory.set(devLibs)
+            if (remap) {
+                destinationDirectory.set(devLibs)
+                // without a fabric.mod.json, Loom only remaps the jar for the mods that use it when it says so
+                manifest.attributes(mapOf(Constants.Manifest.REMAP_KEY to "true"))
+            }
             from(api.output)
             from(license) { rename { "${it}_$modId" } }
         }
