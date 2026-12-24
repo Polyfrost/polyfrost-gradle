@@ -46,21 +46,23 @@ class ApiFunctionalTest {
             java { withSourcesJar() }
             tasks.register("polyCheckNode")
             ApiSetup.registerJars(project, "example", remap = false, api)
-            ApiSetup.configureAbi(project, api)
+            ApiSetup.wireClasspaths(project, sourceSets, sourceSets.main.get(), api)
+            ApiSetup.configureKotlin(project, sourceSets, api)
             """.trimIndent(),
         )
         dir.resolve("LICENSE.md").writeText("Example license\n")
         dir.resolve("src/main/kotlin").mkdirs()
         dir.resolve("src/main/kotlin/Internal.kt").writeText("package example\n\nclass Internal\n")
         dir.resolve("src/api/kotlin").mkdirs()
-        dir.resolve("src/api/kotlin/Api.kt").writeText("package example.api\n\ninterface Api {\n    class Nested\n}\n")
+        dir.resolve("src/api/kotlin/Api.kt").writeText("package example.api\n\npublic interface Api {\n    public class Nested\n}\n")
     }
 
-    private fun run(vararg tasks: String) = GradleRunner.create()
+    private fun runner(vararg tasks: String) = GradleRunner.create()
         .withProjectDir(dir)
         .withPluginClasspath()
         .withArguments(*tasks.map { ":$NODE:$it" }.toTypedArray(), "--configuration-cache", "--isolated-projects", "--no-build-cache", "--stacktrace")
-        .build()
+
+    private fun run(vararg tasks: String) = runner(*tasks).build()
 
     @Test
     fun `the api jars contain the api and the license`() {
@@ -91,6 +93,21 @@ class ApiFunctionalTest {
 
         dir.resolve("versions/$NODE/build").deleteRecursively()
         run("checkKotlinAbi")
+    }
+
+    @Test
+    fun `only the api has to state its visibility and types`() {
+        dir.resolve("src/api/kotlin/Api.kt").writeText("package example.api\n\nobject Api {\n    fun answer() = 42\n}\n")
+        val output = runner("compileApiKotlin").buildAndFail().output
+        assertTrue("Visibility must be specified in explicit API mode" in output, output)
+        assertTrue("Return type must be specified in explicit API mode" in output, output)
+    }
+
+    @Test
+    fun `the mod can use the internal declarations of its api`() {
+        dir.resolve("src/api/kotlin/Api.kt").writeText("package example.api\n\npublic object Api {\n    internal var hook: (() -> Int)? = null\n}\n")
+        dir.resolve("src/main/kotlin/Internal.kt").writeText("package example\n\nimport example.api.Api\n\nfun install() {\n    Api.hook = { 42 }\n}\n")
+        run("compileKotlin")
     }
 
     private companion object {

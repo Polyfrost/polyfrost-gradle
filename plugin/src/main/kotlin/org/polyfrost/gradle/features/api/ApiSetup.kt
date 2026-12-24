@@ -18,6 +18,7 @@ import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.polyfrost.gradle.CheckTier
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PolyCheck
@@ -37,6 +38,7 @@ object ApiSetup {
     const val REMAP_API_JAR = "remapApiJar"
     const val REMAP_API_SOURCES_JAR = "remapApiSourcesJar"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
+    private const val EXPLICIT_API = "-Xexplicit-api=strict"
     private const val BUILD_GROUP = "build"
 
     fun configure(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
@@ -54,10 +56,10 @@ object ApiSetup {
         includeInModJars(project, main, api)
         val (classes, sources) = registerJars(project, ctx.modId, LoaderPlatforms.of(ctx).remapsApi(ctx), api)
         registerPublication(project, ext, ctx, classes, sources)
-        configureAbi(project, api)
+        configureKotlin(project, sourceSets, api)
     }
 
-    private fun wireClasspaths(project: Project, sourceSets: SourceSetContainer, main: SourceSet, api: SourceSet) {
+    fun wireClasspaths(project: Project, sourceSets: SourceSetContainer, main: SourceSet, api: SourceSet) {
         val configurations = project.configurations
         configurations.named(api.compileClasspathConfigurationName) {
             extendsFrom(configurations.getByName(main.compileClasspathConfigurationName))
@@ -166,10 +168,17 @@ object ApiSetup {
     }
 
     @OptIn(ExperimentalAbiValidation::class)
-    fun configureAbi(project: Project, api: SourceSet) {
+    fun configureKotlin(project: Project, sourceSets: SourceSetContainer, api: SourceSet) {
         val root = project.rootDirectory
         project.pluginManager.withPlugin(KOTLIN_JVM) {
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
+            val compilations = kotlin.target.compilations
+            // kotlin.explicitApi() only covers main
+            compilations.getByName(api.name).compileTaskProvider.configure { compilerOptions.freeCompilerArgs.add(EXPLICIT_API) }
+            // lets the mod set internal hooks of its API. associateWith would put the API on its own classpath, which extends main's
+            listOf(SourceSet.MAIN_SOURCE_SET_NAME, SourceSet.TEST_SOURCE_SET_NAME).forEach { name ->
+                project.tasks.named(compilations.getByName(name).compileKotlinTaskName, KotlinJvmCompile::class.java) { friendPaths.from(api.output.classesDirs) }
+            }
             // unlike project.provider, this is read after the compile tasks even when the configuration cache stores it
             val included = api.output.classesDirs.elements.map { dirs -> AbiClassNames.of(dirs.map { it.asFile }) }
             kotlin.abiValidation {
