@@ -7,6 +7,7 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.tasks.Jar
+import org.gradle.language.jvm.tasks.ProcessResources
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.PluginInfo
@@ -21,9 +22,9 @@ object MixinsFeature : Feature {
     private val mixinConfigKeys = Regex(""""(?:minVersion|compatibilityLevel)"\s*:""")
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
-        registerMixins(project)
-        val bundle = if (ctx.isForgeLike) "jarJar" else "include"
-        for (configuration in listOf("implementation", bundle)) {
+        val bundled = listOf("implementation", if (ctx.isForgeLike) "jarJar" else "include")
+        registerMixins(project, ext, bundled)
+        for (configuration in bundled) {
             project.configurations.named(configuration) {
                 dependencies.addAllLater(
                     project.provider {
@@ -52,7 +53,7 @@ object MixinsFeature : Feature {
         }
     }
 
-    private fun registerMixins(project: Project) {
+    private fun registerMixins(project: Project, ext: PolyfrostExtension, bundled: List<String>) {
         project.pluginManager.apply(FLETCHING_TABLE_MIXIN)
         val fletchingTable = project.extensions.getByType(FTBaseExtension::class.java) as ExtensionAware
         val mixins = fletchingTable.extensions.getByType(FTMixinExtension::class.java)
@@ -63,6 +64,12 @@ object MixinsFeature : Feature {
             inputs.property("polyfrostMixinRequirements", "relaxed")
             filteringCharset = "UTF-8"
             filesMatching(configs) { filter(RelaxMixinConfig::class.java) }
+        }
+        bundled.forEach { project.dependencies.add(it, "${PluginInfo.GROUP}:mixin-plugin:${PluginInfo.version}") }
+        val constraints = ext.mixinConstraintsEnabled
+        project.tasks.named("processResources", ProcessResources::class.java) {
+            inputs.property("polyfrostMixinConstraints", constraints)
+            filesMatching(configs) { filter(if (constraints.get()) AddConstraintsPlugin::class.java else AddMixinPlugin::class.java) }
         }
         val main = project.extensions.getByType(SourceSetContainer::class.java).getByName("main")
         val repositories = project.repositories.toList()

@@ -9,8 +9,9 @@ The full reference, with every option, task and rule, starts at [docs/README.md]
 - `plugin/` has six Gradle plugins. `org.polyfrost.mod.settings` goes in `settings.gradle.kts`, `org.polyfrost.mod.root` in `stonecutter.gradle.kts` and `org.polyfrost.mod` on each version node. `org.polyfrost.quality` and `org.polyfrost.release` bring the checks and the release flow to builds that don't use the mod plugin (see [Quality and release without the mod plugin](docs/standalone.md)), and `org.polyfrost.release.project` is the per-project part of `org.polyfrost.release` for isolated projects.
 - `mixin-lint/` is a set of Error Prone checks for mixins.
 - `annotations/` holds `@AllowInjector.<Check>`, for the rare injector that has a real reason to break one mixin-lint rule.
+- `mixin-plugin/` is the mixin config plugin bundled in every mod. It keeps mixins for mods that aren't installed from filling the log. It's under the [MIT license](mixin-plugin/LICENSE), so any mod can ship it.
 
-The three projects share the version in `VERSION` and are published to repo.polyfrost.org.
+The four projects share the version in `VERSION` and are published to repo.polyfrost.org.
 
 ## Loaders and versions
 
@@ -97,6 +98,7 @@ Mods call the reusable workflow in `.github/workflows/mod-ci.yml`. It builds eve
 ```sh
 ./gradlew -p annotations build publishToMavenLocal
 ./gradlew -p mixin-lint build publishToMavenLocal
+./gradlew -p mixin-plugin build publishToMavenLocal
 ./gradlew -p plugin build publishToMavenLocal
 ```
 

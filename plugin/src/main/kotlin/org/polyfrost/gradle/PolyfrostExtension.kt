@@ -41,7 +41,7 @@ abstract class PolyfrostExtension @Inject constructor(internal val context: ModC
 
     /**
      * Bundles Moulberry's MixinConstraints, so `@IfModLoaded`, `@IfModAbsent`, `@IfMinecraftVersion` and
-     * `@IfDevEnvironment` gate mixins once a config sets `"plugin": "com.moulberry.mixinconstraints.ConstraintsMixinPlugin"`.
+     * `@IfDevEnvironment` gate mixins. A mixin plugin of the mod's own has to extend `PolyfrostConstraintsPlugin`.
      */
     fun mixinConstraints() {
         mixinConstraintsEnabled.set(true)

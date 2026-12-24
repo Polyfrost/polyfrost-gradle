@@ -54,6 +54,9 @@ jobs:
       - name: Build mixin-lint
         run: ./gradlew -p mixin-lint build publishToMavenLocal
 
+      - name: Build mixin-plugin
+        run: ./gradlew -p mixin-plugin build publishToMavenLocal
+
       - name: Build plugin
         run: ./gradlew -p plugin build
 

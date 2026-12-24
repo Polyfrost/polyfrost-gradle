@@ -79,7 +79,7 @@ jobs:
 `.github/workflows/build.yml` runs on pull requests and on pushes to `main`.
 
 - `lint` runs actionlint (with shellcheck) over every workflow, the reusable one included.
-- `build` builds and tests `annotations`, `mixin-lint` and `plugin` with JDK 21 and 25 installed, publishing the first two to `mavenLocal` on the way. When it fails, it uploads the test reports as `test-reports`.
+- `build` builds and tests `annotations`, `mixin-lint`, `mixin-plugin` and `plugin` with JDK 21 and 25 installed, publishing the first three to `mavenLocal` on the way. When it fails, it uploads the test reports as `test-reports`.
 
 Nothing is published from CI. Publish by hand, as in [Building this repo](README.md#building-this-repo).
 
