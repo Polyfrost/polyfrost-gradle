@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 4. Run `./gradlew changelogLint validateChangelog`.
 5. Commit, push to the default branch, then run `git fetch origin`.
 6. Dry run: `./gradlew publishMods tagRelease -Ppolyfrost.publish.dryRun`. Each upload prints its changelog and writes it to `versions/<node>/build/publishMods/<task>-changelog.md`. Preflight problems are warnings, and the tag is skipped.
-7. Release: `./gradlew publishMods tagRelease`. Add `publish` when the mod publishes to Maven.
+7. Release: `./gradlew publishMods tagRelease`. Add `publish` when the mod itself publishes to Maven. The artifact of [`api()`](api.md) needs no `publish`.
 
 What happens in step 7:
 

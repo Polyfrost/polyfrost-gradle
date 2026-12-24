@@ -60,7 +60,7 @@ class ApiFunctionalTest {
     private fun runner(vararg tasks: String) = GradleRunner.create()
         .withProjectDir(dir)
         .withPluginClasspath()
-        .withArguments(*tasks.map { ":$NODE:$it" }.toTypedArray(), "--configuration-cache", "--isolated-projects", "--no-build-cache", "--stacktrace")
+        .withArguments(*tasks.map { if (it.startsWith("--")) it else ":$NODE:$it" }.toTypedArray(), "--configuration-cache", "--isolated-projects", "--no-build-cache", "--stacktrace")
 
     private fun run(vararg tasks: String) = runner(*tasks).build()
 
@@ -111,6 +111,26 @@ class ApiFunctionalTest {
         dir.resolve("src/api/kotlin/Api.kt").writeText("package example.api\n\npublic object Api {\n    internal var hook: (() -> Int)? = null\n}\n")
         dir.resolve("src/main/kotlin/Internal.kt").writeText("package example\n\nimport example.api.Api\n\nfun install() {\n    Api.hook = { 42 }\n}\n")
         run("compileKotlin")
+    }
+
+    @Test
+    fun `publishing the mod publishes its api but not the other publications`() {
+        dir.resolve("build.gradle.kts").appendText(
+            """
+
+            plugins.apply("maven-publish")
+            configure<PublishingExtension> {
+                publications.register<MavenPublication>("api") { artifact(tasks.named("apiJar")) }
+                publications.register<MavenPublication>("mod")
+                repositories.maven(layout.buildDirectory.dir("repo")) { name = "Local" }
+            }
+            tasks.register("publishMods")
+            ApiSetup.publishWithMod(project)
+            """.trimIndent(),
+        )
+        val output = run("publishMods", "--dry-run").output
+        assertTrue(":$NODE:publishApiPublicationToLocalRepository SKIPPED" in output, output)
+        assertFalse("publishModPublication" in output, output)
     }
 
     private companion object {

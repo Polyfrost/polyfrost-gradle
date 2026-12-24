@@ -24,9 +24,10 @@ The repo is an umbrella build. Each subdirectory is its own Gradle build, with i
 |---|---|---|
 | `annotations/` | `org.polyfrost.gradle:annotations` | `@AllowInjector.<Check>(reason = ...)`, Java 8, SOURCE retention. |
 | `mixin-lint/` | `org.polyfrost.gradle:mixin-lint` | Custom Error Prone checks for mixins, Java 21. |
+| `mixin-plugin/` | `org.polyfrost.gradle:mixin-plugin` | The [mixin config plugin](configures.md#the-shared-mixin-plugin) bundled in every mod, Java 17, MIT license. |
 | `plugin/` | `org.polyfrost.gradle:plugin` | The Gradle plugins, Kotlin, built with a Java 25 toolchain. |
 
-`VERSION` holds the version of all three. Each build reads it with `rootDir.resolve("../VERSION")`. The plugin adds `mixin-lint` and `annotations` to mods at its own version, so always publish all three together.
+`VERSION` holds the version of all four. Each build reads it with `rootDir.resolve("../VERSION")`. The plugin adds `mixin-lint`, `annotations` and `mixin-plugin` to mods at its own version, so always publish all four together.
 
 Plugin IDs:
 
@@ -43,7 +44,7 @@ Plugin IDs:
 
 Mods use `0.1.+`, so they get a new patch release without a commit. A patch release (`0.1.1`) must not break or fail a build that worked before. Anything that can, such as a new check that fails the build, a changed default or a removed option, needs a new minor version (`0.2.0`), and each mod moves to `0.2.+` on its own.
 
-To release, set `VERSION` to the new version, commit, publish all three builds, and tag the commit `v<version>`. Then set `VERSION` to the next patch version with `-SNAPSHOT`.
+To release, set `VERSION` to the new version, commit, publish all four builds, and tag the commit `v<version>`. Then set `VERSION` to the next patch version with `-SNAPSHOT`.
 
 ### Building this repo
 
@@ -52,6 +53,7 @@ Run from the repo root. `mixin-lint` resolves `annotations` from `mavenLocal`, s
 ```sh
 ./gradlew -p annotations build publishToMavenLocal
 ./gradlew -p mixin-lint build publishToMavenLocal
+./gradlew -p mixin-plugin build publishToMavenLocal
 ./gradlew -p plugin build publishToMavenLocal
 ```
 

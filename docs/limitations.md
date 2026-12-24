@@ -13,7 +13,7 @@
 - NeoForge and Forge skip interface injection entries in `<modid>.ct`. Use a mixin that implements the interface instead.
 - Stonecutter prints "should not be a buildable project" for the root, because Spotless applies the `base` plugin there. The build is not affected.
 - `api()` must run during evaluation, and the ABI check needs Kotlin.
-- The API publication ignores `publishing { maven }`. With `api()`, `publish` always includes the API artifact.
+- The API publication ignores `publishing { maven }`. With `api()`, `publish` and `publishMods` always include the API artifact.
 - `validateChangelog` is standalone. Publish tasks depend on `releasePreflight`, which runs the same section check.
 - `polyfrostRules` resolves the mixin-lint jar to print a separate mixin-lint group. If it cannot be resolved, the task warns. The mixin-lint rules still show in the quality group, from the copy inside the plugin.
 - `.gitattributes` is skipped when adding it would renormalise tracked files. Run `git add --renormalize .` in its own commit first.

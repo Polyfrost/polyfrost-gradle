@@ -1,5 +1,6 @@
 package org.polyfrost.gradle.features.api
 
+import me.modmuss50.mpp.ModPublishExtension
 import net.fabricmc.loom.task.RemapJarTask
 import net.fabricmc.loom.task.RemapSourcesJarTask
 import net.fabricmc.loom.util.Constants
@@ -38,6 +39,7 @@ object ApiSetup {
     const val REMAP_API_JAR = "remapApiJar"
     const val REMAP_API_SOURCES_JAR = "remapApiSourcesJar"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
+    private const val PUBLISH_API = "publishApiPublication"
     private const val EXPLICIT_API = "-Xexplicit-api=strict"
     private const val BUILD_GROUP = "build"
 
@@ -153,7 +155,10 @@ object ApiSetup {
             artifact(sources) { classifier = "sources" }
         }
         project.afterEvaluate {
-            val targets = PublishFeature.configureMavenRepositories(project, ext, Release.flag(project, PublishTargets.DRY_RUN_PROPERTY))
+            val forceDryRun = Release.flag(project, PublishTargets.DRY_RUN_PROPERTY)
+            // a missing project ID makes only the mod's uploads a dry run, and then the API must not go out alone
+            if (forceDryRun || !extensions.getByType(ModPublishExtension::class.java).dryRun.get()) publishWithMod(project)
+            val targets = PublishFeature.configureMavenRepositories(project, ext, forceDryRun)
             val target = targets.first().second
             if (!target.dryRun || ext.publishing.maven.get()) return@afterEvaluate
             val localUrls = targets.joinToString { it.second.url.toString() }
@@ -161,11 +166,19 @@ object ApiSetup {
             val realUrls = targets.joinToString { (name, _) -> PolyfrostMaven.url(properties, name.takeUnless { it == PolyfrostMaven.REPOSITORY }) ?: "an unset Maven URL" }
             project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
                 val task = this
-                if (task.name.startsWith("publish${publication.name.replaceFirstChar(Char::uppercase)}Publication")) {
+                if (task.name.startsWith(PUBLISH_API)) {
                     doFirst { task.logger.lifecycle("Maven dry run (${target.reason}): ${task.path} publishes to $localUrls instead of $realUrls.") }
                 }
             }
         }
+    }
+
+    /**
+     * Makes `publishMods` publish the API too, so a release can't forget it.
+     */
+    fun publishWithMod(project: Project) {
+        val uploads = project.tasks.withType(PublishToMavenRepository::class.java).matching { it.name.startsWith(PUBLISH_API) }
+        project.tasks.named(PublishFeature.PUBLISH_MODS) { dependsOn(uploads) }
     }
 
     @OptIn(ExperimentalAbiValidation::class)
