@@ -234,6 +234,15 @@ object CoreFeature : Feature {
             inputs.property("archivesName", modId)
             from(licenseFiles) { rename { "${it}_$modId" } }
         }
+        project.tasks.named("sourcesJar", Jar::class.java) { onlySources(this) }
+    }
+
+    /**
+     * Leaves resources such as assets and natives out of a sources jar. License texts stay, since they may belong to the code.
+     */
+    fun onlySources(jar: Jar) {
+        jar.isCaseSensitive = false
+        jar.include("**/*.java", "**/*.kt", "**/*license*", "**/*license*/**", "**/*notice*", "**/*copying*")
     }
 
     private class SystemModules(

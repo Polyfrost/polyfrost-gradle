@@ -104,6 +104,7 @@ object ApiSetup {
             description = "Builds a jar with only the API sources from src/api."
             archiveClassifier.set(if (remap) "api-dev-sources" else "api-sources")
             if (remap) destinationDirectory.set(devLibs)
+            CoreFeature.onlySources(this)
             from(api.allSource)
             from(license) { rename { "${it}_$modId" } }
         }

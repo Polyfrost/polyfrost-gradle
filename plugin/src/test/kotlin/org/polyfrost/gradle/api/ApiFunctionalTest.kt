@@ -65,7 +65,9 @@ class ApiFunctionalTest {
     private fun run(vararg tasks: String) = runner(*tasks).build()
 
     @Test
-    fun `the api jars contain the api and the license`() {
+    fun `the api jars contain the api and the license but no resources in the sources`() {
+        dir.resolve("src/api/resources/assets/example").mkdirs()
+        dir.resolve("src/api/resources/assets/example/icon.png").writeText("icon")
         run("apiJar", "apiSourcesJar")
         val entries = dir.resolve("versions/$NODE/build/libs").listFiles().orEmpty().associate { jar ->
             jar.name to ZipFile(jar).use { zip -> zip.entries().asSequence().map { it.name }.toSet() }
@@ -74,6 +76,7 @@ class ApiFunctionalTest {
         val sources = entries.entries.single { it.key.endsWith("-api-sources.jar") }.value
         assertTrue("example/api/Api.class" in classes && "LICENSE.md_example" in classes, classes.toString())
         assertTrue("Api.kt" in sources && "LICENSE.md_example" in sources, sources.toString())
+        assertTrue("assets/example/icon.png" in classes && "assets/example/icon.png" !in sources, sources.toString())
     }
 
     @Test
