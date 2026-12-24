@@ -6,8 +6,8 @@ plugins {
 group = "org.polyfrost.gradle"
 version = rootDir.resolve("../VERSION").readText().trim()
 
-val mixinVersion = "0.17.3+mixin.0.8.7"
-val asmVersion = "9.10.1"
+val mixinVersion = "0.17.5+"
+val asmVersion = "9.11.1"
 
 java {
     withSourcesJar()
@@ -18,7 +18,7 @@ dependencies {
     compileOnly("net.fabricmc:sponge-mixin:$mixinVersion") { isTransitive = false }
     compileOnly("org.ow2.asm:asm-tree:$asmVersion")
     compileOnly("com.moulberry:mixinconstraints:1.2.0") { isTransitive = false }
-    compileOnly("org.jspecify:jspecify:1.0.0")
+    compileOnly("org.jspecify:jspecify:1.0.1")
 
     testImplementation("net.fabricmc:sponge-mixin:$mixinVersion") { isTransitive = false }
     testImplementation("org.ow2.asm:asm-tree:$asmVersion")
