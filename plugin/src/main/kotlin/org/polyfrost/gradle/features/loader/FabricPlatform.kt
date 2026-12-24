@@ -113,6 +113,8 @@ object FabricPlatform : LoaderPlatform {
     private fun configureLoom(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val loom = project.extensions.getByType(LoomGradleExtensionAPI::class.java)
         val root = project.rootDir
+        // stored entries compress better as a whole, inside the mod jar
+        loom.uncompressNestedJars.convention(true)
         loom.fabricModJsonPath.set(root.resolve("src/main/resources/fabric.mod.json"))
         val classTweaker = ext.classTweakerName().map { root.resolve("src/main/resources/$it") }
         loom.accessWidenerPath.set(
