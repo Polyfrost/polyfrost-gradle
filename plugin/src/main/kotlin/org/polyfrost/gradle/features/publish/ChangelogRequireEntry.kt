@@ -10,12 +10,12 @@ object ChangelogRequireEntry {
     const val BASE_REF_ENV = "GITHUB_BASE_REF"
     const val SKIP_PROPERTY = "polyfrost.skipChangelog"
     const val DESCRIPTION_ENV = "PULL_REQUEST_DESCRIPTION"
-    const val SKIP_ADVICE = "or, when the change needs none, add a line \"Changelog skipped: <reason>\" to the pull request description and rerun the check."
+    const val SKIP_ADVICE = "or, when the change needs none, add a line \"Changelog skipped: <reason>\" to the pull request description, then push again or have the failed job rerun."
     private const val SOURCE_DIR = "src"
     private const val BUILD_SRC = "buildSrc"
     private val htmlComment = Regex("<!--.*?(-->|$)", RegexOption.DOT_MATCHES_ALL)
     private val skipLine = Regex(
-        """^\s*Changelog skipped:[ \t]*(?!<reason>)(\S.*?)\s*$""",
+        """^[ \t]*Changelog skipped:[ \t]*(?!<reason>)(\S.*?)[ \t]*$""",
         setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
     )
 
