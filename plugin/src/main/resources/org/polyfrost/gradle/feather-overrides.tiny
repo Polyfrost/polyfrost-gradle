@@ -104,6 +104,7 @@ c	net/minecraft/unmapped/C_51094326	net/minecraft/client/gui/components/ChatComp
 	m	(Ljava/lang/String;)V	m_23422763	addRecentChat
 	m	()V	m_41669221	clearMessages
 	m	()I	m_81289727	getLinesPerPage
+	m	()Ljava/util/List;	m_89936002	getRecentChat
 	m	()F	m_22474860	getScale
 	m	()V	m_27568887	rescaleChat
 	m	()V	m_72776213	resetChatScroll
@@ -120,6 +121,8 @@ c	net/minecraft/unmapped/C_16311865	net/minecraft/client/gui/components/PlayerTa
 c	net/minecraft/unmapped/C_16311865$49321832	net/minecraft/client/gui/components/PlayerTabOverlay$49321832
 c	net/minecraft/unmapped/C_16311865$C_96414940	net/minecraft/client/gui/components/PlayerTabOverlay$PlayerInfoComparator
 c	net/minecraft/unmapped/C_63704535	net/minecraft/client/gui/screens/ChatScreen
+	f	Ljava/lang/String;	f_43448917	historyBuffer
+	f	I	f_46505611	historyPos
 	f	Lnet/minecraft/unmapped/C_16178213;	f_48091600	input
 c	net/minecraft/unmapped/C_22481487	net/minecraft/client/gui/screens/ConfirmScreen
 	m	(I)V	m_92504564	setDelay
