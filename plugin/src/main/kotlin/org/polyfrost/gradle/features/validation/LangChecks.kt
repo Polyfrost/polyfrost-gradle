@@ -91,6 +91,7 @@ object LangChecks {
     private fun looksLikeKey(value: String, prefix: String): Boolean {
         if (!value.startsWith(prefix) || value.length <= prefix.length) return false
         if (!keyChars.matches(value) || value.endsWith('.') || ".." in value) return false
-        return value.substringAfterLast('.').lowercase() !in fileExtensions
+        // the last two, for names like config.json.tmp
+        return value.lowercase().split('.').takeLast(2).none { it in fileExtensions }
     }
 }

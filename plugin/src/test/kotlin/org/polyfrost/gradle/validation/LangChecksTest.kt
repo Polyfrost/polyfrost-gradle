@@ -65,7 +65,7 @@ class LangChecksTest {
 
     @Test
     fun `file names with the mod prefix are not keys`() {
-        val strings = listOf("example.ct", "example.accesswidener", "example.json", "example.mixins.json").map { StringConstant(it, "A.java", 1) }
+        val strings = listOf("example.ct", "example.accesswidener", "example.json", "example.mixins.json", "example.json.tmp").map { StringConstant(it, "A.java", 1) }
         assertEquals(emptyList<Problem>(), Fixtures.only(LangChecks.check("example", listOf(en), strings), ValidationRules.langMissingKey))
     }
 
