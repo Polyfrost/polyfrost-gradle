@@ -9,8 +9,17 @@ object ChangelogRequireEntry {
     const val BASE_REF_PROPERTY = "polyfrost.baseRef"
     const val BASE_REF_ENV = "GITHUB_BASE_REF"
     const val SKIP_PROPERTY = "polyfrost.skipChangelog"
+    const val DESCRIPTION_ENV = "PULL_REQUEST_DESCRIPTION"
+    const val SKIP_ADVICE = "or, when the change needs none, add a line \"Changelog skipped: <reason>\" to the pull request description and rerun the check."
     private const val SOURCE_DIR = "src"
     private const val BUILD_SRC = "buildSrc"
+    private val htmlComment = Regex("<!--.*?(-->|$)", RegexOption.DOT_MATCHES_ALL)
+    private val skipLine = Regex(
+        """^\s*Changelog skipped:[ \t]*(?!<reason>)(\S.*?)\s*$""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
+    )
+
+    fun skipReason(description: String): String? = skipLine.find(description.replace(htmlComment, ""))?.groupValues?.get(1)
 
     fun isSource(path: String): Boolean {
         val segments = path.split('/')
@@ -22,7 +31,6 @@ object ChangelogRequireEntry {
         dir: File,
         baseRef: String,
         baseRefKey: String = BASE_REF_PROPERTY,
-        skipKey: String = SKIP_PROPERTY,
     ): ChangelogFinding? {
         val git = Git(dir)
         val base = listOf(baseRef, "origin/$baseRef").firstNotNullOfOrNull(git::commitOf)
@@ -48,8 +56,7 @@ object ChangelogRequireEntry {
             RULE,
             Severity.ERROR,
             "Files in a $SOURCE_DIR/ directory changed since $baseRef, but the ## [${KeepAChangelog.UNRELEASED}] section did not.",
-            "Add an entry under ## [${KeepAChangelog.UNRELEASED}] in ${KeepAChangelog.FILE}, " +
-                "or pass -P$skipKey when the change needs no entry.",
+            "Add an entry under ## [${KeepAChangelog.UNRELEASED}] in ${KeepAChangelog.FILE}, $SKIP_ADVICE",
         )
     }
 

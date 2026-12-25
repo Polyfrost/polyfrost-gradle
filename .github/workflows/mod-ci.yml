@@ -265,8 +265,20 @@ jobs:
       - name: Register problem matcher
         run: ./gradlew writeProblemMatcher --console=plain
 
+      - name: Read the pull request description
+        if: github.event.pull_request
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        # a rerun would still get the description from before an edit from the event
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .body > "$RUNNER_TEMP/description.md"
+
       - name: Source checks
-        run: ./gradlew --continue polyCheckSource
+        run: |
+          PULL_REQUEST_DESCRIPTION="$(cat "$RUNNER_TEMP/description.md" 2>/dev/null || true)"
+          export PULL_REQUEST_DESCRIPTION
+          ./gradlew --continue polyCheckSource
 
       - name: Upload SARIF
         if: always() && inputs.upload-sarif && hashFiles('build/polyfrost/polyfrost.sarif') != ''

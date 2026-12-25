@@ -101,7 +101,7 @@ class ChangelogFunctionalTest {
         changeSourceOnBranch(touchUnreleased = false)
         val output = fixture.runner("changelogRequireEntry", "-Ppolyfrost.baseRef=origin/main").buildAndFail().output
         assertTrue(output.contains("[polyfrost:changelog.require-entry]"), output)
-        assertTrue(output.contains("polyfrost.skipChangelog"), output)
+        assertTrue(output.contains("Changelog skipped: <reason>"), output)
     }
 
     @Test
@@ -140,6 +140,18 @@ class ChangelogFunctionalTest {
             "-Ppolyfrost.skipChangelog",
         ).build().output
         assertFalse(output.contains("[polyfrost:changelog.require-entry]"), output)
+    }
+
+    @Test
+    fun `changelogRequireEntry is skipped with a reason in the pull request description`() {
+        fixture.setUp()
+        changeSourceOnBranch(touchUnreleased = false)
+        val output = fixture.runner("changelogRequireEntry")
+            .withEnvironment(
+                fixture.env + mapOf("GITHUB_BASE_REF" to "main", "PULL_REQUEST_DESCRIPTION" to "Moves a field.\r\n\r\nChangelog skipped: only moves code\r\n"),
+            )
+            .build().output
+        assertTrue(output.contains("only moves code"), output)
     }
 
     @Test

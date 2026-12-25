@@ -109,7 +109,7 @@ object ChangelogFeature : Feature {
             TOOL,
             Severity.ERROR,
             "With -P${ChangelogRequireEntry.BASE_REF_PROPERTY} or ${ChangelogRequireEntry.BASE_REF_ENV} set, a change in any src/ directory outside buildSrc needs a new [Unreleased] entry.",
-            "Add an entry under ## [Unreleased], or pass -P${ChangelogRequireEntry.SKIP_PROPERTY} when the change needs none.",
+            "Add an entry under ## [Unreleased], ${ChangelogRequireEntry.SKIP_ADVICE}",
         ),
     )
 
@@ -147,6 +147,7 @@ object ChangelogFeature : Feature {
         val baseRef = PolyProperties.provider(project, ChangelogRequireEntry.BASE_REF_PROPERTY)
             .orElse(project.providers.environmentVariable(ChangelogRequireEntry.BASE_REF_ENV))
         val skip = project.provider { Release.flag(project, ChangelogRequireEntry.SKIP_PROPERTY) }
+        val pullRequest = project.providers.environmentVariable(ChangelogRequireEntry.DESCRIPTION_ENV)
         val baseRefKey = PolyProperties.key(project, ChangelogRequireEntry.BASE_REF_PROPERTY)
         val skipKey = PolyProperties.key(project, ChangelogRequireEntry.SKIP_PROPERTY)
         val entryProblems = PolyCheck.problemsFile(project, REQUIRE_ENTRY_TASK)
@@ -157,10 +158,12 @@ object ChangelogFeature : Feature {
             outputs.upToDateWhen { false }
             doLast {
                 val ref = baseRef.orNull?.takeIf(String::isNotBlank)
+                val reason = pullRequest.orNull?.let(ChangelogRequireEntry::skipReason)
                 val finding = when {
                     ref == null -> null.also { logger.info("No -P$baseRefKey or ${ChangelogRequireEntry.BASE_REF_ENV}; skipping.") }
                     skip.get() -> null.also { logger.lifecycle("Skipping the changelog entry check: -P$skipKey is set.") }
-                    else -> ChangelogRequireEntry.check(dir, ref, baseRefKey, skipKey)
+                    reason != null -> null.also { logger.lifecycle("Skipping the changelog entry check, as the pull request says: $reason") }
+                    else -> ChangelogRequireEntry.check(dir, ref, baseRefKey)
                 }
                 writeProblems(entryProblems.asFile, listOfNotNull(finding))
                 finding?.let { throw GradleException(it.format(KeepAChangelog.FILE)) }

@@ -107,7 +107,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.lint.warnOnly` | `false` | `true` turns failures into warnings: no `-Werror`, no Kotlin `allWarningsAsErrors`, `-XepAllErrorsAsWarnings`, Detekt `ignoreFailures`, and import checks that only warn. For migration only. |
 | `polyfrost.format.files` | unset | Comma- or newline-separated list of `.kt` and `.java` files under `src/` for Spotless to check. The pre-commit hook sets it. |
 | `polyfrost.baseRef` | `GITHUB_BASE_REF` | Base ref for `changelogRequireEntry`. Unset and no env var means the check is skipped. |
-| `polyfrost.skipChangelog` | unset | Skips `changelogRequireEntry`. |
+| `polyfrost.skipChangelog` | unset | Skips `changelogRequireEntry` in a local run. For a pull request, see [Releasing](releasing.md#step-by-step). |
 | `polyfrost.publish.dryRun` | unset | Forces a dry run for Modrinth, CurseForge, GitHub and Maven. |
 | `polyfrost.release.branch` | `origin/HEAD` | Default branch for `releasePreflight`. It wins over `origin/HEAD`. Without either, the plugin asks `git ls-remote --symref origin HEAD`. |
 | `polyfrost.release.noPush` | unset | `tagRelease` creates the tag but does not push it. |
