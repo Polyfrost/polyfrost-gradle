@@ -129,6 +129,8 @@ object CoreFeature : Feature {
         platform.configure(project, ext, ctx)
         configureJar(project, ext, ctx)
         project.tasks.named("check") { dependsOn(":${ForgePackages.TASK}") }
+        // these rewrite the shared src/, which a build in the same call would read half-written
+        project.tasks.configureEach { mustRunAfter(":${FormatFeature.SPOTLESS_APPLY}", ":${FormatFeature.SPOTLESS_JAVA_APPLY}") }
     }
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) {
