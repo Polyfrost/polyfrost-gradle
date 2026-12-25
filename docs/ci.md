@@ -46,7 +46,7 @@ Jobs:
 | Job | Runs |
 |---|---|
 | `versions` | `./gradlew printVersions` to build the matrix. Fails with an error annotation when the output is not a non-empty JSON array. Then checks the `namespace` input against `gradle.properties` and picks the beta variable. 20 minute limit. |
-| `node` | Per node: `writeProblemMatcher`, then `./gradlew --continue ":<node>:polyCheckNode" ":<node>:build"`, then `prodSmokeTest` when enabled, with Mesa's EGL installed and `SDL_VIDEO_FORCE_EGL=1`, so Pylon can set vsync under xvfb. Uploads the jars (without the sources and dev jars) as `jars-<node>`, and the summary and SARIF as `polyfrost-report-<node>`. When the smoke test fails, its logs and crash reports go up as `smoke-logs-<node>`. |
+| `node` | Per node: `writeProblemMatcher`, then `./gradlew --continue ":<node>:polyCheckNode" ":<node>:build"`, then, when enabled, `downloadAssets` with up to two retries and `prodSmokeTest`, with Mesa's EGL installed and `SDL_VIDEO_FORCE_EGL=1`, so Pylon can set vsync under xvfb. Uploads the jars (without the sources and dev jars) as `jars-<node>`, and the summary and SARIF as `polyfrost-report-<node>`. When the smoke test fails, its logs and crash reports go up as `smoke-logs-<node>`. |
 | `bundle` | Merges every node's jars into one artifact named after the repository, with `-beta` for beta builds. It runs even when some nodes failed. 10 minute limit. |
 | `source` | `writeProblemMatcher`, then `./gradlew --continue polyCheckSource` with full git history, so `changelogLint` sees the tags and `changelogRequireEntry` sees the base branch. Uploads the summary, the SARIF and the import reports as `polyfrost-report-source`. 30 minute limit. |
 

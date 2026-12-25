@@ -154,6 +154,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb libegl1 libegl-mesa0
 
+      - name: Download game assets
+        if: env.SMOKE == 'true' && !endsWith(matrix.node, '-forge')
+        run: |
+          # Mojang's servers sometimes send a truncated file, and Loom retries only within a few seconds
+          for pause in 30 90 0; do
+            ./gradlew ":$NODE:downloadAssets" && exit 0
+            sleep "$pause"
+          done
+          exit 1
+
       - name: Production smoke test
         if: env.SMOKE == 'true'
         run: ./gradlew ":$NODE:prodSmokeTest"
