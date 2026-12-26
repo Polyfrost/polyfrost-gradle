@@ -36,6 +36,7 @@ class JavaFormatTest {
     fun `comments pushed off the indent grid follow the next line`() {
         val aligned = JavaFormat.alignComments(listOf("*///?}", "   //? if >= 26.3 {", "import a.B;", "      // odd", "    int c;").joinToString("\n"))
         assertEquals(listOf("*///?}", "//? if >= 26.3 {", "import a.B;", "    // odd", "    int c;"), aligned.split('\n'))
+        assertEquals("    //? if 1.8.9\n    //a();\n    b();", JavaFormat.alignComments("  //? if 1.8.9\n  //a();\n    b();"))
     }
 
     @Test
