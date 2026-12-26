@@ -29,7 +29,8 @@ class ErrorProneSettingsTest {
                 "-Xep:DoNotCallSuggester:OFF",
                 "-Xep:UnnecessarilyFullyQualified:ERROR",
                 "-Xep:MissingOverride:ERROR",
-                "-Xep:UnusedVariable:ERROR",
+                "-Xep:UnusedVariable:OFF",
+                "-Xep:MixinUnusedVariable:ERROR",
                 "-Xep:UnusedMethod:ERROR",
                 "-Xep:ReferenceEquality:ERROR",
                 "-Xep:DefaultCharset:ERROR",
@@ -73,6 +74,16 @@ class ErrorProneSettingsTest {
         assertEquals(1, flags.count { it.startsWith("-Xep:UnusedMethod:") })
         assertTrue("-Xep:UnusedMethod:WARN" in flags)
         assertEquals(listOf("-Xep:ReferenceEquality:OFF"), flags.filter { it.startsWith("-Xep:ReferenceEquality:") })
+    }
+
+    @Test
+    fun `the severity of UnusedVariable goes to the check that runs it`() {
+        val flags = severityFlags(args(warnings = setOf("UnusedVariable")))
+        assertEquals(
+            listOf("-Xep:UnusedVariable:OFF", "-Xep:MixinUnusedVariable:WARN"),
+            flags.filter { "UnusedVariable" in it },
+        )
+        assertTrue("-Xep:MixinUnusedVariable:OFF" in args(disabled = setOf("UnusedVariable")))
     }
 
     @Test

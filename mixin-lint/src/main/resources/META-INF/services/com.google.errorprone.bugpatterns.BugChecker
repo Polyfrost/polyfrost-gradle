@@ -14,3 +14,4 @@ org.polyfrost.lint.mixin.LocalArgument
 org.polyfrost.lint.mixin.AllowInjectorReason
 org.polyfrost.lint.mixin.PreferKotlin
 org.polyfrost.lint.mixin.KotlinObjectAccess
+org.polyfrost.lint.mixin.MixinUnusedVariable

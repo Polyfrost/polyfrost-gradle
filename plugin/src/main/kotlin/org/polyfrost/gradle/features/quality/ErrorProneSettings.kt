@@ -6,7 +6,7 @@ object ErrorProneSettings {
     val extraChecks: List<String> = listOf(
         "UnnecessarilyFullyQualified",
         "MissingOverride",
-        "UnusedVariable",
+        UNUSED_VARIABLE,
         "UnusedMethod",
         "ReferenceEquality",
         "DefaultCharset",
@@ -41,6 +41,7 @@ object ErrorProneSettings {
         "org.polyfrost.oneconfig.api.event.v1.invoke.impl.Subscribe",
     )
 
+    private const val UNUSED_VARIABLE = "UnusedVariable"
     private const val SHADOW = "org.spongepowered.asm.mixin.Shadow"
 
     const val ERROR = "ERROR"
@@ -78,7 +79,15 @@ object ErrorProneSettings {
         javaPackages: Set<String>,
         warnOnly: Boolean,
     ): List<String> = buildList {
-        severities(errors, warnings, disabled).forEach { (check, severity) -> add("-Xep:$check:$severity") }
+        severities(errors, warnings, disabled).forEach { (check, severity) ->
+            if (check == UNUSED_VARIABLE) {
+                // mixin-lint runs it instead, to leave out @Shadow fields that a mixin only writes
+                add("-Xep:$check:$OFF")
+                add("-Xep:MixinUnusedVariable:$severity")
+            } else {
+                add("-Xep:$check:$severity")
+            }
+        }
         val handlers = (mixinHandlerAnnotations + reflectiveHandlerAnnotations).joinToString(",")
         add("-XepOpt:UnusedMethod:ExemptingMethodAnnotations=$handlers")
         add("-XepOpt:Unused:methodAnnotationsExemptingParameters=$handlers,$SHADOW")
