@@ -22,6 +22,7 @@ abstract class PolyfrostExtension @Inject constructor(internal val context: ModC
     val apiEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType).convention(false)
     val integrations: MapProperty<String, Boolean> = objects.mapProperty(String::class.java, Boolean::class.javaObjectType)
     val integrationGroups: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
+    val integrationSlugs: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
     val javaSource: Property<Int> = objects.property(Int::class.javaObjectType)
     val jarName: Property<String> = objects.property(String::class.java).convention(ReleaseNames.DEFAULT_JAR_NAME)
     val jarVersion: Property<String> = objects.property(String::class.java)
@@ -60,11 +61,13 @@ abstract class PolyfrostExtension @Inject constructor(internal val context: ModC
     }
 
     /**
-     * Builds against [modid]'s API and runs with the full mod in dev. The artifacts are looked up under [group], which
-     * defaults to this build's default group (see `polyfrost.group`).
+     * Builds against [modid]'s API and runs with the full mod in dev. The API is looked up under [group], which defaults
+     * to this build's default group (see `polyfrost.group`). The full mod comes from Modrinth, where [modrinth] is its
+     * slug or project ID, or from Maven next to the API if that is `null`.
      */
-    fun integration(modid: String, optional: Boolean = false, group: String? = null) {
+    fun integration(modid: String, optional: Boolean = false, group: String? = null, modrinth: String? = modid) {
         integrations.put(modid, optional)
+        integrationSlugs.put(modid, modrinth.orEmpty())
         if (group != null) integrationGroups.put(modid, group)
     }
 

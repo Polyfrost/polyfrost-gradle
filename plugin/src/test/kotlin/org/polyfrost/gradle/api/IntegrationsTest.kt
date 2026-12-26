@@ -19,7 +19,7 @@ class IntegrationsTest {
                     "polynametag",
                     true,
                     "org.polyfrost:polynametag-api-1.21.11-fabric:1.2.0",
-                    "org.polyfrost:polynametag-1.21.11-fabric:1.2.0",
+                    "maven.modrinth:polynametag:1.2.0+1.21.11-fabric",
                 ),
             ),
             deps,
@@ -27,10 +27,10 @@ class IntegrationsTest {
     }
 
     @Test
-    fun `ornithe nodes use the ornithe loader in both artifact ids`() {
+    fun `ornithe nodes use the ornithe loader for the api and the mod`() {
         val deps = Integrations.resolve(mapOf("evergreenhud" to false), "1.8.9", "ornithe") { "2.0.0" }
         assertEquals("org.polyfrost:evergreenhud-api-1.8.9-ornithe:2.0.0", deps.single().api)
-        assertEquals("org.polyfrost:evergreenhud-1.8.9-ornithe:2.0.0", deps.single().mod)
+        assertEquals("maven.modrinth:evergreenhud:2.0.0+1.8.9-ornithe", deps.single().mod)
     }
 
     @Test
@@ -74,7 +74,19 @@ class IntegrationsTest {
 
     @Test
     fun `the default group is only asked for when an integration needs it`() {
-        val deps = Integrations.resolve(mapOf("polynametag" to true), "26.3", "fabric", mapOf("polynametag" to "org.polyfrost"), { error("asked") }) { "1.0.0" }
-        assertEquals("org.polyfrost:polynametag-26.3-fabric:1.0.0", deps.single().mod)
+        val deps = Integrations.resolve(mapOf("polynametag" to true), "26.3", "fabric", mapOf("polynametag" to "org.polyfrost"), defaultGroup = { error("asked") }) { "1.0.0" }
+        assertEquals("org.polyfrost:polynametag-api-26.3-fabric:1.0.0", deps.single().api)
+    }
+
+    @Test
+    fun `another slug is used on Modrinth, and without one the full mod comes from Maven`() {
+        val deps = Integrations.resolve(
+            mapOf("polyhitbox" to true, "examplemod" to true),
+            "26.3",
+            "fabric",
+            slugs = mapOf("polyhitbox" to "hitbox", "examplemod" to ""),
+        ) { "1.0.0" }
+        assertEquals("maven.modrinth:hitbox:1.0.0+26.3-fabric", deps.first { it.modId == "polyhitbox" }.mod)
+        assertEquals("org.polyfrost:examplemod-26.3-fabric:1.0.0", deps.first { it.modId == "examplemod" }.mod)
     }
 }
