@@ -45,7 +45,7 @@ object ChangelogFeature : Feature {
             ChangelogLint.PRELUDE,
             TOOL,
             Severity.ERROR,
-            "CHANGELOG.md needs the Keep a Changelog prelude, with its link to ${KeepAChangelog.FORMAT_URL}, between the title and the first section.",
+            "CHANGELOG.md needs the Keep a Changelog prelude under its title.",
             "Add the prelude from https://keepachangelog.com/en/1.1.0/ under the title.",
         ),
         Rule(
@@ -66,7 +66,7 @@ object ChangelogFeature : Feature {
             ChangelogLint.NON_SEMVER,
             TOOL,
             Severity.WARNING,
-            "A release version is not x.y.z, so it is ordered leniently (numeric parts first, pre-releases below their release).",
+            "A release version is not x.y.z.",
             "Use x.y.z for new releases; old releases can stay as they are.",
         ),
         Rule(
@@ -108,7 +108,7 @@ object ChangelogFeature : Feature {
             ChangelogRequireEntry.RULE,
             TOOL,
             Severity.ERROR,
-            "With -P${ChangelogRequireEntry.BASE_REF_PROPERTY} or ${ChangelogRequireEntry.BASE_REF_ENV} set, a change in any src/ directory outside buildSrc needs a new [Unreleased] entry.",
+            "A change in src/ needs an [Unreleased] entry.",
             "Add an entry under ## [Unreleased], ${ChangelogRequireEntry.SKIP_ADVICE}",
         ),
     )

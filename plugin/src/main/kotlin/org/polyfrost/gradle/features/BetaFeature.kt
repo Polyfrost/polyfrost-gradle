@@ -22,7 +22,7 @@ object BetaFeature : Feature {
             BetaBuild.RULE,
             "polyfrost",
             Severity.ERROR,
-            "Beta builds go to testers privately: releasePreflight and tagRelease refuse them unless the release is a dry run.",
+            "Beta builds cannot be released.",
             "Build without -P${BetaBuild.PROPERTY} and POLYFROST_${BetaBuild.ENV_SUFFIX} (or their namespaced names) to release.",
         ),
     )

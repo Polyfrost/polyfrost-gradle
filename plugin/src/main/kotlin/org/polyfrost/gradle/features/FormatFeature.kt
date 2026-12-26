@@ -42,32 +42,28 @@ object FormatFeature : Feature {
             "format.ktlint",
             "spotless",
             Severity.ERROR,
-            "Kotlin files in src/ do not match the ktlint ${KtlintSettings.VERSION} style that polyfrost-gradle checks. " +
-                "In Stonecutter builds, import order, unused imports and every comment are left alone so Stonecutter comments survive. " +
-                "Outside Stonecutter, org.polyfrost.quality also sorts imports, removes unused ones and checks the project's .kts scripts.",
-            "Run ./gradlew spotlessApply (or ./gradlew polyFix) and commit the result.",
+            "Kotlin files are not formatted.",
+            "Run ./gradlew spotlessApply.",
         ),
         Rule(
             JAVA_RULE,
             "spotless",
             Severity.ERROR,
-            "Java files in src/ do not match the Eclipse formatter settings that polyfrost-gradle checks. In Stonecutter builds, imports, " +
-                "comments and line breaks are left alone, and the line after a single-line Stonecutter condition stays one line, so Stonecutter keeps working. " +
-                "Outside Stonecutter, org.polyfrost.quality also sorts imports and removes unused ones.",
-            "Run ./gradlew spotlessApply (or ./gradlew polyFix) and commit the result.",
+            "Java files are not formatted.",
+            "Run ./gradlew spotlessApply.",
         ),
         Rule(
             EditorconfigCheckTask.STALE_RULE,
             "polyfrost",
             Severity.ERROR,
-            ".editorconfig is missing or differs from the one polyfrost-gradle ships.",
-            "Run ./gradlew syncEditorconfig (or ./gradlew polyFix) and commit the file.",
+            ".editorconfig is missing or out of date.",
+            "Run ./gradlew syncEditorconfig.",
         ),
         Rule(
             "format.gitattributes",
             "polyfrost",
             Severity.WARNING,
-            "syncGitattributes only writes .gitattributes when no tracked file would change line endings, and never replaces a custom one.",
+            ".gitattributes was not written, because it would change line endings or replace a custom file.",
             "If it skips, run git add --renormalize . in its own commit, then run ./gradlew syncGitattributes again.",
         ),
     )

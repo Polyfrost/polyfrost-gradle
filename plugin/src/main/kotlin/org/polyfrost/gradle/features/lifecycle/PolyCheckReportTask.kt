@@ -90,7 +90,6 @@ object SpotlessProblems {
     const val JAVA_RULE = "format.java"
 
     fun find(root: File, cleanDir: File, rule: String = RULE): List<Problem> {
-        val style = if (rule == JAVA_RULE) "Eclipse formatter settings" else "ktlint config"
         if (!cleanDir.isDirectory) return emptyList()
         return cleanDir.walkTopDown().filter { it.isFile }.sortedBy { it.path }.mapNotNull { clean ->
             val relative = clean.relativeTo(cleanDir).invariantSeparatorsPath
@@ -106,8 +105,8 @@ object SpotlessProblems {
                 tool = "spotless",
                 rule = rule,
                 severity = Severity.ERROR,
-                message = "This file does not match polyfrost-gradle's $style.",
-                fix = "Run ./gradlew spotlessApply (or ./gradlew polyFix) and commit the result.",
+                message = "This file is not formatted.",
+                fix = "Run ./gradlew spotlessApply.",
             )
         }.toList()
     }
@@ -128,7 +127,7 @@ object GithubAnnotations {
             if (problem.line > 0) add("line=${problem.line}")
             add("title=${property("${problem.tool}:${problem.rule}")}")
         }.joinToString(",")
-        val message = listOf(problem.message, problem.fix).filter { it.isNotBlank() }.joinToString(" -> ")
+        val message = listOf(problem.message, problem.fix).filter { it.isNotBlank() }.joinToString(" ")
         return "::$level $props::${data(message)}"
     }
 
