@@ -47,7 +47,7 @@ pluginManagement {
 }
 
 plugins {
-    id("org.polyfrost.mod.settings") version "0.1.+"
+    id("org.polyfrost.mod.settings") version "0.2.+"
 }
 ```
 
@@ -55,8 +55,8 @@ plugins {
 - Every repo but Maven Central is limited to its own groups with `exclusiveContent`, so Gradle never asks an unrelated repo for a package. Do the same for any repo you add.
 - Never add an unfiltered `gradlePluginPortal()`. The portal redirects everything it doesn't host to Maven Central, which skips the mirror CI sets up.
 - Gradle itself must run on JDK 25 or newer. The plugin is compiled with a Java 25 toolchain and uses Stonecutter 0.10.
-- `0.1.+` is the newest `0.1` release, which never needs changes to the build (see [Versions](README.md#versions)). Gradle looks for a new one once a day, or right away with `--refresh-dependencies`. The reusable CI workflow looks on every run.
-- Keep the snapshots repo and `mavenLocal()` out of this block, because `0.1.+` would pick up snapshots from them. To test a snapshot, set its exact version and add `maven("https://repo.polyfrost.org/snapshots")`, or `mavenLocal()` for a local build made with the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Both need the `org.polyfrost` filter above. Don't commit that.
+- `0.2.+` is the newest `0.2` release, which never needs changes to the build (see [Versions](README.md#versions)). Gradle looks for a new one once a day, or right away with `--refresh-dependencies`. The reusable CI workflow looks on every run.
+- Keep the snapshots repo and `mavenLocal()` out of this block, because `0.2.+` would pick up snapshots from them. To test a snapshot, set its exact version and add `maven("https://repo.polyfrost.org/snapshots")`, or `mavenLocal()` for a local build made with the three `publishToMavenLocal` commands from [Building this repo](../README.md#building-this-repo). Both need the `org.polyfrost` filter above. Don't commit that.
 - The settings plugin applies Stonecutter, `dev.kikugie.loom-back-compat` and the foojay toolchain resolver itself, at the versions on its classpath. Remove those from the mod's `plugins {}` block.
 - The node list defaults to the standard set (see [Nodes and loaders](loaders.md)). Change it with `polyfrost { loaders(...) }`, `minecraft(...)`, `exclude(...)` or `versions(...)` here.
 - `rootProject.name` is set from `mod.name` in `stonecutter.properties.toml`. Do not set it by hand.

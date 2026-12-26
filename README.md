@@ -30,7 +30,7 @@ In `settings.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("org.polyfrost.mod.settings") version "0.1.+"
+    id("org.polyfrost.mod.settings") version "0.2.+"
 }
 
 polyfrost {

@@ -42,7 +42,7 @@ Plugin IDs:
 
 ### Versions
 
-Mods use `0.1.+`, so they get a new patch release without a commit. A patch release (`0.1.1`) must not break or fail a build that worked before. Anything that can, such as a new check that fails the build, a changed default or a removed option, needs a new minor version (`0.2.0`), and each mod moves to `0.2.+` on its own.
+Mods use `0.2.+`, so they get a new patch release without a commit. A patch release (`0.2.1`) must not break or fail a build that worked before. Anything that can, such as a new check that fails the build, a changed default or a removed option, needs a new minor version (`0.3.0`), and each mod moves to `0.3.+` on its own.
 
 To release, set `VERSION` to the new version, commit, publish all four builds, and tag the commit `v<version>`. Then set `VERSION` to the next patch version with `-SNAPSHOT`.
 

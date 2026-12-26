@@ -59,7 +59,7 @@ jobs:
       - run: |
           chmod +x ./gradlew
           echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
-          # without this, a restored cache hides new polyfrost-gradle releases from 0.1.+ for up to a day
+          # without this, a restored cache hides new polyfrost-gradle releases for up to a day
           mkdir -p ~/.gradle/init.d
           echo 'beforeSettings { it.buildscript.configurations.configureEach { resolutionStrategy.cacheDynamicVersionsFor(0, "seconds") } }' > ~/.gradle/init.d/dynamic-versions.gradle
 
@@ -128,7 +128,7 @@ jobs:
       - run: |
           chmod +x ./gradlew
           echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
-          # without this, a restored cache hides new polyfrost-gradle releases from 0.1.+ for up to a day
+          # without this, a restored cache hides new polyfrost-gradle releases for up to a day
           mkdir -p ~/.gradle/init.d
           echo 'beforeSettings { it.buildscript.configurations.configureEach { resolutionStrategy.cacheDynamicVersionsFor(0, "seconds") } }' > ~/.gradle/init.d/dynamic-versions.gradle
 
@@ -240,7 +240,7 @@ jobs:
       - run: |
           chmod +x ./gradlew
           echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
-          # without this, a restored cache hides new polyfrost-gradle releases from 0.1.+ for up to a day
+          # without this, a restored cache hides new polyfrost-gradle releases for up to a day
           mkdir -p ~/.gradle/init.d
           echo 'beforeSettings { it.buildscript.configurations.configureEach { resolutionStrategy.cacheDynamicVersionsFor(0, "seconds") } }' > ~/.gradle/init.d/dynamic-versions.gradle
 
