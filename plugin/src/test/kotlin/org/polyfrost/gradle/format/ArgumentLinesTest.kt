@@ -36,13 +36,13 @@ class ArgumentLinesTest {
             x: Int,
             y: Int,
             scales: Map<String, Int>,
-            block: (Int, Int) -> Unit
+            block: (Int, Int) -> Unit,
         ) {
             draw(
                 "a, (b",
                 x, // the x
                 y,
-                listOf(1, 2)
+                listOf(1, 2),
             ) { it, b -> }
             text(
                 "${'$'}{a(1, 2)}",
@@ -55,7 +55,7 @@ class ArgumentLinesTest {
                 2,
                 {
                     a(1, 2)
-                }
+                },
             )
         }
         """,
@@ -121,7 +121,7 @@ class ArgumentLinesTest {
             @Mixin(targets = {
                 "a",
                 "b",
-                "c"
+                "c",
             })
             enum A implements B, C {
                 D(1),
@@ -133,8 +133,8 @@ class ArgumentLinesTest {
                     new int[] {
                         5,
                         6,
-                        7
-                    }
+                        7,
+                    },
                 };
                 int h, i,
                     j;
@@ -159,12 +159,12 @@ class ArgumentLinesTest {
             @B(c = [
                 "a",
                 "b",
-                "c"
+                "c",
             ])
             enum class F(val b: Int) : G {
                 H(1),
                 I(2),
-                J(3)
+                J(3),
             }
             val k = floatArrayOf(
                 0f,
@@ -172,12 +172,12 @@ class ArgumentLinesTest {
                 0f,
                 1f,
                 1f,
-                1f
+                1f,
             )
             val l = m[
                 1,
                 2,
-                3
+                3,
             ]
             """,
         )
@@ -233,6 +233,219 @@ class ArgumentLinesTest {
             """,
         )
     }
+
+    @Test
+    fun `lists that end on a line of their own get a trailing comma where one is allowed`() {
+        check(
+            SourceLanguage.KOTLIN,
+            """
+            @Suppress(
+                "a" // why
+            )
+            class A<T>(
+                val b: Int, val c: Int
+            ) : B<T>(
+                b
+            ) {
+                enum class D {
+                    E,
+                    F
+                }
+                enum class G {
+                    H,
+                    I;
+                    fun j() = 1
+                }
+                enum class S {
+                    T,
+                    U; // last
+                }
+                enum class V {
+                    W,
+                    ;
+                }
+                val (
+                    k,
+                    l
+                ) = m(b,
+                    c)
+                val n = (
+                    k + l
+                )
+                val o = if (
+                    k is Map<*, *> &&
+                    l(
+                        k
+                    )
+                ) { 1 } else when (
+                    k
+                ) { else -> 2 }
+                val p = k to (
+                    l
+                )
+                val q: (
+                    Int
+                ) -> Unit = r(
+                )
+            }
+            """,
+            """
+            @Suppress(
+                "a", // why
+            )
+            class A<T>(
+                val b: Int, val c: Int,
+            ) : B<T>(
+                b,
+            ) {
+                enum class D {
+                    E,
+                    F,
+                }
+                enum class G {
+                    H,
+                    I;
+                    fun j() = 1
+                }
+                enum class S {
+                    T,
+                    U, // last
+                }
+                enum class V {
+                    W,
+                    ;
+                }
+                val (
+                    k,
+                    l,
+                ) = m(b,
+                    c)
+                val n = (
+                    k + l
+                )
+                val o = if (
+                    k is Map<*, *> &&
+                    l(
+                        k,
+                    )
+                ) { 1 } else when (
+                    k
+                ) { else -> 2 }
+                val p = k to (
+                    l
+                )
+                val q: (
+                    Int
+                ) -> Unit = r(
+                )
+            }
+            """,
+        )
+        check(
+            SourceLanguage.JAVA,
+            """
+            enum A {
+                B,
+                C
+            }
+            enum D {
+                E,
+                F;
+                String[] g = {
+                    "g"
+                };
+                void h(
+                    int i
+                ) {
+                    {
+                        if (i == 1) {
+                            h(
+                                1
+                            );
+                        }
+                    }
+                }
+            }
+            """,
+            """
+            enum A {
+                B,
+                C,
+            }
+            enum D {
+                E,
+                F;
+                String[] g = {
+                    "g",
+                };
+                void h(
+                    int i
+                ) {
+                    {
+                        if (i == 1) {
+                            h(
+                                1
+                            );
+                        }
+                    }
+                }
+            }
+            """,
+        )
+    }
+
+    @Test
+    fun `a stonecutter condition after the last item keeps the trailing comma away`() = check(
+        SourceLanguage.KOTLIN,
+        """
+        draw(
+            a
+            //? if >= 1.21
+            /*, b*/
+        )
+        draw(
+            //? if >= 1.21
+            a
+        )
+        draw(
+            //? if >= 1.21 {
+            a
+            //?} else {
+            /*b
+            *///?}
+        )
+        """,
+        """
+        draw(
+            a
+            //? if >= 1.21
+            /*, b*/
+        )
+        draw(
+            //? if >= 1.21
+            a,
+        )
+        draw(
+            //? if >= 1.21 {
+            a,
+            //?} else {
+            /*b
+            *///?}
+        )
+        """,
+    )
+
+    @Test
+    fun `an enum without a body doesn't turn the next class into a list`() = check(
+        SourceLanguage.KOTLIN,
+        """
+        enum class A(val b: Int)
+
+        class C(val d: Int) : E(d), F {
+            val g = 1
+        }
+        """,
+    )
 
     @Test
     fun `lists with a line that a stonecutter comment applies to stay as they are`() {
