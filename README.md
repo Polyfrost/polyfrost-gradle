@@ -103,3 +103,5 @@ Mods call the reusable workflow in `.github/workflows/mod-ci.yml`. It builds eve
 ```
 
 The plugin needs a Java 25 toolchain, and mixin-lint tests on Java 21 and 25.
+
+Changes that can wait for the next release go to the `dev` branch, for example a new default for a dependency. Merge `dev` into `main` before a release.
