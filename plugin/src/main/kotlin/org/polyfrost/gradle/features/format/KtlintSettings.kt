@@ -54,6 +54,10 @@ object KtlintSettings {
         "wrapping",
         "curly-spacing",
         "colon-spacing",
+        // these demand a blank line, also next to a Stonecutter comment
+        "blank-line-between-when-conditions",
+        "spacing-between-declarations-with-annotations",
+        "spacing-between-declarations-with-comments",
     )
 
     // on by default only in ktlint's own code style

@@ -126,6 +126,44 @@ class KotlinFormatTest {
     }
 
     @Test
+    fun `blank lines are never demanded`() {
+        val text = """
+            package a
+            import b.C
+            //? if >= 1.21.8 {
+            /** One. */
+            @JvmField
+            var one: C? = null
+            // two
+            val two = 2
+            //?}
+            @JvmField
+            val three = 3
+            fun four() = 4
+            @JvmStatic
+            fun five() = when (three) {
+                1 -> {
+                    2
+                }
+                else -> 3
+            }
+            class Six
+            object Seven {
+                //? if >= 26.4
+                private val LAYOUT = 1
+                //?}
+                private val PIPELINE = 2
+                init {
+                    four()
+                }
+                class Eight
+                fun nine() = 9
+            }
+        """.trimIndent() + "\n"
+        assertEquals(text, format(text))
+    }
+
+    @Test
     fun `disabled code whose first line alone sits too deep keeps the rest of its lines`() {
         val expected = """
             object A {
