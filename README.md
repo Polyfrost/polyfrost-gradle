@@ -91,7 +91,7 @@ Beta builds are for testers. `-Ppolyfrost.beta=true` gives a `-beta` version and
 
 ## CI
 
-Mods call the reusable workflow in `.github/workflows/mod-ci.yml`. It builds every node in a matrix, runs the source checks once and uploads the jars, the summary and a SARIF report for GitHub code scanning. Pass `beta: true` for tester builds and `smoke-test: true` to run `prodSmokeTest`.
+Mods call the reusable workflow in `.github/workflows/mod-ci.yml`. It builds every node in a matrix, runs the source checks once and uploads the jars and the summary. Problems show as annotations in the pull request. Pass `beta: true` for tester builds and `smoke-test: true` to run `prodSmokeTest`.
 
 ## Building this repo
 

@@ -31,9 +31,8 @@ Two more things depend on the environment, and `-Ppolyfrost.allNodes` does not c
 | File | Written by | Content |
 |---|---|---|
 | `build/polyfrost/summary.txt` | `polyCheckReport` | One line per problem: `path:line: [tool:rule] message -> fix`, then a count. |
-| `build/polyfrost/polyfrost.sarif` | `polyCheckReport` | Merged SARIF 2.1.0 of the plugin's own problems, the Spotless differences and Detekt. |
 | `build/polyfrost/problems/<scope>/<task>.json` | `editorconfigCheck`, the validation tasks, `changelogLint`, `changelogRequireEntry`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostUnusedImports`, `polyfrostForgePackages`, `checkIntegrations` | Problem lists the report reads. `<scope>` is `source`, a node name, or a subproject path with `:` written as `.` for the standalone quality plugin. |
-| `build/polyfrost/sarif/<scope>/<task>.sarif` | Detekt | SARIF the report merges. |
+| `build/polyfrost/sarif/<scope>/<task>.sarif` | Detekt | Findings the report reads. |
 | `build/polyfrost/problem-matcher.json` | `writeProblemMatcher` | GitHub problem matcher for javac, Error Prone and kotlinc output. |
 | `build/polyfrost/wildcard-imports.txt` | `polyfrostWildcardImports` | Findings. |
 | `build/polyfrost/suppression-reasons.txt` | `polyfrostSuppressionReasons` | Findings. |
@@ -127,7 +126,7 @@ Forge packages:
 
 Every validation rule is ERROR unless the table says otherwise.
 
-NeoForge and Forge nodes add three rules of their own. They are reported in the build output while the node is set up, so they do not reach the summary or SARIF.
+NeoForge and Forge nodes add three rules of their own. They are reported in the build output while the node is set up, so they do not reach the summary.
 
 | Rule | Checks |
 |---|---|

@@ -14,7 +14,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `polyFixSource` | root | `spotlessKotlinApply`, `spotlessJavaApply`, `syncEditorconfig`, `syncGitattributes`. |
 | `polyCheckNode` | node | Node-tier checks for that node. |
 | `polyFixNode` | node | Node-tier fixes. A mod node has none. |
-| `polyCheckReport` | root | Prints one line per problem, writes the summary and the merged SARIF. Runs automatically after every check task. |
+| `polyCheckReport` | root | Prints one line per problem, writes the summary. Runs automatically after every check task. |
 | `polyfrostRules` | root | Prints every rule with its ID, tool, severity, why and fix, including mixin-lint's. |
 | `printVersions` | root | Prints every node as a JSON array, for CI matrices. |
 | `generateBuildInfo` | node | Writes `<modid>-build.properties`, which says whether this is a beta build. |

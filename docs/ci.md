@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: read
-  security-events: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -30,12 +29,11 @@ jobs:
 - Pin `@v1`, not `@main`. `v1` only moves to changes that keep working for every caller, and a breaking change gets `v2`.
 - The node matrix comes from `printVersions`, so it always matches `settings.gradle.kts`, NeoForge and Forge nodes included.
 - A push builds only on the default branch, because every other branch is built through its pull request. Set `all-branches: true` to build pushes everywhere.
-- Drop `security-events: write` and set `upload-sarif: false` in a repo without code scanning. The workflow cannot ask for more permissions than the caller grants.
+- Problems fail the job and show as annotations in the pull request. GitHub shows at most 10 errors and 10 warnings per step; the log and the `polyfrost-report-*` artifacts list all of them.
 
 | Input | Default | Meaning |
 |---|---|---|
 | `smoke-test` | `false` | Also runs `prodSmokeTest` under xvfb on every Fabric, Ornithe and Forge node. |
-| `upload-sarif` | `true` | Uploads `build/polyfrost/polyfrost.sarif` to GitHub code scanning. Needs `security-events: write` from the caller. |
 | `beta` | `false` | Builds [beta builds](releasing.md#beta-builds), uploaded as `beta-jars-<node>`. |
 | `namespace` | `''` | The mod's `polyfrost.namespace`. Leave it empty for Polyfrost mods. See [Mods with a property namespace](#mods-with-a-property-namespace). |
 | `all-branches` | `false` | Builds pushes to every branch. Off, a push builds only on the default branch. |
@@ -46,11 +44,11 @@ Jobs:
 | Job | Runs |
 |---|---|
 | `versions` | `./gradlew printVersions` to build the matrix. Fails with an error annotation when the output is not a non-empty JSON array. Then checks the `namespace` input against `gradle.properties` and picks the beta variable. 20 minute limit. |
-| `node` | Per node: `writeProblemMatcher`, then `./gradlew --continue ":<node>:polyCheckNode" ":<node>:build"`, then, when enabled, `downloadAssets` with up to two retries and `prodSmokeTest`, with Mesa's EGL installed and `SDL_VIDEO_FORCE_EGL=1`, so Pylon can set vsync under xvfb. Uploads the jars (without the sources and dev jars) as `jars-<node>`, and the summary and SARIF as `polyfrost-report-<node>`. When the smoke test fails, its logs and crash reports go up as `smoke-logs-<node>`. |
+| `node` | Per node: `writeProblemMatcher`, then `./gradlew --continue ":<node>:polyCheckNode" ":<node>:build"`, then, when enabled, `downloadAssets` with up to two retries and `prodSmokeTest`, with Mesa's EGL installed and `SDL_VIDEO_FORCE_EGL=1`, so Pylon can set vsync under xvfb. Uploads the jars (without the sources and dev jars) as `jars-<node>`, and the summary as `polyfrost-report-<node>`. When the smoke test fails, its logs and crash reports go up as `smoke-logs-<node>`. |
 | `bundle` | Merges every node's jars into one artifact named after the repository, with `-beta` for beta builds. It runs even when some nodes failed. 10 minute limit. |
-| `source` | `writeProblemMatcher`, then `./gradlew --continue polyCheckSource` with full git history, so `changelogLint` sees the tags and `changelogRequireEntry` sees the base branch. It gets the current pull request description in `PULL_REQUEST_DESCRIPTION`, for a `Changelog skipped: <reason>` line; a workflow of your own has to set that itself. Uploads the summary, the SARIF and the import reports as `polyfrost-report-source`. 30 minute limit. |
+| `source` | `writeProblemMatcher`, then `./gradlew --continue polyCheckSource` with full git history, so `changelogLint` sees the tags and `changelogRequireEntry` sees the base branch. It gets the current pull request description in `PULL_REQUEST_DESCRIPTION`, for a `Changelog skipped: <reason>` line; a workflow of your own has to set that itself. Uploads the summary and the import reports as `polyfrost-report-source`. 30 minute limit. |
 
-All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations. Both jobs set `POLYFROST_SARIF_CATEGORY` (`polyfrost-<node>` or `polyfrost-source`), so `polyCheckReport` gives each SARIF run its own code scanning category under it, as GitHub rejects several runs in one upload that share a category. The SARIF upload does not fail the job, so a repo without code scanning still passes.
+All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations.
 
 ### Mods with a property namespace
 

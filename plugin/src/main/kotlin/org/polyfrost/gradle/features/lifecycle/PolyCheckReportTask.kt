@@ -15,7 +15,6 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
-import org.polyfrost.gradle.RuleCatalog
 import org.polyfrost.gradle.Severity
 
 @DisableCachingByDefault(because = "It only collects and prints the reports of other tasks.")
@@ -40,13 +39,6 @@ abstract class PolyCheckReportTask : DefaultTask() {
     @get:Input
     abstract val githubActions: Property<Boolean>
 
-    @get:Input
-    @get:Optional
-    abstract val sarifCategory: Property<String>
-
-    @get:OutputFile
-    abstract val sarifOutput: RegularFileProperty
-
     @get:OutputFile
     abstract val summaryOutput: RegularFileProperty
 
@@ -62,14 +54,12 @@ abstract class PolyCheckReportTask : DefaultTask() {
         val own = files.filter { it.extension == "json" }.flatMap(ProblemReports::read) +
             spotlessDir.orNull?.let { SpotlessProblems.find(root, it.asFile) }.orEmpty() +
             spotlessJavaDir.orNull?.let { SpotlessProblems.find(root, it.asFile, SpotlessProblems.JAVA_RULE) }.orEmpty()
-        val external = files.filter { it.extension == "sarif" }.mapNotNull { file ->
-            val doc = runCatching { Sarif.read(file) }.onFailure { logger.warn("Skipping unreadable SARIF file $file: ${it.message}") }.getOrNull()
-            doc?.let { "${file.parentFile.name}/${file.nameWithoutExtension}" to it }
+        val detekt = files.filter { it.extension == "sarif" }.flatMap { file ->
+            runCatching { Sarif.problems(Sarif.read(file), root) }
+                .onFailure { logger.warn("Skipping unreadable SARIF file $file: ${it.message}") }
+                .getOrDefault(emptyList())
         }
-        val ownSarif = Sarif.fromProblems(own, RuleCatalog.all)
-        Sarif.write(sarifOutput.get().asFile, Sarif.merge(listOf("polyfrost" to ownSarif) + external, sarifCategory.orNull))
-
-        val problems = own + external.flatMap { (_, doc) -> Sarif.problems(doc, root) }
+        val problems = own + detekt
         val lines = Summary.lines(problems)
         val footer = Summary.footer(problems)
         summaryOutput.get().asFile.apply {
@@ -78,9 +68,6 @@ abstract class PolyCheckReportTask : DefaultTask() {
         }
         lines.forEach { logger.lifecycle(it) }
         logger.lifecycle(footer)
-        if (problems.isNotEmpty()) {
-            logger.lifecycle("SARIF: ${sarifOutput.get().asFile.relativeToOrSelf(root).invariantSeparatorsPath}")
-        }
         if (githubActions.get()) problems.forEach { println(GithubAnnotations.command(it)) }
     }
 }

@@ -22,7 +22,6 @@ object PolyCheck {
     const val ALL_NODES_PROPERTY = "polyfrost.allNodes"
     const val SOURCE_SCOPE = "source"
     const val REPORTS_DIR = "polyfrost"
-    const val SARIF_CATEGORY_ENV = "POLYFROST_SARIF_CATEGORY"
 
     fun check(project: Project, task: TaskProvider<out Task>, tier: CheckTier) {
         wire(project, task, tier, NODE_CHECK, SOURCE_CHECK)
@@ -81,12 +80,10 @@ object PolyCheck {
         val reports = root.rootBuildDirectory.dir(REPORTS_DIR)
         val report = root.tasks.register(REPORT, PolyCheckReportTask::class.java) {
             group = GROUP
-            description = "Prints one line per problem found by the Polyfrost checks of this build and merges their SARIF reports."
+            description = "Prints one line per problem found by the Polyfrost checks of this build."
             rootDir.set(root.layout.projectDirectory)
             this.reports.from(root.provider { state.checkReports.toList() })
             githubActions.set(root.providers.environmentVariable("GITHUB_ACTIONS").map { it.toBoolean() }.orElse(false))
-            sarifCategory.set(root.providers.environmentVariable(SARIF_CATEGORY_ENV))
-            sarifOutput.set(reports.file("polyfrost.sarif"))
             summaryOutput.set(reports.file("summary.txt"))
         }
         root.gradle.taskGraph.whenReady {
