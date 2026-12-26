@@ -68,11 +68,9 @@ object SuppressionReasons {
             out[start + 1] = ' '
             out[end] = ' '
             out[end + 1] = ' '
-            if (language == SourceLanguage.JAVA) {
-                for (i in start + 2 until end - 1) {
-                    if (source[i] == '/' && source[i + 1] == '^') out[i + 1] = '*'
-                    if (source[i] == '^' && source[i + 1] == '/') out[i] = '*'
-                }
+            for (i in start + 2 until end - 1) {
+                if (source[i] == '/' && source[i + 1] == '^') out[i + 1] = '*'
+                if (source[i] == '^' && source[i + 1] == '/') out[i] = '*'
             }
             from = end + 2
         }
