@@ -1,5 +1,6 @@
 package org.polyfrost.gradle.features
 
+import com.diffplug.gradle.spotless.KotlinExtension
 import com.diffplug.gradle.spotless.SpotlessExtension
 import com.diffplug.gradle.spotless.SpotlessPlugin
 import org.gradle.api.Project
@@ -13,6 +14,7 @@ import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.Severity
 import org.polyfrost.gradle.features.format.AnnotationLines
 import org.polyfrost.gradle.features.format.ArgumentLines
+import org.polyfrost.gradle.features.format.ConditionEdges
 import org.polyfrost.gradle.features.format.Editorconfig
 import org.polyfrost.gradle.features.format.EditorconfigCheckTask
 import org.polyfrost.gradle.features.format.Gitattributes
@@ -92,15 +94,21 @@ object FormatFeature : Feature {
             } else {
                 target(project.files(stagedKotlinFiles(staged)))
             }
-            custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
-            ktlint(KtlintSettings.VERSION).editorConfigOverride(KtlintSettings.overrides)
-            custom("annotationLines", AnnotationLines.Step())
-            custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))
+            addKotlinSteps(KtlintSettings.overrides)
         }
         JavaFormat.configure(spotless, if (staged == null) JavaFormat.GLOB else project.files(stagedFiles(staged, ".java")))
         project.tasks.named("spotlessKotlin") { mustRunAfter(SYNC_EDITORCONFIG) }
         project.tasks.named("spotlessJava") { mustRunAfter(SYNC_EDITORCONFIG) }
         wireSpotless(project, CheckTier.SOURCE)
+    }
+
+    private fun KotlinExtension.addKotlinSteps(settings: Map<String, String>) {
+        custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
+        custom("conditionEdges", ConditionEdges.Step(SourceLanguage.KOTLIN))
+        ktlint(KtlintSettings.VERSION).editorConfigOverride(settings)
+        custom("annotationLines", AnnotationLines.Step())
+        custom("conditionEdgesAfterKtlint", ConditionEdges.Step(SourceLanguage.KOTLIN))
+        custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))
     }
 
     private fun wireSpotless(project: Project, tier: CheckTier) {
@@ -127,10 +135,7 @@ object FormatFeature : Feature {
         spotless.isEnforceCheck = false
         spotless.kotlin {
             if (imports) target(KOTLIN_GLOB, KOTLIN_SCRIPT_GLOB) else target(KOTLIN_GLOB)
-            custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
-            ktlint(KtlintSettings.VERSION).editorConfigOverride(if (imports) KtlintSettings.importOverrides else KtlintSettings.overrides)
-            custom("annotationLines", AnnotationLines.Step())
-            custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))
+            addKotlinSteps(if (imports) KtlintSettings.importOverrides else KtlintSettings.overrides)
         }
         JavaFormat.configure(spotless, JavaFormat.GLOB, imports)
         wireSpotless(project, tier)

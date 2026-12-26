@@ -98,6 +98,7 @@ object JavaFormat {
                 importOrder(*importGroups.toTypedArray())
             }
             custom("argumentLines", ArgumentLines.Step(SourceLanguage.JAVA))
+            custom("conditionEdges", ConditionEdges.Step(SourceLanguage.JAVA))
             custom("stonecutterProtect", Protect())
             eclipse().configProperties(eclipseProperties())
             custom("stonecutterUnprotect", Unprotect())

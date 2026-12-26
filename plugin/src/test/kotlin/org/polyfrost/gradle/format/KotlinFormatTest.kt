@@ -4,6 +4,7 @@ import com.diffplug.spotless.glue.ktlint.compat.KtLintCompat1Dot0Dot0Adapter
 import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.polyfrost.gradle.features.format.ConditionEdges
 import org.polyfrost.gradle.features.format.KtlintSettings
 import org.polyfrost.gradle.features.format.StonecutterIndent
 import org.polyfrost.gradle.features.quality.SourceLanguage
@@ -12,8 +13,10 @@ class KotlinFormatTest {
     private val ktlint = KtLintCompat1Dot0Dot0Adapter()
     private val file = Files.createTempFile("Format", ".kt").also { it.toFile().deleteOnExit() }
 
-    private fun format(text: String): String =
-        StonecutterIndent.align(ktlint.format(text, file, null, KtlintSettings.overrides), SourceLanguage.KOTLIN)
+    private fun format(text: String): String {
+        val formatted = ktlint.format(ConditionEdges.trim(text, SourceLanguage.KOTLIN), file, null, KtlintSettings.overrides)
+        return StonecutterIndent.align(ConditionEdges.trim(formatted, SourceLanguage.KOTLIN), SourceLanguage.KOTLIN)
+    }
 
     @Test
     fun `stonecutter comments that split a function header keep the header indent on every branch`() {
@@ -126,41 +129,77 @@ class KotlinFormatTest {
     }
 
     @Test
-    fun `blank lines are never demanded`() {
-        val text = """
-            package a
-            import b.C
-            //? if >= 1.21.8 {
-            /** One. */
-            @JvmField
-            var one: C? = null
-            // two
-            val two = 2
-            //?}
-            @JvmField
-            val three = 3
-            fun four() = 4
-            @JvmStatic
-            fun five() = when (three) {
-                1 -> {
-                    2
-                }
-                else -> 3
-            }
-            class Six
-            object Seven {
-                //? if >= 26.4
-                private val LAYOUT = 1
+    fun `blank lines between declarations are demanded, but not at the edges of a stonecutter condition`() {
+        val before = """
+            object A {
+                val one = 1
+                //? if >= 1.21.8 {
+                /** Two. */
+                val two = 2
+                @JvmField
+                val three = 3
                 //?}
-                private val PIPELINE = 2
-                init {
-                    four()
+                val four = 4
+
+                //? if < 1.21.8 {
+
+                /*/** Five. */
+                val five = 5
+
+                *///?} else {
+
+                val five = 6
+
+                //?}
+
+                //? if >= 26.4
+
+                /** Six. */
+                fun six() {
+                    one
                 }
-                class Eight
-                fun nine() = 9
+                //? if >= 26.4 {
+
+                /** Seven. */
+                @JvmStatic
+                fun seven() = 7
+                //?}
             }
         """.trimIndent() + "\n"
-        assertEquals(text, format(text))
+        val after = """
+            object A {
+                val one = 1
+                //? if >= 1.21.8 {
+                /** Two. */
+                val two = 2
+
+                @JvmField
+                val three = 3
+                //?}
+                val four = 4
+
+                //? if < 1.21.8 {
+                /*/** Five. */
+                val five = 5
+                *///?} else {
+                val five = 6
+                //?}
+
+                //? if >= 26.4
+                /** Six. */
+                fun six() {
+                    one
+                }
+
+                //? if >= 26.4 {
+                /** Seven. */
+                @JvmStatic
+                fun seven() = 7
+                //?}
+            }
+        """.trimIndent() + "\n"
+        assertEquals(after, format(before))
+        assertEquals(after, format(after))
     }
 
     @Test
