@@ -153,7 +153,8 @@ object JavaFormat {
 
     fun alignComments(text: String): String {
         val lines = StonecutterIndent.align(text, SourceLanguage.JAVA).split('\n').toMutableList()
-        for (i in lines.indices) {
+        // from the end, so a comment above another comment follows the moved one
+        for (i in lines.indices.reversed()) {
             val line = lines[i]
             val body = line.trimStart()
             val indent = line.length - body.length
