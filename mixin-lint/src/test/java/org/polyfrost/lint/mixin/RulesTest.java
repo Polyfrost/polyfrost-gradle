@@ -101,7 +101,10 @@ class RulesTest {
         Set<String> loaded = ServiceLoader.load(BugChecker.class).stream()
                 .map(provider -> provider.type().getName())
                 .collect(Collectors.toSet());
-        assertEquals(CHECKS.stream().map(Class::getName).collect(Collectors.toSet()), loaded);
+        Set<String> expected = CHECKS.stream().map(Class::getName).collect(Collectors.toSet());
+        // has no rule of its own because it reports as UnusedVariable
+        expected.add(MixinUnusedVariable.class.getName());
+        assertEquals(expected, loaded);
         ServiceLoader.load(BugChecker.class).forEach(checker -> assertNotNull(checker.canonicalName()));
     }
 

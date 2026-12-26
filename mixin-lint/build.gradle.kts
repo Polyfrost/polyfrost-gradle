@@ -22,9 +22,11 @@ java {
 
 dependencies {
     compileOnly("com.google.errorprone:error_prone_check_api:$errorProneVersion")
+    compileOnly("com.google.errorprone:error_prone_core:$errorProneVersion")
     implementation("org.polyfrost.gradle:annotations:$version")
 
     testImplementation("com.google.errorprone:error_prone_check_api:$errorProneVersion")
+    testRuntimeOnly("com.google.errorprone:error_prone_core:$errorProneVersion")
     testImplementation("com.google.errorprone:error_prone_test_helpers:$errorProneVersion")
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:$junitVersion")
