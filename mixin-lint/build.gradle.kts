@@ -8,7 +8,7 @@ plugins {
 group = "org.polyfrost.gradle"
 version = rootDir.resolve("../VERSION").readText().trim()
 
-val errorProneVersion = "2.53.0"
+val errorProneVersion = "2.54.0"
 val junitVersion = "6.1.3"
 
 val javacPackages = listOf("api", "code", "comp", "file", "main", "model", "parser", "processing", "tree", "util")
@@ -28,8 +28,8 @@ dependencies {
     testImplementation("com.google.errorprone:error_prone_test_helpers:$errorProneVersion")
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:$junitVersion")
-    testImplementation("net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7") { isTransitive = false }
-    testImplementation("io.github.llamalad7:mixinextras-common:0.5.4") { isTransitive = false }
+    testImplementation("net.fabricmc:sponge-mixin:0.17.5+") { isTransitive = false }
+    testImplementation("io.github.llamalad7:mixinextras-common:0.5.5") { isTransitive = false }
 }
 
 tasks.withType<JavaCompile>().configureEach {
