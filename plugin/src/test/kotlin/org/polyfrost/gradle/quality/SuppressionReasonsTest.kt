@@ -118,4 +118,17 @@ class SuppressionReasonsTest {
         """
         assertEquals(listOf(3, 12), java(source))
     }
+
+    @Test
+    fun `kotlin code in nested stonecutter comments is read`() {
+        val source = """
+            //? if >= 1.21 {
+            /*//? if >= 1.21.4 {
+            /^@Suppress("UNCHECKED_CAST")
+            val a = 1
+            ^///?}
+            *///?}
+        """
+        assertEquals(listOf(3), kotlin(source))
+    }
 }
