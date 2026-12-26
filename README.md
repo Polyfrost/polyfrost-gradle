@@ -68,7 +68,7 @@ polyfrost {
 Run `./gradlew polyCheck` before pushing, and `./gradlew polyFix` for what can be fixed for you. Locally they cover the active node plus the shared sources. CI covers every node.
 
 - Java compiles with `-Werror`, Error Prone and NullAway, and Kotlin with warnings as errors, `extraWarnings` and `progressiveMode`
-- mixin-lint catches `@Redirect`, `@Overwrite`, `@ModifyConstant`, `@ModifyArgs`, overrides of target methods, cancellable injects that should be wraps, missing `@Unique` and `<modid>$` prefixes, named locals on obfuscated versions and `original.call(...)` mistakes, and Java classes that could be Kotlin
+- mixin-lint catches `@Redirect`, `@Overwrite`, `@ModifyConstant`, `@ModifyArgs`, overrides of target methods, cancellable injects that should be wraps, missing `@Unique` and `<modid>$` prefixes, named locals on obfuscated versions, `original.call(...)` mistakes, Java classes that could be Kotlin, and `INSTANCE` or `Companion` in Java where a static member does it
 - Detekt on Kotlin, with the Compose rules when Compose is used
 - Mixin configs, `fabric.mod.json`, lang files and JSON resources are validated against the compiled classes
 - Wildcard and unused imports are caught across every version, Stonecutter comments included

@@ -13,3 +13,4 @@ org.polyfrost.lint.mixin.InlineWrap
 org.polyfrost.lint.mixin.LocalArgument
 org.polyfrost.lint.mixin.AllowInjectorReason
 org.polyfrost.lint.mixin.PreferKotlin
+org.polyfrost.lint.mixin.KotlinObjectAccess

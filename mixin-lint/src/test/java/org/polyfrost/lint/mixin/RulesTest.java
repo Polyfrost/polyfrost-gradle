@@ -62,7 +62,8 @@ class RulesTest {
             InlineWrap.class,
             LocalArgument.class,
             AllowInjectorReason.class,
-            PreferKotlin.class);
+            PreferKotlin.class,
+            KotlinObjectAccess.class);
 
     private static final Pattern OBJECT = Pattern.compile("\\{([^{}]*)}");
     private static final Pattern FIELD = Pattern.compile("\"(\\w+)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");

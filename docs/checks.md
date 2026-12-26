@@ -56,6 +56,7 @@ Error Prone runs on the Java compile task of every source set (`compileJava`, `c
   - Libraries that annotate their code.
 - NullAway skips `@Shadow` fields and generated code. A `@Unique` field that an injector sets later needs `@Nullable`.
 - `PreferKotlin` (a mixin-lint check) fails on every top-level Java class that is not a mixin, does not extend one of Mixin's own types (a mixin config plugin, for example) and is not generated. A class that has to be Java gets `@SuppressWarnings("PreferKotlin")` with a comment that says why. `lint { javaPackages("net.minecraftforge") }` allows a whole package, such as a Java API that other mods link against.
+- `KotlinObjectAccess` (a mixin-lint check) fails when Java goes through `INSTANCE` or `Companion` although the member is static already, or belongs to this build and could get `@JvmStatic`. Members that override something can't be static, and those of other mods and libraries can't be changed here, so they are left alone.
 - `mixin-lint` is on the `errorprone` path and `annotations` is `compileOnly`. The plugin passes `-XepOpt:Polyfrost:ModId=<mod.id>`, `-XepOpt:Polyfrost:McVersion=<mc>`, `-XepOpt:Polyfrost:Loader=<loader>`, and `-XepOpt:Polyfrost:JavaPackages=<packages>` when `javaPackages` is set.
 - Warnings in generated code are off.
 - `lint { error/warn/disable }` become `-Xep:<check>:<ERROR|WARN|OFF>`. A check listed under two of them fails the build.

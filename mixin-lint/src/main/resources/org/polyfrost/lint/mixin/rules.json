@@ -88,5 +88,11 @@
     "severity": "ERROR",
     "summary": "Java is only for mixins, mixin config plugins and other classes that extend Mixin's own types. Generated classes and packages listed with lint.javaPackages are exempt.",
     "fix": "Convert the class to Kotlin. If it really has to be Java, add @SuppressWarnings(\"PreferKotlin\") with a comment that says why, or list a whole package with lint.javaPackages(...)."
+  },
+  {
+    "id": "KotlinObjectAccess",
+    "severity": "ERROR",
+    "summary": "Java code goes through INSTANCE or Companion to reach a function or property of a Kotlin object that is static already, or that belongs to this build and could be.",
+    "fix": "Call the static member on the class. If there is none yet, add @JvmStatic to it in Kotlin, or make a property a const val or give it @JvmField."
   }
 ]
