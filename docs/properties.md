@@ -23,7 +23,7 @@ The root tasks (`releasePreflight`, `tagRelease`, the changelog tasks) read `mod
 
 | Key | Scope | Value |
 |---|---|---|
-| `deps.oneconfig` | global | `1.12.1` |
+| `deps.oneconfig` | global | `1.13.0` |
 | `deps.junit` | global | `6.1.3` |
 | `deps.errorprone` | global | `2.53.0` |
 | `deps.compose_rules` | global | `0.7.0` |
