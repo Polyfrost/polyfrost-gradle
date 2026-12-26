@@ -97,6 +97,7 @@ object JavaFormat {
                 removeUnusedImports()
                 importOrder(*importGroups.toTypedArray())
             }
+            custom("argumentLines", ArgumentLines.Step(SourceLanguage.JAVA))
             custom("stonecutterProtect", Protect())
             eclipse().configProperties(eclipseProperties())
             custom("stonecutterUnprotect", Unprotect())

@@ -18,7 +18,6 @@ object AnnotationLines {
         "enum", "annotation", "companion", "expect", "actual",
     )
     private val declarations = setOf("fun", "val", "var", "class", "interface", "object", "typealias", "constructor")
-    private val stonecutter = Regex("""//[?$~]|/\*[?$~]""")
 
     fun split(text: String): String {
         val lines = text.split('\n')
@@ -57,20 +56,6 @@ object AnnotationLines {
     }
 
     private fun List<String>.lineAt(starts: List<Int>, offset: Int): Int = indices.last { starts[it] <= offset }
-
-    // lines that a condition or replacement on the line before or in the line itself applies to
-    private fun StonecutterIndent.Layout.fixedLines(): Set<Int> {
-        val fixed = mutableSetOf<Int>()
-        var scoped = false
-        for (i in 0 until size) {
-            val text = line(i)
-            if (text.isBlank()) continue
-            val marker = marker(i)?.substring(3)?.trim()
-            if (scoped || marker == null && !continues(i) && stonecutter.containsMatchIn(text)) fixed += i
-            scoped = marker != null && !marker.endsWith("{") && marker != "}"
-        }
-        return fixed
-    }
 
     private fun annotationEnd(code: String, at: Int): Int {
         var pos = at + 1

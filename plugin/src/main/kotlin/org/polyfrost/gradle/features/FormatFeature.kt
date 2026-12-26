@@ -12,6 +12,7 @@ import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.Severity
 import org.polyfrost.gradle.features.format.AnnotationLines
+import org.polyfrost.gradle.features.format.ArgumentLines
 import org.polyfrost.gradle.features.format.Editorconfig
 import org.polyfrost.gradle.features.format.EditorconfigCheckTask
 import org.polyfrost.gradle.features.format.Gitattributes
@@ -91,6 +92,7 @@ object FormatFeature : Feature {
             } else {
                 target(project.files(stagedKotlinFiles(staged)))
             }
+            custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
             ktlint(KtlintSettings.VERSION).editorConfigOverride(KtlintSettings.overrides)
             custom("annotationLines", AnnotationLines.Step())
             custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))
@@ -125,6 +127,7 @@ object FormatFeature : Feature {
         spotless.isEnforceCheck = false
         spotless.kotlin {
             if (imports) target(KOTLIN_GLOB, KOTLIN_SCRIPT_GLOB) else target(KOTLIN_GLOB)
+            custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
             ktlint(KtlintSettings.VERSION).editorConfigOverride(if (imports) KtlintSettings.importOverrides else KtlintSettings.overrides)
             custom("annotationLines", AnnotationLines.Step())
             custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))

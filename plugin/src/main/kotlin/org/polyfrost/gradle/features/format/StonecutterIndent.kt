@@ -120,6 +120,7 @@ object StonecutterIndent {
 
     private const val MARKERS = "?$~"
     private const val INDENT = 4
+    private val inlineMarker = Regex("""//[?$~]|/\*[?$~]""")
 
     internal class Layout(private val text: String, private val lines: List<String>, language: SourceLanguage) {
         private val starts = IntArray(lines.size)
@@ -131,10 +132,6 @@ object StonecutterIndent {
             comments = SourceLexer.lex(text, language).comments.associateBy { it.first }
             for (range in comments.values) for (i in lineOf(range.first) + 1..lineOf(range.last)) inComment[i] = true
         }
-
-        val size: Int get() = lines.size
-
-        fun line(i: Int): String = lines[i]
 
         fun continues(i: Int): Boolean = inComment[i]
 
@@ -149,6 +146,19 @@ object StonecutterIndent {
             val at = firstColumn(i) + if (closes) 2 else 0
             if (at !in comments || !text.startsWith("//", at) || at + 2 >= text.length || text[at + 2] !in MARKERS) return null
             return text.substring(at, starts[i] + lines[i].length)
+        }
+
+        // lines that a condition or replacement on the line before or in the line itself applies to
+        fun fixedLines(): Set<Int> {
+            val fixed = mutableSetOf<Int>()
+            var scoped = false
+            for (i in lines.indices) {
+                if (lines[i].isBlank()) continue
+                val marker = marker(i)?.substring(3)?.trim()
+                if (scoped || marker == null && !continues(i) && inlineMarker.containsMatchIn(lines[i])) fixed += i
+                scoped = marker != null && !marker.endsWith("{") && marker != "}"
+            }
+            return fixed
         }
 
         private fun firstColumn(i: Int): Int = starts[i] + indent(lines[i])
