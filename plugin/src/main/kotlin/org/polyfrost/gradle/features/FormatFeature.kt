@@ -103,6 +103,7 @@ object FormatFeature : Feature {
     }
 
     private fun KotlinExtension.addKotlinSteps(settings: Map<String, String>) {
+        toggleOffOn()
         custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
         custom("conditionEdges", ConditionEdges.Step(SourceLanguage.KOTLIN))
         ktlint(KtlintSettings.VERSION).editorConfigOverride(settings)

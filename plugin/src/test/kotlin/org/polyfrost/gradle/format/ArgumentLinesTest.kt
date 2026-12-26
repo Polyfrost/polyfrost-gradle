@@ -101,6 +101,89 @@ class ArgumentLinesTest {
     )
 
     @Test
+    fun `values of arrays, collections, annotations, and enums get one per line`() {
+        check(
+            SourceLanguage.JAVA,
+            """
+            @Mixin(targets = {"a", "b",
+                "c"})
+            enum A implements B, C {
+                D(1), E(2),
+                F(3); // last
+                int[][] g = {{1, 2}, {3, 4},
+                    new int[] {5, 6,
+                        7}};
+                int h, i,
+                    j;
+            }
+            """,
+            """
+            @Mixin(targets = {
+                "a",
+                "b",
+                "c"
+            })
+            enum A implements B, C {
+                D(1),
+                E(2),
+                F(3); // last
+                int[][] g = {
+                    {1, 2},
+                    {3, 4},
+                    new int[] {
+                        5,
+                        6,
+                        7
+                    }
+                };
+                int h, i,
+                    j;
+            }
+            """,
+        )
+        check(
+            SourceLanguage.KOTLIN,
+            """
+            enum class A(val b: Int, val c: () -> Int = { 1 }) { D(1), E(2) }
+            @B(c = ["a", "b",
+                "c"])
+            enum class F(val b: Int) : G { H(1), I(2),
+                J(3) }
+            val k = floatArrayOf(0f, 0f, 0f,
+                1f, 1f, 1f)
+            val l = m[1, 2,
+                3]
+            """,
+            """
+            enum class A(val b: Int, val c: () -> Int = { 1 }) { D(1), E(2) }
+            @B(c = [
+                "a",
+                "b",
+                "c"
+            ])
+            enum class F(val b: Int) : G {
+                H(1),
+                I(2),
+                J(3)
+            }
+            val k = floatArrayOf(
+                0f,
+                0f,
+                0f,
+                1f,
+                1f,
+                1f
+            )
+            val l = m[
+                1,
+                2,
+                3
+            ]
+            """,
+        )
+    }
+
+    @Test
     fun `lists in one style stay as they are`() {
         check(
             SourceLanguage.JAVA,
@@ -121,10 +204,16 @@ class ArgumentLinesTest {
                 for (int i = 0, j = 1,
                     k = 2; i < j; i++, j--) {
                 }
-                String[] d = {"a", "b",
-                    "c"};
-                b(List.of(1, 2,
-                    3, 4));
+                String[] d = {"a", "b", "c"};
+                b(List.of(
+                    1,
+                    2
+                ));
+                new A() {{
+                    b(1, 2);
+                    int e, f,
+                        g;
+                }};
             }
             """,
         )
@@ -133,10 +222,14 @@ class ArgumentLinesTest {
             """
             fun `a, (b`(a: Int, b: Int, c: Int) = b(a, b, object : A(1) {
                 val c = mutableListOf<Int>(
-                    1, 2,
-                    3, 4,
+                    1, 2, 3, 4,
                 )
-            })
+            }) { d, e ->
+                when (d) {
+                    1, 2,
+                    3 -> e
+                }
+            }
             """,
         )
     }

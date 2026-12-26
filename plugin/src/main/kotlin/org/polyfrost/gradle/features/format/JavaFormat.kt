@@ -97,6 +97,7 @@ object JavaFormat {
                 removeUnusedImports()
                 importOrder(*importGroups.toTypedArray())
             }
+            toggleOffOn()
             custom("argumentLines", ArgumentLines.Step(SourceLanguage.JAVA))
             custom("conditionEdges", ConditionEdges.Step(SourceLanguage.JAVA))
             custom("stonecutterProtect", Protect())

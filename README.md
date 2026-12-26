@@ -73,7 +73,7 @@ Run `./gradlew polyCheck` before pushing, and `./gradlew polyFix` for what can b
 - Mixin configs, `fabric.mod.json`, lang files and JSON resources are validated against the compiled classes
 - Wildcard and unused imports are caught across every version, Stonecutter comments included
 - Every `@SuppressWarnings` and `@Suppress` needs a comment saying why
-- Kotlin goes through ktlint and Java through the Eclipse formatter, both with Spotless: annotations on their own lines, parameters and arguments on one line or one per line, no extra blank lines, and an `.editorconfig` that is kept in sync
+- Kotlin goes through ktlint and Java through the Eclipse formatter, both with Spotless: annotations on their own lines, lists on one line or one per line, no extra blank lines, and an `.editorconfig` that is kept in sync
 
 `./gradlew installGitHooks` adds a pre-commit hook that runs the changelog check and Spotless on staged Kotlin and Java files. A hook that is already there keeps running.
 

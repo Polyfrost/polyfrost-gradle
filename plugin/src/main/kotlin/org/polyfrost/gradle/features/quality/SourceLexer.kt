@@ -7,6 +7,7 @@ object SourceLexer {
     private val kotlinDocTag = Regex("""\[([^\[\]\s]+)]|@(?:see|throws|exception|sample)\s+([\w.`]+)""")
     private val javaIdentifier = Regex("""[\p{L}_$][\p{L}\p{N}_$]*""")
     private val kotlinIdentifier = Regex("""[\p{L}_][\p{L}\p{N}_]*""")
+    private val escapedName = Regex("`[^`\n]*`")
 
     /**
      * Blanks comments, and strings in Java. Strings in Kotlin stay by default, since a template can use an import.
@@ -14,6 +15,17 @@ object SourceLexer {
     fun lex(source: String, language: SourceLanguage, keepStrings: Boolean = true): LexedSource = when (language) {
         SourceLanguage.JAVA -> JavaLexer(source).run()
         SourceLanguage.KOTLIN -> KotlinLexer(source, keepStrings).run()
+    }
+
+    /**
+     * Blanks comments, and writes strings and escaped names as `x`, so nothing in them can be taken for code.
+     */
+    fun mask(text: String, language: SourceLanguage): String {
+        val lexed = lex(text, language, keepStrings = false)
+        val masked = StringBuilder(lexed.code)
+        for (i in masked.indices) if (masked[i] == ' ' && text[i] != ' ') masked[i] = 'x'
+        for (comment in lexed.comments) for (i in comment) if (masked[i] == 'x') masked[i] = ' '
+        return escapedName.replace(masked) { "x".repeat(it.value.length) }
     }
 
     fun identifiers(text: String, language: SourceLanguage): Sequence<String> =

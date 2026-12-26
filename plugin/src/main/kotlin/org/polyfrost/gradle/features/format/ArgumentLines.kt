@@ -6,32 +6,36 @@ import org.polyfrost.gradle.features.quality.SourceLanguage
 import org.polyfrost.gradle.features.quality.SourceLexer
 
 /**
- * Puts parameters and arguments on a line each, when some but not all of them are.
+ * Puts the items of a list in brackets on a line each, when some but not all of them are: parameters, arguments, array and
+ * annotation values, and enum constants.
  *
  * Runs before the formatter, which sets the indent of the new lines. A list stays as it is when that would split a line that
- * a Stonecutter comment applies to. The values of arrays and collections, such as in `intArrayOf(...)`, can stand in rows.
+ * a Stonecutter comment applies to.
  */
 object ArgumentLines {
-    private val escapedName = Regex("`[^`\n]*`")
-    private val collection = Regex("""(?:(?:[aA]rray|[lL]ist|[sS]et|[mM]ap)Of|\b(?:List|Set|Map)\.of|\basList)(?:<[^()\n]*>)?$""")
+    private val enumHeader = Regex("""\benum\s+(?:class\s+)?\w+\s*(?:\([^{}]*\)\s*)?(?:(?::|implements\b)[^{}()=]*)?$""")
 
     fun split(text: String, language: SourceLanguage): String {
-        val code = mask(text, language)
+        val code = SourceLexer.mask(text, language)
         val lines = text.split('\n')
         val starts = lines.runningFold(0) { start, line -> start + line.length + 1 }
         val fixed = StonecutterIndent.Layout(text, lines, language).fixedLines().map { starts[it] until starts[it + 1] }
         val breaks = mutableListOf<Int>()
+        fun add(new: List<Int>) {
+            if (new.none { at -> fixed.any { at in it } }) breaks += new
+        }
         val open = ArrayDeque<Group>()
         var pos = 0
         while (pos < code.length) {
             when (code[pos]) {
-                '(', '[', '{' -> open.addLast(Group(pos))
-                ')', ']', '}' -> open.removeLastOrNull()?.let { group ->
-                    val new = if (code[pos] == ')') group.breaks(code, pos) else emptyList()
-                    if (new.none { at -> fixed.any { at in it } }) breaks += new
-                }
+                '(', '[' -> open.addLast(Group(pos))
+                '{' -> open.addLast(braces(code, pos, language))
+                ')', ']', '}' -> open.removeLastOrNull()?.let { if (it.list) add(it.breaks(code, pos)) }
                 ',' -> open.lastOrNull()?.let { it.commas += pos }
-                ';' -> open.lastOrNull()?.statements = true
+                ';' -> open.lastOrNull()?.let {
+                    if (it.list && it.enum) add(it.breaks(code, pos))
+                    it.list = false
+                }
                 '<' -> pos = typeArgumentsEnd(code, pos)
             }
             pos++
@@ -45,29 +49,24 @@ object ArgumentLines {
         }.toString()
     }
 
-    private class Group(val start: Int) {
+    private fun braces(code: String, at: Int, language: SourceLanguage): Group {
+        val enum = enumHeader.containsMatchIn(code.substring(code.lastIndexOfAny(charArrayOf(';', '{', '}'), at - 1) + 1, at))
+        val array = language == SourceLanguage.JAVA && (at - 1 downTo 0).firstOrNull { !code[it].isWhitespace() }?.let { code[it] in "=](,{" } == true
+        return Group(at, enum || array, enum)
+    }
+
+    private class Group(val start: Int, var list: Boolean = true, val enum: Boolean = false) {
         val commas = mutableListOf<Int>()
-        var statements = false
 
         fun breaks(code: String, end: Int): List<Int> {
             val gaps = commas.map { it + 1 }.filter { code.substring(it, end).isNotBlank() }
-            if (statements || collection.containsMatchIn(code.substring(code.lastIndexOf('\n', start) + 1, start))) return emptyList()
             if (gaps.map { broken(code, it) }.distinct().size < 2) return emptyList()
             val last = (end downTo start + 1).first { !code[it - 1].isWhitespace() }
-            return (listOf(start + 1) + gaps).filterNot { broken(code, it) } + listOfNotNull(end.takeUnless { broken(code, last) })
+            return (listOf(start + 1) + gaps).filterNot { broken(code, it) } + listOfNotNull(end.takeUnless { code[it] == ';' || broken(code, last) })
         }
 
         private fun broken(code: String, from: Int): Boolean =
             (from until code.length).firstOrNull { code[it] == '\n' || !code[it].isWhitespace() }?.let { code[it] == '\n' } == true
-    }
-
-    // the text without comments, and with strings and escaped names that can't be taken for code
-    private fun mask(text: String, language: SourceLanguage): String {
-        val lexed = SourceLexer.lex(text, language, keepStrings = false)
-        val masked = StringBuilder(lexed.code)
-        for (i in masked.indices) if (masked[i] == ' ' && text[i] != ' ') masked[i] = 'x'
-        for (comment in lexed.comments) for (i in comment) if (masked[i] == 'x') masked[i] = ' '
-        return escapedName.replace(masked) { "x".repeat(it.value.length) }
     }
 
     // a comma between type arguments separates no arguments
