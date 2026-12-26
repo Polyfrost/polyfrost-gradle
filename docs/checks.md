@@ -4,12 +4,12 @@
 
 | Tier | Runs | Wired into | Checks |
 |---|---|---|---|
-| Source | once, on the root, over the shared `src/` | `polyCheckSource` | `changelogLint`, `changelogRequireEntry`, `spotlessKotlinCheck`, `spotlessJavaCheck`, `editorconfigCheck`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostUnusedImports`, `polyfrostForgePackages` |
+| Source | once, on the root, over the shared `src/` | `polyCheckSource` | `changelogLint`, `changelogRequireEntry`, `spotlessKotlinCheck`, `spotlessJavaCheck`, `editorconfigCheck`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostInlineStonecutter`, `polyfrostUnusedImports`, `polyfrostForgePackages` |
 | Node | per node | `polyCheckNode` | `detekt` (with Kotlin), `validateJsonResources`, `validateMixinConfigs`, `validateMixins`, `validateModJson`, `validateLang`, `validateAccessWidener` (Fabric and Ornithe), `validateModEntry` (NeoForge and Forge), `checkIntegrations`, `checkKotlinAbi` (with `api()` and Kotlin) |
 
 Compiling runs Error Prone, mixin-lint, `-Werror` and Kotlin warnings-as-errors. The node checks that read compiled classes depend on compilation, so `polyCheckNode` compiles too.
 
-Each node's `check` (and so `build`) also depends on `detekt`, the validation tasks, `checkIntegrations` and the root `polyfrostWildcardImports`, `polyfrostSuppressionReasons` and `polyfrostForgePackages`. Spotless is not part of `check`.
+Each node's `check` (and so `build`) also depends on `detekt`, the validation tasks, `checkIntegrations` and the root `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostInlineStonecutter` and `polyfrostForgePackages`. Spotless is not part of `check`.
 
 ## Local versus CI
 
@@ -31,11 +31,12 @@ Two more things depend on the environment, and `-Ppolyfrost.allNodes` does not c
 | File | Written by | Content |
 |---|---|---|
 | `build/polyfrost/summary.txt` | `polyCheckReport` | One line per problem: `path:line: [tool:rule] message -> fix`, then a count. |
-| `build/polyfrost/problems/<scope>/<task>.json` | `editorconfigCheck`, the validation tasks, `changelogLint`, `changelogRequireEntry`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostUnusedImports`, `polyfrostForgePackages`, `checkIntegrations` | Problem lists the report reads. `<scope>` is `source`, a node name, or a subproject path with `:` written as `.` for the standalone quality plugin. |
+| `build/polyfrost/problems/<scope>/<task>.json` | `editorconfigCheck`, the validation tasks, `changelogLint`, `changelogRequireEntry`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostInlineStonecutter`, `polyfrostUnusedImports`, `polyfrostForgePackages`, `checkIntegrations` | Problem lists the report reads. `<scope>` is `source`, a node name, or a subproject path with `:` written as `.` for the standalone quality plugin. |
 | `build/polyfrost/sarif/<scope>/<task>.sarif` | Detekt | Findings the report reads. |
 | `build/polyfrost/problem-matcher.json` | `writeProblemMatcher` | GitHub problem matcher for javac, Error Prone and kotlinc output. |
 | `build/polyfrost/wildcard-imports.txt` | `polyfrostWildcardImports` | Findings. |
 | `build/polyfrost/suppression-reasons.txt` | `polyfrostSuppressionReasons` | Findings. |
+| `build/polyfrost/inline-stonecutter.txt` | `polyfrostInlineStonecutter` | Findings. |
 | `build/polyfrost/forge-packages.txt` | `polyfrostForgePackages` | Findings. |
 | `build/polyfrost/unused-imports.txt` | `polyfrostUnusedImports` | Findings. |
 | `versions/<node>/build/reports/polyfrost/validation/<task>.txt` | validation tasks | Findings. |
@@ -91,6 +92,7 @@ Imports:
 
 - `polyfrostWildcardImports` (rule `quality.wildcard-import`) is line-based. It also catches wildcard imports inside Stonecutter comments.
 - `polyfrostSuppressionReasons` (rule `quality.suppression-reason`) fails on every `@SuppressWarnings` and `@Suppress` (with any use-site target, such as `@file:Suppress`) without a comment on the line directly above it or on the annotation's own lines, such as at the end of its line. Doc comments, empty comments and Stonecutter comments do not count. It reads `src/`, code that Stonecutter has commented out for other versions, the project's `*.gradle.kts` files, `gradle/**/*.gradle.kts` and `buildSrc`. Before adding a comment, check whether the code can change so the suppression is not needed.
+- `polyfrostInlineStonecutter` (rule `quality.inline-stonecutter`) fails on every Stonecutter comment that shares a line with code, such as `foo(/*? if >= 1.21 {*/a/*?}*/)`, also in code that is commented out for other versions. Put a replacement on the line above instead, such as `//~ if >= 1.21 'b' -> 'a'`, or split the code into a condition over several lines.
 - `polyfrostUnusedImports` (rule `quality.unused-import`) intersects the per-node reports. It fails only on imports unused on every node that compiles the file. Javadoc and KDoc references count as uses. Kotlin ignores convention imports (`getValue`, `setValue`, `provideDelegate`, `invoke`, operators, `componentN`, `iterator`, `contains`, `compareTo` and similar) and handles `as` aliases. Imports are never deleted automatically.
 
 Forge packages:

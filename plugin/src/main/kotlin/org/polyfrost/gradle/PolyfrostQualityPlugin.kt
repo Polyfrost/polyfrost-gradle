@@ -69,6 +69,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
             val sources = project.fileTree("src") { include("**/*.java", "**/*.kt") }
             PolyCheck.check(project, QualityFeature.registerWildcardImports(project, sources), tier)
             PolyCheck.check(project, QualityFeature.registerSuppressionReasons(project, sources), tier)
+            if (controller != null) PolyCheck.check(project, QualityFeature.registerInlineStonecutter(project, sources), tier)
         }
         if (root) FormatFeature.configureEditorconfig(project)
     }

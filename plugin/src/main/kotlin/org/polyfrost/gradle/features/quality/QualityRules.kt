@@ -18,6 +18,7 @@ object QualityRules {
     const val UNUSED_IMPORT = "quality.unused-import"
     const val WILDCARD_IMPORT = "quality.wildcard-import"
     const val SUPPRESSION_REASON = "quality.suppression-reason"
+    const val INLINE_STONECUTTER = "quality.inline-stonecutter"
 
     const val RESOURCES = "/org/polyfrost/gradle/quality"
     private const val MIXIN_RULES = "$RESOURCES/mixin-lint-rules.json"
@@ -122,7 +123,7 @@ object QualityRules {
         ),
     )
 
-    private val imports = listOf(
+    private val sources = listOf(
         Rule(
             UNUSED_IMPORT,
             POLYFROST,
@@ -144,6 +145,13 @@ object QualityRules {
             "A suppression has no comment saying why.",
             "Change the code so the suppression is not needed, or put a short comment on the line above it or at the end of its line.",
         ),
+        Rule(
+            INLINE_STONECUTTER,
+            POLYFROST,
+            Severity.ERROR,
+            "A Stonecutter comment is in the middle of a line.",
+            "Put a replacement (//~) on the line above, or split the code into a condition over several lines.",
+        ),
     )
 
     val mixinLint: List<Rule> by lazy {
@@ -156,5 +164,5 @@ object QualityRules {
         }
     }
 
-    val all: List<Rule> by lazy { errorProne + mixinLint + compilers + detekt + imports }
+    val all: List<Rule> by lazy { errorProne + mixinLint + compilers + detekt + sources }
 }

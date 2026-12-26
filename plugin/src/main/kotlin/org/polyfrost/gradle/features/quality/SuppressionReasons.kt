@@ -45,7 +45,7 @@ object SuppressionReasons {
     }
 
     // shortcut: Java blocks nested three Stonecutter conditions deep may be cut short; split them up if one is missed
-    private fun enableStonecutterCode(source: String, language: SourceLanguage): String {
+    internal fun enableStonecutterCode(source: String, language: SourceLanguage): String {
         var text = source
         repeat(MAX_DEPTH) {
             val next = enableOnce(text, language)

@@ -28,6 +28,7 @@ import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.features.quality.DetektConfigTask
 import org.polyfrost.gradle.features.quality.ErrorProneSettings
+import org.polyfrost.gradle.features.quality.InlineStonecutterCheckTask
 import org.polyfrost.gradle.features.quality.QualityRules
 import org.polyfrost.gradle.features.quality.SuppressionReasonCheckTask
 import org.polyfrost.gradle.features.quality.UnusedImportCheckTask
@@ -59,6 +60,7 @@ object QualityFeature : Feature {
     const val UNUSED_IMPORTS = "polyfrostUnusedImports"
     const val WILDCARD_IMPORTS = "polyfrostWildcardImports"
     const val SUPPRESSION_REASONS = "polyfrostSuppressionReasons"
+    const val INLINE_STONECUTTER = "polyfrostInlineStonecutter"
     const val DETEKT_CONFIG = "polyfrostDetektConfig"
     const val DETEKT_OTHER_NODES_CONFIG = "polyfrostDetektOtherNodesConfig"
 
@@ -86,7 +88,7 @@ object QualityFeature : Feature {
         )
         configure(project, target) { detekt -> PolyCheck.check(project, detekt, CheckTier.NODE) }
         registerUnusedImportReport(project, ctx)
-        project.tasks.named("check") { dependsOn(":$WILDCARD_IMPORTS", ":$SUPPRESSION_REASONS") }
+        project.tasks.named("check") { dependsOn(":$WILDCARD_IMPORTS", ":$SUPPRESSION_REASONS", ":$INLINE_STONECUTTER") }
     }
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) {
@@ -97,6 +99,7 @@ object QualityFeature : Feature {
         val sources = project.fileTree("src") { include("**/*.java", "**/*.kt") }
         PolyCheck.check(project, registerWildcardImports(project, sources, warnOnly), CheckTier.SOURCE)
         PolyCheck.check(project, registerSuppressionReasons(project, sources, warnOnly), CheckTier.SOURCE)
+        PolyCheck.check(project, registerInlineStonecutter(project, sources, warnOnly), CheckTier.SOURCE)
 
         val unused = project.tasks.register(UNUSED_IMPORTS, UnusedImportCheckTask::class.java) {
             group = PolyCheck.GROUP
@@ -159,6 +162,20 @@ object QualityFeature : Feature {
         this.warnOnly.set(warnOnly)
         summary.set(project.layout.buildDirectory.file("polyfrost/suppression-reasons.txt"))
         problems.set(PolyCheck.problemsFile(project, SUPPRESSION_REASONS))
+    }
+
+    fun registerInlineStonecutter(
+        project: Project,
+        sources: Any,
+        warnOnly: Provider<Boolean> = warnOnly(project),
+    ): TaskProvider<InlineStonecutterCheckTask> = project.tasks.register(INLINE_STONECUTTER, InlineStonecutterCheckTask::class.java) {
+        group = PolyCheck.GROUP
+        description = "Fails on Stonecutter comments in the middle of a line."
+        this.sources.from(sources)
+        rootDir.set(project.rootDirectory)
+        this.warnOnly.set(warnOnly)
+        summary.set(project.layout.buildDirectory.file("polyfrost/inline-stonecutter.txt"))
+        problems.set(PolyCheck.problemsFile(project, INLINE_STONECUTTER))
     }
 
     fun warnOnly(project: Project): Provider<Boolean> =

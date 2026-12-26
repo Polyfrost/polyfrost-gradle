@@ -62,9 +62,8 @@ abstract class SourceCheckTask : DefaultTask() {
 abstract class SuppressionReasonCheckTask : SourceCheckTask() {
     override fun what(): String = "suppression(s) without a reason"
 
-    override fun scan(path: String, file: File): List<Problem> {
-        val language = if (file.extension == "java") SourceLanguage.JAVA else SourceLanguage.KOTLIN
-        return SuppressionReasons.find(file.readText(Charsets.UTF_8), language).map { suppression ->
+    override fun scan(path: String, file: File): List<Problem> =
+        SuppressionReasons.find(file.readText(Charsets.UTF_8), language(file)).map { suppression ->
             Problem(
                 path,
                 suppression.line,
@@ -75,8 +74,27 @@ abstract class SuppressionReasonCheckTask : SourceCheckTask() {
                 "Fix the code so the warning goes away, or add a short comment on the line above or at the end of the line.",
             )
         }
-    }
 }
+
+@CacheableTask
+abstract class InlineStonecutterCheckTask : SourceCheckTask() {
+    override fun what(): String = "Stonecutter comment(s) in the middle of a line"
+
+    override fun scan(path: String, file: File): List<Problem> =
+        InlineStonecutter.find(file.readText(Charsets.UTF_8), language(file)).map { comment ->
+            Problem(
+                path,
+                comment.line,
+                "polyfrost",
+                QualityRules.INLINE_STONECUTTER,
+                Severity.ERROR,
+                "${comment.text} is in the middle of a line.",
+                "Put a replacement such as //~ if >= 1.21 'a' -> 'b' on the line above, or split the code into a condition over several lines.",
+            )
+        }
+}
+
+private fun language(file: File): SourceLanguage = if (file.extension == "java") SourceLanguage.JAVA else SourceLanguage.KOTLIN
 
 internal fun DefaultTask.report(lines: List<String>, warnOnly: Boolean, what: String) {
     if (lines.isEmpty()) return
