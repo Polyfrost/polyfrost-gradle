@@ -108,6 +108,13 @@ object QualityRules {
             "Log through a logger instead, e.g. LoggerFactory.getLogger(\"<modid>\").info(...) or logger.error(\"...\", e).",
         ),
         Rule(
+            "ForbiddenMethodCall/jupiter",
+            DETEKT,
+            Severity.ERROR,
+            "Kotlin code calls the Java form of a JUnit assertion that also exists as a Kotlin function.",
+            "Import the function of the same name from org.junit.jupiter.api, e.g. assertThrows<IOException> { ... }.",
+        ),
+        Rule(
             "UnnecessaryFullyQualifiedName",
             DETEKT,
             Severity.ERROR,

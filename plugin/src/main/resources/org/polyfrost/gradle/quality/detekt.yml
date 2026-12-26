@@ -127,6 +127,29 @@ style:
         value: 'kotlin.printStackTrace'
       - reason: 'printStackTrace writes to stderr, outside the game log. Pass the exception to a logger instead, e.g. logger.error("...", e).'
         value: 'java.lang.Throwable.printStackTrace'
+  ForbiddenMethodCall/jupiter:
+    active: true
+    methods:
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertAll instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertAll'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertDoesNotThrow instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertDoesNotThrow'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertInstanceOf instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertInstanceOf'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertNotNull instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertNotNull'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertNull instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertNull'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertThrows instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertThrows'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertThrowsExactly instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertThrowsExactly'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertTimeout instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertTimeout'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.assertTimeoutPreemptively instead.'
+        value: 'org.junit.jupiter.api.Assertions.assertTimeoutPreemptively'
+      - reason: 'Use the Kotlin function org.junit.jupiter.api.fail instead.'
+        value: 'org.junit.jupiter.api.Assertions.fail'
   ForbiddenVoid:
     ignoreUsageInGenerics: true
   FunctionOnlyReturningConstant:
