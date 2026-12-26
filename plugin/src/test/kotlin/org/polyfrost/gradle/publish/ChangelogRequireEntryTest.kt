@@ -2,9 +2,9 @@ package org.polyfrost.gradle.publish
 
 import java.time.Duration
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNull
+import org.junit.jupiter.api.assertTimeoutPreemptively
 import org.polyfrost.gradle.features.publish.ChangelogRequireEntry
 
 class ChangelogRequireEntryTest {

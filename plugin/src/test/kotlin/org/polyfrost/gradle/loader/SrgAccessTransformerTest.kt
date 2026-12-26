@@ -1,9 +1,9 @@
 package org.polyfrost.gradle.loader
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNull
 import org.polyfrost.gradle.features.loader.MixinRefmaps
 import org.polyfrost.gradle.features.loader.SrgAccessTransformers
 import org.polyfrost.gradle.features.loader.SrgNames

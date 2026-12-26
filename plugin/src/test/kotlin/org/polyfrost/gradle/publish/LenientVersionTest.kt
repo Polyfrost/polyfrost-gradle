@@ -2,9 +2,9 @@ package org.polyfrost.gradle.publish
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNull
 import org.polyfrost.gradle.features.publish.LenientVersion
 
 class LenientVersionTest {

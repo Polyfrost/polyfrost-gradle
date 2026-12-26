@@ -2,9 +2,9 @@ package org.polyfrost.gradle.validation
 
 import java.math.BigDecimal
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.polyfrost.gradle.features.validation.DuplicateKey
 import org.polyfrost.gradle.features.validation.JsonSyntaxException
 import org.polyfrost.gradle.features.validation.StrictJson
@@ -36,7 +36,7 @@ class StrictJsonTest {
     @Test
     fun `comments parse only when allowed and keep line numbers`() {
         val text = listOf("// a", "{", "  /* b", "  c */ \"required\": true,", "  # d", "  \"package\": \"x\"", "}").joinToString("\n")
-        assertThrows(JsonSyntaxException::class.java) { StrictJson.parse(text) }
+        assertThrows<JsonSyntaxException> { StrictJson.parse(text) }
         val doc = StrictJson.parse(text, allowComments = true)
         assertEquals(true, (doc.value as Map<*, *>)["required"])
         assertEquals(4, doc.lineOf("required"))
@@ -45,17 +45,17 @@ class StrictJsonTest {
 
     @Test
     fun `rejects a trailing comma with its line`() {
-        val error = assertThrows(JsonSyntaxException::class.java) { StrictJson.parse(Fixtures.text("json/trailing-comma.json")) }
+        val error = assertThrows<JsonSyntaxException> { StrictJson.parse(Fixtures.text("json/trailing-comma.json")) }
         assertEquals(4, error.line)
     }
 
     @Test
     fun `rejects unquoted keys and trailing garbage`() {
-        assertEquals(3, assertThrows(JsonSyntaxException::class.java) { StrictJson.parse(Fixtures.text("json/unquoted-key.mcmeta")) }.line)
-        assertThrows(JsonSyntaxException::class.java) { StrictJson.parse("{a: 1}") }
-        assertThrows(JsonSyntaxException::class.java) { StrictJson.parse("{} {}") }
-        assertThrows(JsonSyntaxException::class.java) { StrictJson.parse("[01]") }
-        assertThrows(JsonSyntaxException::class.java) { StrictJson.parse("\"tab\there\"") }
-        assertThrows(JsonSyntaxException::class.java) { StrictJson.parse("") }
+        assertEquals(3, assertThrows<JsonSyntaxException> { StrictJson.parse(Fixtures.text("json/unquoted-key.mcmeta")) }.line)
+        assertThrows<JsonSyntaxException> { StrictJson.parse("{a: 1}") }
+        assertThrows<JsonSyntaxException> { StrictJson.parse("{} {}") }
+        assertThrows<JsonSyntaxException> { StrictJson.parse("[01]") }
+        assertThrows<JsonSyntaxException> { StrictJson.parse("\"tab\there\"") }
+        assertThrows<JsonSyntaxException> { StrictJson.parse("") }
     }
 }

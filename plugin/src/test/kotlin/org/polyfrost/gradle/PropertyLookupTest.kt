@@ -1,8 +1,8 @@
 package org.polyfrost.gradle
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNull
 
 class PropertyLookupTest {
     private val catalog = Catalog.parse(
