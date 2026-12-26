@@ -27,6 +27,7 @@ import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
 import org.polyfrost.gradle.features.quality.DetektConfigTask
+import org.polyfrost.gradle.features.quality.DetektWorker
 import org.polyfrost.gradle.features.quality.ErrorProneSettings
 import org.polyfrost.gradle.features.quality.QualityRules
 import org.polyfrost.gradle.features.quality.SuppressionReasonCheckTask
@@ -252,6 +253,8 @@ object QualityFeature : Feature {
         project.pluginManager.withPlugin(COMPOSE_COMPILER) {
             project.dependencies.add("detektPlugins", "io.nlopez.compose.rules:detekt:${target.prop("deps.compose_rules")}")
         }
+
+        DetektWorker.configure(project)
 
         val typeResolved = project.tasks.withType(Detekt::class.java)
             .matching { it.name != DETEKT_TASK && !it.name.endsWith("SourceSet") && !it.name.endsWith(SMOKE_DETEKT_SUFFIX) }
