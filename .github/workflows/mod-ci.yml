@@ -8,11 +8,6 @@ on:
         type: boolean
         required: false
         default: false
-      upload-sarif:
-        description: Upload the polyCheck SARIF report to GitHub code scanning.
-        type: boolean
-        required: false
-        default: true
       beta:
         description: Build beta jars for testers. They get a -beta version and can never be released.
         type: boolean
@@ -107,7 +102,6 @@ jobs:
         node: ${{ fromJSON(needs.versions.outputs.nodes) }}
     env:
       NODE: ${{ matrix.node }}
-      POLYFROST_SARIF_CATEGORY: polyfrost-${{ matrix.node }}
       SMOKE: ${{ inputs.smoke-test && (endsWith(matrix.node, '-fabric') || endsWith(matrix.node, '-ornithe') || endsWith(matrix.node, '-forge')) }}
     steps:
       - uses: actions/checkout@v7
@@ -187,22 +181,12 @@ jobs:
             versions/${{ matrix.node }}/build/polyfrost/prodSmokeTest/run/crash-reports/
           if-no-files-found: ignore
 
-      - name: Upload SARIF
-        if: always() && inputs.upload-sarif && hashFiles('build/polyfrost/polyfrost.sarif') != ''
-        continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: build/polyfrost/polyfrost.sarif
-          category: polyfrost-${{ matrix.node }}
-
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: polyfrost-report-${{ matrix.node }}
-          path: |
-            build/polyfrost/summary.txt
-            build/polyfrost/polyfrost.sarif
+          path: build/polyfrost/summary.txt
           if-no-files-found: ignore
 
   bundle:
@@ -230,8 +214,6 @@ jobs:
     needs: versions
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      POLYFROST_SARIF_CATEGORY: polyfrost-source
     steps:
       - uses: actions/checkout@v7
         with:
@@ -281,14 +263,6 @@ jobs:
           export PULL_REQUEST_DESCRIPTION
           ./gradlew --continue polyCheckSource
 
-      - name: Upload SARIF
-        if: always() && inputs.upload-sarif && hashFiles('build/polyfrost/polyfrost.sarif') != ''
-        continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: build/polyfrost/polyfrost.sarif
-          category: polyfrost-source
-
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v7
@@ -296,7 +270,6 @@ jobs:
           name: polyfrost-report-source
           path: |
             build/polyfrost/summary.txt
-            build/polyfrost/polyfrost.sarif
             build/polyfrost/wildcard-imports.txt
             build/polyfrost/unused-imports.txt
           if-no-files-found: ignore
