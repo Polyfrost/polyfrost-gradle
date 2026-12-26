@@ -30,7 +30,14 @@ object IntegrationSetup {
 
     fun configure(project: Project, ext: PolyfrostExtension, ctx: ModContext) {
         val resolved = project.provider {
-            Integrations.resolve(ext.integrations.get(), ctx.mcVersion, ctx.loader.id, ext.integrationGroups.get(), { ctx.defaultGroup }) { ctx.prop(it) }
+            Integrations.resolve(
+                ext.integrations.get(),
+                ctx.mcVersion,
+                ctx.loader.id,
+                ext.integrationGroups.get(),
+                ext.integrationSlugs.get(),
+                { ctx.defaultGroup },
+            ) { ctx.prop(it) }
         }
         val platform = LoaderPlatforms.of(ctx)
         addLater(project, platform.compileOnlyModsConfiguration) { resolved.get().map { project.dependencies.create(it.api) } }

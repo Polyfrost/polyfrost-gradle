@@ -2,6 +2,7 @@ package org.polyfrost.gradle.features.api
 
 import org.gradle.api.GradleException
 import org.polyfrost.gradle.ModContext
+import org.polyfrost.gradle.features.publish.ReleaseNames
 
 data class IntegrationDependencies(
     val modId: String,
@@ -16,6 +17,7 @@ object Integrations {
         mcVersion: String,
         loader: String,
         groups: Map<String, String> = emptyMap(),
+        slugs: Map<String, String> = emptyMap(),
         defaultGroup: () -> String = { ModContext.DEFAULT_GROUP },
         version: (String) -> String?,
     ): List<IntegrationDependencies> {
@@ -24,12 +26,18 @@ object Integrations {
         if (missing.isNotEmpty()) throw GradleException(missingMessage(missing, mcVersion))
         return integrations.map { (modId, optional) ->
             val v = versions.getValue(modId)
+            val slug = slugs[modId] ?: modId
             val group = groups[modId]?.trim()?.takeIf(String::isNotEmpty) ?: defaultGroup()
             IntegrationDependencies(
                 modId,
                 optional,
                 "$group:${ApiCoordinates.apiArtifactId(modId, mcVersion, loader)}:$v",
-                "$group:${ApiCoordinates.modArtifactId(modId, mcVersion, loader)}:$v",
+                if (slug.isEmpty()) {
+                    "$group:${ApiCoordinates.modArtifactId(modId, mcVersion, loader)}:$v"
+                } else {
+                    val names = mapOf("version" to v, "mc" to mcVersion, "loaderId" to loader)
+                    "maven.modrinth:$slug:${ReleaseNames.render(ReleaseNames.DEFAULT_VERSION, names, "versionNumber")}"
+                },
             )
         }
     }
