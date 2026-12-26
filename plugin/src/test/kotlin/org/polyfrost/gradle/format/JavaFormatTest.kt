@@ -46,6 +46,49 @@ class JavaFormatTest {
     }
 
     @Test
+    fun `eclipse puts annotations on lines of their own and removes blank lines at the edges of bodies`() {
+        val before = """
+            @Mixin(A.class) abstract class AMixin {
+
+                @Shadow @Final private int a;
+
+
+                @Unique public @Nullable String b(@Local(ordinal = 1) int c) {
+
+                    if (c == 1) {
+
+                        return null;
+
+                    }
+
+
+                    return "";
+
+                }
+
+            }
+        """.trimIndent()
+        val after = """
+            @Mixin(A.class)
+            abstract class AMixin {
+                @Shadow
+                @Final
+                private int a;
+
+                @Unique
+                public @Nullable String b(@Local(ordinal = 1) int c) {
+                    if (c == 1) {
+                        return null;
+                    }
+
+                    return "";
+                }
+            }
+        """.trimIndent()
+        assertEquals(after, format(before).trimEnd())
+    }
+
+    @Test
     fun `eclipse keeps a class header split by a line scoped condition on its lines`() {
         val header = listOf(
             "public class A",

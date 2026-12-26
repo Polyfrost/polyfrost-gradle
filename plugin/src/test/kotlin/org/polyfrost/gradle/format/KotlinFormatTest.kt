@@ -82,6 +82,50 @@ class KotlinFormatTest {
     }
 
     @Test
+    fun `extra blank lines and blank lines at the edges of bodies are removed`() {
+        val before = """
+            package a
+
+
+            class A {
+
+                val a = 1
+
+
+                fun b(): Int {
+
+                    if (a == 1) {
+
+                        return 2
+
+                    }
+
+
+                    return a
+
+                }
+
+            }
+        """.trimIndent() + "\n"
+        val after = """
+            package a
+
+            class A {
+                val a = 1
+
+                fun b(): Int {
+                    if (a == 1) {
+                        return 2
+                    }
+
+                    return a
+                }
+            }
+        """.trimIndent() + "\n"
+        assertEquals(after, format(before))
+    }
+
+    @Test
     fun `disabled code whose first line alone sits too deep keeps the rest of its lines`() {
         val expected = """
             object A {

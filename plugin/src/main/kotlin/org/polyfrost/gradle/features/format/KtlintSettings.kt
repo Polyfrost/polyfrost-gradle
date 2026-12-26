@@ -56,12 +56,15 @@ object KtlintSettings {
         "colon-spacing",
     )
 
+    // on by default only in ktlint's own code style
+    private val enabledRules = listOf("no-empty-first-line-in-class-body", "no-empty-first-line-in-method-block")
+
     val overrides: Map<String, String> = linkedMapOf(
         "ktlint_code_style" to "intellij_idea",
         "indent_style" to "space",
         "indent_size" to "4",
         "max_line_length" to "off",
-    ) + disabledRules.associate { "ktlint_standard_$it" to "disabled" }
+    ) + disabledRules.associate { "ktlint_standard_$it" to "disabled" } + enabledRules.associate { "ktlint_standard_$it" to "enabled" }
 
     val importRules: List<String> = listOf("import-ordering", "no-unused-imports")
 

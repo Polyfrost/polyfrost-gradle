@@ -40,6 +40,13 @@ object JavaFormat {
         "never_indent_block_comments_on_first_column" to "true",
         "indent_empty_lines" to "false",
         "number_of_empty_lines_to_preserve" to "1",
+        // -1 removes the lines there, 0 would keep up to number_of_empty_lines_to_preserve
+        "blank_lines_before_first_class_body_declaration" to "-1",
+        "blank_lines_after_last_class_body_declaration" to "-1",
+        "number_of_blank_lines_at_beginning_of_method_body" to "-1",
+        "number_of_blank_lines_at_end_of_method_body" to "-1",
+        "number_of_blank_lines_at_beginning_of_code_block" to "-1",
+        "number_of_blank_lines_at_end_of_code_block" to "-1",
         "keep_simple_if_on_one_line" to "true",
         "keep_then_statement_on_same_line" to "true",
         "keep_simple_for_body_on_same_line" to "true",
