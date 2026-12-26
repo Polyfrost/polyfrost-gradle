@@ -132,6 +132,10 @@ object StonecutterIndent {
             for (range in comments.values) for (i in lineOf(range.first) + 1..lineOf(range.last)) inComment[i] = true
         }
 
+        val size: Int get() = lines.size
+
+        fun line(i: Int): String = lines[i]
+
         fun continues(i: Int): Boolean = inComment[i]
 
         fun startsComment(i: Int): Boolean = !inComment[i] && firstColumn(i) in comments

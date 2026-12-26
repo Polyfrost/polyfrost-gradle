@@ -8,9 +8,12 @@ object SourceLexer {
     private val javaIdentifier = Regex("""[\p{L}_$][\p{L}\p{N}_$]*""")
     private val kotlinIdentifier = Regex("""[\p{L}_][\p{L}\p{N}_]*""")
 
-    fun lex(source: String, language: SourceLanguage): LexedSource = when (language) {
+    /**
+     * Blanks comments, and strings in Java. Strings in Kotlin stay by default, since a template can use an import.
+     */
+    fun lex(source: String, language: SourceLanguage, keepStrings: Boolean = true): LexedSource = when (language) {
         SourceLanguage.JAVA -> JavaLexer(source).run()
-        SourceLanguage.KOTLIN -> KotlinLexer(source).run()
+        SourceLanguage.KOTLIN -> KotlinLexer(source, keepStrings).run()
     }
 
     fun identifiers(text: String, language: SourceLanguage): Sequence<String> =
@@ -115,46 +118,48 @@ object SourceLexer {
         }
     }
 
-    private class KotlinLexer(source: String) : Lexer(source, SourceLanguage.KOTLIN) {
+    private class KotlinLexer(source: String, private val keepStrings: Boolean) : Lexer(source, SourceLanguage.KOTLIN) {
         override fun step() = code()
+
+        private fun text(count: Int = 1) = if (keepStrings) keep(count) else blank(count)
 
         private fun code(): Unit = when {
             at("//") -> lineComment()
             at("/*") -> blockComment(nested = true)
             at("\"\"\"") -> string(raw = true)
             source[pos] == '"' -> string(raw = false)
-            source[pos] == '\'' -> quoted('\'', keepContent = true)
+            source[pos] == '\'' -> quoted('\'', keepContent = keepStrings)
             else -> keep()
         }
 
         private fun string(raw: Boolean) {
-            keep(if (raw) 3 else 1)
+            text(if (raw) 3 else 1)
             while (pos < source.length) {
                 when {
                     raw && at("\"\"\"") -> {
-                        keep(3)
-                        while (pos < source.length && source[pos] == '"') keep()
+                        text(3)
+                        while (pos < source.length && source[pos] == '"') text()
                         return
                     }
                     !raw && source[pos] == '"' -> {
-                        keep()
+                        text()
                         return
                     }
-                    !raw && source[pos] == '\\' -> keep(2)
+                    !raw && source[pos] == '\\' -> text(2)
                     !raw && source[pos] == '\n' -> return
                     at("\${") -> template()
-                    else -> keep()
+                    else -> text()
                 }
             }
         }
 
         private fun template() {
-            keep(2)
+            text(2)
             var depth = 0
             while (pos < source.length) {
                 val c = source[pos]
                 if (c == '}' && depth == 0) {
-                    keep()
+                    text()
                     return
                 }
                 if (c == '{') depth++
