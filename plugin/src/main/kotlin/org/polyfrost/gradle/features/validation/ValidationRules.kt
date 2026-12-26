@@ -25,7 +25,7 @@ object ValidationRules {
         "validation.mixin-config-required",
         TOOL,
         Severity.ERROR,
-        "Every mixin config must set \"required\": true, so a mixin that fails to apply stops dev runs and tests. The released jar has it turned off.",
+        "Mixin configs must set \"required\": true.",
         "Set \"required\": true in the mixin config.",
     )
 
@@ -33,7 +33,7 @@ object ValidationRules {
         "validation.mixin-default-require",
         TOOL,
         Severity.ERROR,
-        "Every mixin config must set \"injectors\": { \"defaultRequire\": 1 }, so an injector that matches nothing stops dev runs and tests. The released jar has it turned off.",
+        "Mixin configs must set \"injectors\": { \"defaultRequire\": 1 }.",
         "Add \"injectors\": { \"defaultRequire\": 1 } to the mixin config.",
     )
 
@@ -41,7 +41,7 @@ object ValidationRules {
         "validation.mixin-compatibility-level",
         TOOL,
         Severity.ERROR,
-        "A mixin config's compatibilityLevel must match the Java version this Minecraft version compiles for.",
+        "compatibilityLevel must match this Minecraft version's Java version.",
         "Set \"compatibilityLevel\": \"\${java}\"; polyfrost-gradle expands it to JAVA_<n> for each Minecraft version.",
     )
 
@@ -57,7 +57,7 @@ object ValidationRules {
         "validation.mixin-unlisted",
         TOOL,
         Severity.ERROR,
-        "A class annotated with @Mixin is not listed in any mixin config that fabric.mod.json loads, so it never applies.",
+        "A @Mixin class is not listed in any loaded mixin config, so it never applies.",
         "Move the class into the package of a mixin config that fabric.mod.json loads, or name that config with @MixinEnvironment, so Fletching Table registers it.",
     )
 
@@ -65,7 +65,7 @@ object ValidationRules {
         "validation.mixin-listed",
         TOOL,
         Severity.ERROR,
-        "A mixin config in src/main/resources lists classes, but Fletching Table registers every @Mixin class compiled for each node.",
+        "Mixin configs in src/main/resources must not list classes.",
         "Empty the \"mixins\", \"client\" and \"server\" arrays, delete stub classes and versioned entries that only served the list, and use @MixinEnvironment or @MixinIgnore where the package alone does not pick the right config.",
     )
 
@@ -73,7 +73,7 @@ object ValidationRules {
         "validation.mixin-initialiser",
         TOOL,
         Severity.ERROR,
-        "Mixin does not copy a field initialiser of a mixin into the target class. Mixin finds initialisers by line number, and javac gives the constructor's return the first line of the last initialiser when that initialiser calls a method on a later line.",
+        "Mixin does not copy a field initialiser of a mixin into the target class.",
         "Assign the field in an @Inject at the TAIL of <init>, or declare last an initialised field whose initialiser calls no method on a later line than its first.",
     )
 
@@ -81,7 +81,7 @@ object ValidationRules {
         "validation.mixin-missing-class",
         TOOL,
         Severity.ERROR,
-        "A mixin config lists a class that is not compiled for this Minecraft version, so Mixin fails to load it.",
+        "A mixin config lists a class that is not compiled for this Minecraft version.",
         "Remove the entry, fix its name, or move it to a config that is only loaded on the versions where the class exists.",
     )
 
@@ -89,7 +89,7 @@ object ValidationRules {
         "validation.access-widener",
         "loom",
         Severity.ERROR,
-        "Loom's validateAccessWidener checks every class tweaker or access widener entry against this version's Minecraft jar.",
+        "An access widener or class tweaker entry does not match this version's Minecraft jar.",
         "Fix or remove the entry that Loom reports, or wrap it in a Stonecutter condition for the versions where the target exists.",
     )
 
@@ -105,7 +105,7 @@ object ValidationRules {
         "validation.mod-json-kotlin",
         TOOL,
         Severity.ERROR,
-        "A Kotlin mod on Fabric or Ornithe needs the Kotlin libraries from Fabric Language Kotlin at runtime, but fabric.mod.json depends on neither it nor OneConfig, which brings it.",
+        "fabric.mod.json depends on neither Fabric Language Kotlin nor OneConfig.",
         "Add \"fabric-language-kotlin\": \"*\" to \"depends\", or depend on OneConfig.",
     )
 
@@ -113,7 +113,7 @@ object ValidationRules {
         "validation.mod-json-entrypoint",
         TOOL,
         Severity.ERROR,
-        "An entrypoint in fabric.mod.json names a class that is not compiled for this Minecraft version, so Fabric Loader crashes on start.",
+        "An entrypoint names a class that is not compiled for this Minecraft version.",
         "Fix the class name in \"entrypoints\", or make sure the class compiles on this version.",
     )
 
@@ -137,7 +137,7 @@ object ValidationRules {
         "validation.mod-json-advertised-version",
         TOOL,
         Severity.ERROR,
-        "mod.mc_releases lists a Minecraft version that depends.minecraft in fabric.mod.json refuses, so players would download a jar that doesn't start.",
+        "mod.mc_releases lists a Minecraft version that fabric.mod.json refuses.",
         "Drop the version from mod.mc_releases, or widen mod.mc_compat if the jar really runs there.",
     )
 
@@ -153,7 +153,7 @@ object ValidationRules {
         "validation.lang-missing-key",
         TOOL,
         Severity.ERROR,
-        "Code uses a translation key with this mod's prefix that en_us.json does not define, so players see the raw key.",
+        "A translation key used in code is missing from en_us.json.",
         "Add the key with its English text to assets/<modid>/lang/en_us.json.",
     )
 
@@ -169,7 +169,7 @@ object ValidationRules {
         "validation.lang-duplicate-key",
         TOOL,
         Severity.ERROR,
-        "A lang file defines the same key twice; Minecraft silently keeps only the last value.",
+        "A lang file defines the same key twice.",
         "Delete one of the two entries and keep the text you want.",
     )
 
@@ -177,7 +177,7 @@ object ValidationRules {
         "validation.lang-unknown-locale-key",
         TOOL,
         Severity.WARNING,
-        "A non-English lang file defines a key that en_us.json does not have, so the translation is dead or the English text is missing.",
+        "A locale defines a key that en_us.json does not have.",
         "Add the key to en_us.json, or remove it from this locale.",
     )
 
@@ -185,7 +185,7 @@ object ValidationRules {
         "validation.json-syntax",
         TOOL,
         Severity.ERROR,
-        "A .json or .mcmeta resource does not parse as strict JSON, so Minecraft or Fabric Loader fails to load it. Mixin configs may also have // and /* */ comments, which Mixin accepts.",
+        "A .json or .mcmeta file is not strict JSON.",
         "Fix the syntax at the reported line: no trailing commas, double-quoted keys and strings, and comments only in mixin configs.",
     )
 
@@ -193,7 +193,7 @@ object ValidationRules {
         "validation.mod-entry",
         TOOL,
         Severity.ERROR,
-        "A NeoForge or Forge node needs a class annotated @Mod(\"<mod id>\"), because that loader has no fabric.mod.json entrypoints.",
+        "A NeoForge or Forge node has no class annotated @Mod(\"<mod id>\").",
         "Add a class annotated @Mod(\"<mod id>\") for that loader, in a Stonecutter block such as //? if forgelike { ... //?}.",
     )
 

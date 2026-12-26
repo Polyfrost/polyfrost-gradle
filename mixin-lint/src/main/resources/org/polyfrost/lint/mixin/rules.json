@@ -20,7 +20,7 @@
   {
     "id": "CancellableInject",
     "severity": "ERROR",
-    "summary": "Cancelling an injection skips every later injection in the method. An error when it cancels at HEAD on every call, a warning when it cancels further down. A cancel at HEAD in some cases is fine. Covers cancellable = true and @Cancellable.",
+    "summary": "Cancelling an injection skips every later injection in the method.",
     "fix": "To skip or change a call or a result, use @WrapOperation, @WrapWithCondition or @ModifyReturnValue. On a hot path, name the wrap handler <modid>$inline$<name> so Polydium's OperationInliner removes the Operation allocation. If the rest of the method must not run, add @AllowInjector.CancellableInject(reason = ...)."
   },
   {
@@ -32,67 +32,67 @@
   {
     "id": "MixinMemberPrefix",
     "severity": "ERROR",
-    "summary": "Fields and methods a mixin adds need @Unique and a <modid>$ prefix. Injector handlers and methods that implement an interface the mixin adds need the prefix only. Accessors and invokers without the prefix are a warning. Runs only when -XepOpt:Polyfrost:ModId is set.",
+    "summary": "Fields and methods a mixin adds need @Unique and a <modid>$ prefix.",
     "fix": "Add @Unique where it is missing and rename the member to <modid>$name. For accessors and invokers, rename them and name the target in the annotation, e.g. @Accessor(\"fieldName\")."
   },
   {
     "id": "OriginalCall",
     "severity": "ERROR",
-    "summary": "@WrapOperation handlers must call original.call(...) on at least one path, @WrapMethod handlers on every path, and both at most once on each path. A @WrapMethod that skips it also skips every other mod's injection into the method. A call inside a loop is a warning.",
+    "summary": "A wrap handler must call original.call(...), and at most once on each path.",
     "fix": "To skip a method in some cases, use @Inject(at = @At(\"HEAD\"), cancellable = true, order = 1100). Otherwise call original.call(...) once, store the result in a local and reuse it. Calls in separate if/else or switch branches are fine. If the second run is on purpose, such as an extra draw pass, keep both calls with @AllowInjector.OriginalCall(reason = ...) instead of calling the method directly, which goes around other mods' wrappers. To skip a void call on purpose, use @WrapWithCondition."
   },
   {
     "id": "NamedLocalOnObfuscated",
     "severity": "ERROR",
-    "summary": "@Local(name = ...) and @ModifyVariable(name = ...) work in a dev run but silently fail in production on obfuscated Minecraft versions (below 26.1). Runs only when -XepOpt:Polyfrost:McVersion is set.",
+    "summary": "Locals selected by name are not found in production on obfuscated Minecraft versions (below 26.1).",
     "fix": "Use ordinal = <n> (the n-th local of that type) instead, or argsOnly = true for a method parameter."
   },
   {
     "id": "MixinOverride",
     "severity": "WARNING",
-    "summary": "A mixin method that overrides a superclass method adds a new override to the target, and two mods that do the same clash.",
+    "summary": "Overriding a superclass method from a mixin clashes with other mods that do the same.",
     "fix": "Mix into the parent class's method instead and check `this instanceof Target` there."
   },
   {
     "id": "VanillaAccessor",
     "severity": "ERROR",
-    "summary": "@Accessor and @Invoker on Minecraft classes (net.minecraft, com.mojang) take a mixin where the class tweaker can open up the member directly.",
+    "summary": "@Accessor and @Invoker on Minecraft classes are not needed, because the class tweaker can open up the member.",
     "fix": "Check for a public getter first. Otherwise add an accessible entry (plus mutable to assign a final field) to <modid>.ct and use the member directly. Keep accessors for classes outside Minecraft. An accessible private method also becomes final, so keep the invoker (with @AllowInjector.VanillaAccessor) when a subclass declares the same method."
   },
   {
     "id": "DuckInterface",
     "severity": "ERROR",
-    "summary": "A mixin on a Minecraft class adds an interface the class does not have at compile time, so callers have to cast to reach it. Skipped on NeoForge and Forge, which have no class tweaker interface injection.",
+    "summary": "A mixin adds an interface to a Minecraft class without declaring it in the class tweaker.",
     "fix": "Add `inject-interface <target> <interface>` (internal names) to the class tweaker. The mixin keeps implementing the interface, so give each interface method a default body (for example one that throws) and the casts go away."
   },
   {
     "id": "InlineWrap",
     "severity": "ERROR",
-    "summary": "A handler named <modid>$inline$<name> must be one Polydium's OperationInliner can inline: one Operation parameter, one original.call(...) outside any loop, and no other use of original.",
+    "summary": "A <modid>$inline$<name> handler cannot be inlined by Polydium's OperationInliner.",
     "fix": "Work out the arguments first and call original.call(...) once, or drop $inline$ from the name."
   },
   {
     "id": "LocalArgument",
     "severity": "WARNING",
-    "summary": "@Local for a parameter of the enclosing method costs an allocation on @WrapOperation, which can take that parameter directly. Caught for argsOnly = true, and for ordinal, index or a type that matches the target method's parameters.",
+    "summary": "@Local is not needed for a parameter of the enclosing method.",
     "fix": "Drop @Local and append the enclosing method's parameters, up to the one you need, at the end of the handler."
   },
   {
     "id": "AllowInjectorReason",
     "severity": "ERROR",
-    "summary": "@AllowInjector.<Check> needs a reason of at most 100 characters, and allocation is no reason for @AllowInjector.CancellableInject. Each @AllowInjector.<Check> turns off only that check on the element it marks; @SuppressWarnings does not.",
+    "summary": "@AllowInjector.<Check> needs a short, valid reason.",
     "fix": "Name the one fact that rules out the safer option, e.g. @AllowInjector.Redirect(reason = \"Other mods must not see this call\")."
   },
   {
     "id": "PreferKotlin",
     "severity": "ERROR",
-    "summary": "Java is only for mixins, mixin config plugins and other classes that extend Mixin's own types. Generated classes and packages listed with lint.javaPackages are exempt.",
+    "summary": "Java is only for mixins and classes that extend Mixin's own types.",
     "fix": "Convert the class to Kotlin. If it really has to be Java, add @SuppressWarnings(\"PreferKotlin\") with a comment that says why, or list a whole package with lint.javaPackages(...)."
   },
   {
     "id": "KotlinObjectAccess",
     "severity": "ERROR",
-    "summary": "Java code goes through INSTANCE or Companion to reach a function or property of a Kotlin object that is static already, or that belongs to this build and could be.",
+    "summary": "Java goes through INSTANCE or Companion for a member that is or could be static.",
     "fix": "Call the static member on the class. If there is none yet, add @JvmStatic to it in Kotlin, or make a property a const val or give it @JvmField."
   }
 ]

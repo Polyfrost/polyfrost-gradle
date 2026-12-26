@@ -19,8 +19,7 @@ object ApiRules {
             ENTRYPOINT,
             TOOL,
             Severity.ERROR,
-            "A mod with polyfrost { api() } calls the mods that integrate with it through the Fabric entrypoint \"<modid>:integration\", " +
-                "where <modid> is the provider. Only the provider loads that class, so it runs only when both mods are installed.",
+            "Integrations are called through the \"<modid>:integration\" entrypoint, where <modid> is the provider.",
             "In the integrating mod's fabric.mod.json add \"entrypoints\": { \"<modid>:integration\": [\"your.pkg.YourIntegration\"] }, " +
                 "and keep every reference to the provider's API inside that class. The provider reads it with " +
                 "FabricLoader.getInstance().getEntrypointContainers(\"<modid>:integration\", <ApiType>.class).",
@@ -29,7 +28,7 @@ object ApiRules {
             ABI_CHANGED,
             "kotlin-abi",
             Severity.ERROR,
-            "The public API in src/api no longer matches abi/<node>.api, so mods built against the old API can crash.",
+            "The public API in src/api no longer matches abi/<node>.api.",
             "If the change is intended, run ./gradlew :<node>:updateKotlinAbi and commit abi/<node>.api. " +
                 "Otherwise restore the old signatures, or add new overloads instead of changing existing ones.",
         ),
@@ -37,7 +36,7 @@ object ApiRules {
             ABI_NEEDS_KOTLIN,
             TOOL,
             Severity.WARNING,
-            "API binary compatibility is checked by the Kotlin Gradle plugin, so a mod without kotlin(\"jvm\") gets no ABI check.",
+            "Without kotlin(\"jvm\"), API binary compatibility is not checked.",
             "Add kotlin(\"jvm\") to the plugins {} block of build.gradle.kts.",
         ),
         Rule(
@@ -58,7 +57,7 @@ object ApiRules {
             LATE_API,
             TOOL,
             Severity.ERROR,
-            "api() has to run while build.gradle.kts is evaluated, because Loom sets up its remap configurations right after.",
+            "api() must run while build.gradle.kts is evaluated.",
             "Call api() directly inside polyfrost { } in build.gradle.kts, not in afterEvaluate or a task.",
         ),
         Rule(

@@ -52,7 +52,7 @@ object CoreFeature : Feature {
             "core.pinned-loom",
             "polyfrost",
             Severity.ERROR,
-            "loomx.loom_version has no effect, because polyfrost-gradle ships its own Fabric Loom.",
+            "loomx.loom_version has no effect.",
             "Remove loomx.loom_version and update the polyfrost-gradle version to change Loom.",
         ),
         Rule(
@@ -66,7 +66,7 @@ object CoreFeature : Feature {
             "core.node-name",
             "polyfrost",
             Severity.ERROR,
-            "Every Stonecutter node is named <minecraft version>-<loader>, and the loader comes from that suffix.",
+            "Stonecutter nodes must be named <minecraft version>-<loader>.",
             "Rename the node, e.g. 1.21.11-fabric or 1.8.9-ornithe, in polyfrost { versions(...) } and stonecutter active.",
         ),
         Rule(
@@ -80,23 +80,21 @@ object CoreFeature : Feature {
             ForgeLike.AT_RULE,
             "polyfrost",
             Severity.WARNING,
-            "NeoForge and Forge read access transformers, so <modid>.ct is converted; interface injection has no access transformer form.",
+            "Interface injection does not work on NeoForge and Forge.",
             "Replace inject-interface entries with a mixin that implements the interface, or keep them out of NeoForge and Forge nodes.",
         ),
         Rule(
             DaemonArgs.RULE,
             "polyfrost",
             Severity.WARNING,
-            "The Gradle daemon should run with G1's idle full GC, so it hands memory back after a build, and with the javac " +
-                "exports Error Prone needs, so Java compiles run in the daemon instead of one forked javac per node.",
+            "org.gradle.jvmargs is missing recommended options.",
             "Set org.gradle.jvmargs in gradle.properties to the line the warning prints, then run ./gradlew --stop once.",
         ),
         Rule(
             ForgePackages.RULE,
             "polyfrost",
             Severity.ERROR,
-            "replacements { forgePackages() } is on by default. On Forge nodes it rewrites net.neoforged names into net.minecraftforge " +
-                "ones, and back when you switch away, so the shared sources must only hold the NeoForge names.",
+            "Shared sources must use the NeoForge names.",
             "Write the NeoForge name, e.g. net.neoforged.fml.common.Mod for net.minecraftforge.fml.common.Mod, " +
                 "or set replacements { forgePackages(false) } in stonecutter.gradle.kts.",
         ),
@@ -104,7 +102,7 @@ object CoreFeature : Feature {
             ModsToml.RULE,
             "polyfrost",
             Severity.ERROR,
-            "NeoForge and Forge nodes get META-INF/neoforge.mods.toml or META-INF/mods.toml written from fabric.mod.json.",
+            "fabric.mod.json cannot be converted for NeoForge or Forge.",
             "Give fabric.mod.json an id, version and license, and write depends versions as Fabric ranges such as \">=1.2.0\".",
         ),
     )
