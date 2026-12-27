@@ -20,6 +20,7 @@ import org.polyfrost.gradle.features.format.EditorconfigCheckTask
 import org.polyfrost.gradle.features.format.Gitattributes
 import org.polyfrost.gradle.features.format.JavaFormat
 import org.polyfrost.gradle.features.format.KtlintSettings
+import org.polyfrost.gradle.features.format.OperatorBreaks
 import org.polyfrost.gradle.features.format.StonecutterIndent
 import org.polyfrost.gradle.features.format.SyncEditorconfigTask
 import org.polyfrost.gradle.features.format.SyncGitattributesTask
@@ -106,7 +107,9 @@ object FormatFeature : Feature {
         toggleOffOn()
         custom("argumentLines", ArgumentLines.Step(SourceLanguage.KOTLIN))
         custom("conditionEdges", ConditionEdges.Step(SourceLanguage.KOTLIN))
+        custom("operatorBreaksProtect", OperatorBreaks.Protect())
         ktlint(KtlintSettings.VERSION).editorConfigOverride(settings)
+        custom("operatorBreaksRestore", OperatorBreaks.Restore())
         custom("annotationLines", AnnotationLines.Step())
         custom("conditionEdgesAfterKtlint", ConditionEdges.Step(SourceLanguage.KOTLIN))
         custom("stonecutterCommentIndent", StonecutterIndent.Step(SourceLanguage.KOTLIN))

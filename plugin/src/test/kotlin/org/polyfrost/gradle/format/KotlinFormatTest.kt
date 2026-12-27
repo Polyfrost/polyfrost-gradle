@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.polyfrost.gradle.features.format.ConditionEdges
 import org.polyfrost.gradle.features.format.KtlintSettings
+import org.polyfrost.gradle.features.format.OperatorBreaks
 import org.polyfrost.gradle.features.format.StonecutterIndent
 import org.polyfrost.gradle.features.quality.SourceLanguage
 
@@ -14,7 +15,8 @@ class KotlinFormatTest {
     private val file = Files.createTempFile("Format", ".kt").also { it.toFile().deleteOnExit() }
 
     private fun format(text: String): String {
-        val formatted = ktlint.format(ConditionEdges.trim(text, SourceLanguage.KOTLIN), file, null, KtlintSettings.overrides)
+        val protected = OperatorBreaks.protect(ConditionEdges.trim(text, SourceLanguage.KOTLIN))
+        val formatted = OperatorBreaks.restore(ktlint.format(protected, file, null, KtlintSettings.overrides))
         return StonecutterIndent.align(ConditionEdges.trim(formatted, SourceLanguage.KOTLIN), SourceLanguage.KOTLIN)
     }
 
@@ -244,6 +246,41 @@ class KotlinFormatTest {
             }
         """.trimIndent() + "\n"
         assertEquals(source, format(source))
+    }
+
+    @Test
+    fun `operators only move to another line when no stonecutter comment applies to it`() {
+        val split = """
+            class Hit(val attacker: Player) {
+                val critical = attacker.fallDistance > 0f
+                    //? if >1.8.9 {
+                    && !attacker.onGround()
+                    && !attacker.onClimbable()
+                    //?} else {
+                    /*&& !attacker.onGround
+                    *///?}
+                    && !attacker.isInWater()
+                    && attacker.vehicle == null
+
+                val near = attacker.isNear
+                    && (
+                        attacker.isAlive
+                            //? if >=1.21
+                            || attacker.isGhost
+                            || attacker.isBot
+                        )
+
+                val name = attacker.name ?:
+                    //? if >=1.21 {
+                    "new"
+                    //?} else {
+                    /*"old"
+                    *///?}
+            }
+        """.trimIndent() + "\n"
+        val expected = split.replace("attacker.isNear\n        && (", "attacker.isNear &&\n        (")
+        assertEquals(expected.lines().map(String::trim), format(split).lines().map(String::trim))
+        assertEquals(expected, format(expected))
     }
 
     @Test

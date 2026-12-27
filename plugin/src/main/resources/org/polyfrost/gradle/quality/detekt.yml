@@ -56,7 +56,7 @@ naming:
 exceptions:
   active: true
   ErrorUsageWithThrowable:
-    active: false
+    active: true
   NotImplementedDeclaration:
     active: true
     excludes: ['**/test/**', '**/testFixtures/**']
@@ -84,7 +84,7 @@ potential-bugs:
   ExitOutsideMain:
     active: true
   MissingSuperCall:
-    active: false
+    active: true
   HasPlatformType:
     excludes: ['**/test/**', '**/testFixtures/**']
   LateinitUsage:
@@ -96,7 +96,7 @@ potential-bugs:
   UnnecessaryNotNullCheck:
     active: true
   UnreachableCode:
-    active: false
+    active: true
 
 standard-library:
   active: true
@@ -107,9 +107,9 @@ standard-library:
   DoubleMutabilityForCollection:
     active: false
   UseEmptyCounterpart:
-    active: false
+    active: true
   UseOrEmpty:
-    active: false
+    active: true
 
 style:
   active: true
@@ -161,7 +161,7 @@ style:
   MaxLineLength:
     active: false
   RedundantConstructorKeyword:
-    active: false
+    active: true
   ReturnCount:
     active: false
   StringShouldBeRawString:
@@ -169,7 +169,7 @@ style:
   ThrowsCount:
     max: 4
   UnnecessaryBracesAroundTrailingLambda:
-    active: false
+    active: true
   UnnecessaryFullyQualifiedName:
     active: true
     ignoredFullyQualifiedNames:
