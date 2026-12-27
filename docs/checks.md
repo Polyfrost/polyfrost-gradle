@@ -5,7 +5,7 @@
 | Tier | Runs | Wired into | Checks |
 |---|---|---|---|
 | Source | once, on the root, over the shared `src/` | `polyCheckSource` | `changelogLint`, `changelogRequireEntry`, `spotlessKotlinCheck`, `spotlessJavaCheck`, `editorconfigCheck`, `polyfrostWildcardImports`, `polyfrostSuppressionReasons`, `polyfrostInlineStonecutter`, `polyfrostUnusedImports`, `polyfrostForgePackages` |
-| Node | per node | `polyCheckNode` | `detekt` (with Kotlin), `validateJsonResources`, `validateMixinConfigs`, `validateMixins`, `validateModJson`, `validateLang`, `validateAccessWidener` (Fabric and Ornithe), `validateModEntry` (NeoForge and Forge), `checkIntegrations`, `checkKotlinAbi` (with `api()` and Kotlin) |
+| Node | per node | `polyCheckNode` | `detekt` (with Kotlin), `validateJsonResources`, `validateMixinConfigs`, `validateMixins`, `validateModJson`, `validateShaders`, `validateLang`, `validateAccessWidener` (Fabric and Ornithe), `validateModEntry` (NeoForge and Forge), `checkIntegrations`, `checkKotlinAbi` (with `api()` and Kotlin) |
 
 Compiling runs Error Prone, mixin-lint, `-Werror` and Kotlin warnings-as-errors. The node checks that read compiled classes depend on compilation, so `polyCheckNode` compiles too.
 
@@ -121,6 +121,8 @@ Forge packages:
 | `validation.mod-json-advertised-version` | `depends.minecraft` allows every version in `mod.mc_releases`, the ones the jar is uploaded for. |
 | `validation.mod-json-loader` | `modJson { onlyOn(...) }` names `fabric`, `ornithe`, `neoforge` or `forge`. |
 | `validation.mod-entry` | On NeoForge and Forge, a class is annotated `@Mod("<modid>")` for that loader. |
+| `validation.shader-version` | The first line of every processed `.vsh`, `.fsh`, or other shader stage starts with `#version `. Before 26.3, Minecraft puts its `#define` lines right after the first line. Includes (`.glsl`) are skipped. |
+| `validation.shader-location` | On 26.3 and newer, every shader input and output has a `layout(location = ...)`, as the OIT render passes and Vulkan need. Without one, the shader does not compile. A shader that neither the node's code nor its JSON names is skipped, such as one for older versions. |
 | `validation.lang-missing-key` | Strings in compiled classes that start with `<modid>.` exist in `en_us.json`. A string written as the property name, the first argument, of `System.getProperty`, `setProperty`, `clearProperty`, `Boolean.getBoolean`, `Integer.getInteger` or `Long.getLong` is skipped. That includes calls with a second argument, such as `getProperty(key, "x")`, `setProperty(key, value)` or `Integer.getInteger(key, 5)`, as long as the second argument is a literal, `null`, a local variable or a static field. A name stored in a variable first, or a longer expression as the second argument, still gets checked. The keys in `lint { ignoreLangKeys(...) }` are skipped too. ERROR. |
 | `validation.lang-unused-key` | Keys in `en_us.json` that no class or JSON resource uses. WARNING. |
 | `validation.lang-duplicate-key` | A key defined twice in one lang file. ERROR. |

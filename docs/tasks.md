@@ -58,6 +58,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `validateMixins` | node | Every `@Mixin` class is listed, and every listed class exists. |
 | `validateModJson` | node | `fabric.mod.json` fields, entrypoints, referenced files and dependency bounds. NeoForge and Forge skip the entrypoint check. |
 | `validateModEntry` | node | NeoForge and Forge only. A class is annotated `@Mod("<modid>")`. |
+| `validateShaders` | node | Shaders start with their `#version` line, and on 26.3 and newer their inputs and outputs have locations. |
 | `validateLang` | node | Lang keys against the keys the code uses. |
 | `validateAccessWidener` | node | Loom's task, wired into `check` and `polyCheckNode` when Loom registers it. |
 | `checkIntegrations` | node | `fabric.mod.json` `depends` matches `integration(...)`. |

@@ -31,6 +31,7 @@ import org.polyfrost.gradle.features.validation.ValidateMixinConfigs
 import org.polyfrost.gradle.features.validation.ValidateMixins
 import org.polyfrost.gradle.features.validation.ValidateModEntry
 import org.polyfrost.gradle.features.validation.ValidateModJson
+import org.polyfrost.gradle.features.validation.ValidateShaders
 import org.polyfrost.gradle.features.validation.ValidationRules
 import org.polyfrost.gradle.features.validation.ValidationTask
 import org.polyfrost.gradle.rootDirectory
@@ -158,6 +159,11 @@ object ValidationFeature : Feature {
             this.classes.from(classes)
             modId.set(ctx.modId)
             ignoredKeys.set(ext.lint.ignoredLangKeys)
+        }
+
+        register("validateShaders", ValidateShaders::class.java, "Checks that shaders start with their version, and on 26.3 and newer that their inputs and outputs have locations.") {
+            this.classes.from(classes)
+            requireLocations.set(ctx.eval(">=26.3"))
         }
 
         if (ctx.isForgeLike) {

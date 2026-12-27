@@ -52,6 +52,24 @@ abstract class ValidationTask : DefaultTask() {
             .map { it.relativeTo(root).invariantSeparatorsPath to it }
     }
 
+    protected fun jsonStrings(path: String, file: File): List<StringConstant> {
+        val value = try {
+            StrictJson.parse(file.readText(Charsets.UTF_8)).value
+        } catch (_: JsonSyntaxException) {
+            return emptyList()
+        }
+        val out = mutableListOf<StringConstant>()
+        fun walk(node: Any?) {
+            when (node) {
+                is String -> out += StringConstant(node, path, null)
+                is Map<*, *> -> node.values.forEach(::walk)
+                is List<*> -> node.forEach(::walk)
+            }
+        }
+        walk(value)
+        return out
+    }
+
     protected fun sourcePath(relative: String): String {
         val root = rootDir.get().asFile
         for (dir in listOf("src/main/java", "src/main/kotlin")) {
@@ -227,6 +245,27 @@ abstract class ValidateModJson : ValidationTask() {
 }
 
 @DisableCachingByDefault(because = "It is quick to rerun.")
+abstract class ValidateShaders : ValidationTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val classes: ConfigurableFileCollection
+
+    @get:Input
+    abstract val requireLocations: Property<Boolean>
+
+    override fun problems(): List<Problem> {
+        val all = resourceFiles().toList()
+        val shaders = all.filter { (path, _) -> ShaderChecks.isShader(path) }.map { (path, file) -> path to file.readText(Charsets.UTF_8) }
+        val versions = shaders.flatMap { (path, text) -> ShaderChecks.version(resourcePath(path), text) }
+        if (!requireLocations.get()) return versions
+        val strings = ClassScanner.scan(classes.files).strings.map { it.value } +
+            all.filter { (path, _) -> JsonResourceChecks.isJsonResource(path) }.flatMap { (path, file) -> jsonStrings(path, file) }.map { it.value }
+        val names = strings.map(ShaderChecks::baseName).toSet()
+        return versions + shaders.filter { (path, _) -> ShaderChecks.isUsed(path, names) }.flatMap { (path, text) -> ShaderChecks.locations(resourcePath(path), text) }
+    }
+}
+
+@DisableCachingByDefault(because = "It is quick to rerun.")
 abstract class ValidateLang : ValidationTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -247,23 +286,5 @@ abstract class ValidateLang : ValidationTask() {
             .flatMap { (path, file) -> jsonStrings(resourcePath(path), file) }
         val classStrings = ClassScanner.scan(classes.files).strings.map { it.copy(source = sourcePath(it.source)) }
         return LangChecks.check(modId.get(), langFiles, classStrings, resourceStrings, ignoredKeys.get())
-    }
-
-    private fun jsonStrings(path: String, file: File): List<StringConstant> {
-        val value = try {
-            StrictJson.parse(file.readText(Charsets.UTF_8)).value
-        } catch (_: JsonSyntaxException) {
-            return emptyList()
-        }
-        val out = mutableListOf<StringConstant>()
-        fun walk(node: Any?) {
-            when (node) {
-                is String -> out += StringConstant(node, path, null)
-                is Map<*, *> -> node.values.forEach(::walk)
-                is List<*> -> node.forEach(::walk)
-            }
-        }
-        walk(value)
-        return out
     }
 }

@@ -149,6 +149,22 @@ object ValidationRules {
         "Use onlyOn(\"fabric\"), onlyOn(\"ornithe\"), onlyOn(\"neoforge\") or onlyOn(\"forge\").",
     )
 
+    val shaderVersion = Rule(
+        "validation.shader-version",
+        TOOL,
+        Severity.ERROR,
+        "The first line of a shader must be its #version line. Before 26.3, Minecraft puts #define lines right after the first line.",
+        "Move the #version line to the top, above comments and Stonecutter conditions. If it differs between Minecraft versions, use a separate file per version.",
+    )
+
+    val shaderLocation = Rule(
+        "validation.shader-location",
+        TOOL,
+        Severity.ERROR,
+        "Since 26.3, every shader input and output needs a location. Without one, the shader does not compile.",
+        "Write layout(location = 0) in front of it, with a number of its own. Inputs and vertex outputs also need #extension GL_ARB_separate_shader_objects : require.",
+    )
+
     val langMissingKey = Rule(
         "validation.lang-missing-key",
         TOOL,
@@ -214,6 +230,8 @@ object ValidationRules {
         modJsonDependencyBound,
         modJsonAdvertisedVersion,
         modJsonLoader,
+        shaderVersion,
+        shaderLocation,
         langMissingKey,
         langUnusedKey,
         langDuplicateKey,
