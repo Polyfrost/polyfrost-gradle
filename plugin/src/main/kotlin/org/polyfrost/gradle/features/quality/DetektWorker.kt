@@ -9,7 +9,7 @@ import org.gradle.workers.WorkerExecutor
 import org.polyfrost.gradle.DaemonArgs
 
 /**
- * Gives Detekt's worker process enough memory to analyze files in parallel, and runs one Detekt task at a time.
+ * Gives Detekt's worker process enough memory, and runs one Detekt task at a time.
  *
  * Kotlin's analysis drops its caches when the heap is full and then resolves the same code again, so in Gradle's default
  * worker heap of 512 MB a big mod takes several times as long, or runs out of memory.
@@ -29,7 +29,8 @@ object DetektWorker {
             maxParallelUsages.set(1)
         }
         project.tasks.withType(Detekt::class.java).configureEach {
-            parallel.set(true)
+            // crashes at random, since Kotlin's class lookup isn't thread-safe: https://github.com/detekt/detekt/issues/9121
+            parallel.set(false)
             usesService(limit)
             doFirst {
                 val field = Detekt::class.java.getDeclaredField(EXECUTOR_FIELD)
