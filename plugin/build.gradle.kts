@@ -33,6 +33,7 @@ dependencies {
     implementation("org.gradle.toolchains:foojay-resolver:1.0.0")
     implementation("org.ow2.asm:asm:9.11.1")
     implementation("org.ow2.asm:asm-tree:9.11.1")
+    implementation("org.ow2.asm:asm-analysis:9.11.1")
     implementation("com.google.code.gson:gson:2.15.0")
 
     testImplementation(gradleTestKit())

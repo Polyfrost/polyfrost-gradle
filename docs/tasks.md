@@ -45,6 +45,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `polyfrostInlineStonecutter` | root | Fails on Stonecutter comments in the middle of a line, also in commented-out code. Every node's `check` depends on it. |
 | `polyfrostForgePackages` | root | Fails on `net.minecraftforge.` names and `MinecraftForge.EVENT_BUS` in `src/` while `forgePackages()` is on and the mod has Forge nodes. Finds nothing while a Forge node is active. Every node's `check` depends on it. |
 | `polyfrostUnusedImports` | root | Fails on imports unused on every node. Depends on every node's report. |
+| `polyfrostCode` | node | Fails on raw OpenGL and Vulkan calls, raw GLFW and SDL constants, and threads that are not daemons, in the compiled code. |
 | `polyfrostUnusedImportReport` | node | Writes the imports unused on that node from its Stonecutter-processed sources. |
 | `polyfrostDetektConfig` | node | Writes the curated Detekt config. Kotlin only. |
 | `detekt` | node | Runs the type-resolved Detekt tasks on the active node, or on every node on CI or with `-Ppolyfrost.allNodes=true`. Kotlin only. |

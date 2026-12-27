@@ -20,6 +20,10 @@ object QualityRules {
     const val SUPPRESSION_REASON = "quality.suppression-reason"
     const val INLINE_STONECUTTER = "quality.inline-stonecutter"
 
+    const val RAW_GRAPHICS_CALL = "RawGraphicsCall"
+    const val RAW_INPUT_CONSTANT = "RawInputConstant"
+    const val NON_DAEMON_THREAD = "NonDaemonThread"
+
     const val RESOURCES = "/org/polyfrost/gradle/quality"
     private const val MIXIN_RULES = "$RESOURCES/mixin-lint-rules.json"
 
@@ -161,6 +165,30 @@ object QualityRules {
         ),
     )
 
+    private val code = listOf(
+        Rule(
+            RAW_GRAPHICS_CALL,
+            POLYFROST,
+            Severity.ERROR,
+            "An OpenGL or Vulkan call does what Minecraft's own renderer can do.",
+            "Use RenderSystem.getDevice() and its command encoder, or GlStateManager on versions without them.",
+        ),
+        Rule(
+            RAW_INPUT_CONSTANT,
+            POLYFROST,
+            Severity.ERROR,
+            "A GLFW or SDL constant is used where InputConstants has the same one.",
+            "Use the constant from com.mojang.blaze3d.platform.InputConstants, which works on every version since 1.21.1.",
+        ),
+        Rule(
+            NON_DAEMON_THREAD,
+            POLYFROST,
+            Severity.ERROR,
+            "A thread that is not a daemon can keep the game's process running after the game closes.",
+            "Set isDaemon = true before the thread starts, or pass a ThreadFactory that does.",
+        ),
+    )
+
     val mixinLint: List<Rule> by lazy {
         val text = QualityRules::class.java.getResourceAsStream(MIXIN_RULES)
             ?.use { it.readBytes().toString(Charsets.UTF_8) }
@@ -171,5 +199,5 @@ object QualityRules {
         }
     }
 
-    val all: List<Rule> by lazy { errorProne + mixinLint + compilers + detekt + sources }
+    val all: List<Rule> by lazy { errorProne + mixinLint + compilers + detekt + sources + code }
 }

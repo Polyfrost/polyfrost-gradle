@@ -26,6 +26,7 @@ import org.polyfrost.gradle.PolyProperties
 import org.polyfrost.gradle.PolyfrostExtension
 import org.polyfrost.gradle.PolyfrostRootExtension
 import org.polyfrost.gradle.Rule
+import org.polyfrost.gradle.features.quality.CodeCheckTask
 import org.polyfrost.gradle.features.quality.DetektConfigTask
 import org.polyfrost.gradle.features.quality.DetektWorker
 import org.polyfrost.gradle.features.quality.ErrorProneSettings
@@ -62,6 +63,7 @@ object QualityFeature : Feature {
     const val WILDCARD_IMPORTS = "polyfrostWildcardImports"
     const val SUPPRESSION_REASONS = "polyfrostSuppressionReasons"
     const val INLINE_STONECUTTER = "polyfrostInlineStonecutter"
+    const val CODE = "polyfrostCode"
     const val DETEKT_CONFIG = "polyfrostDetektConfig"
     const val DETEKT_OTHER_NODES_CONFIG = "polyfrostDetektOtherNodesConfig"
 
@@ -87,7 +89,7 @@ object QualityFeature : Feature {
             ext.lint,
             { key -> ctx.requireProp(key) },
         )
-        configure(project, target) { detekt -> PolyCheck.check(project, detekt, CheckTier.NODE) }
+        configure(project, target) { check -> PolyCheck.check(project, check, CheckTier.NODE) }
         registerUnusedImportReport(project, ctx)
         project.tasks.named("check") { dependsOn(":$WILDCARD_IMPORTS", ":$SUPPRESSION_REASONS", ":$INLINE_STONECUTTER") }
     }
@@ -116,14 +118,17 @@ object QualityFeature : Feature {
         PolyCheck.check(project, unused, CheckTier.SOURCE)
     }
 
-    fun configure(project: Project, target: QualityTarget, wireDetekt: (TaskProvider<Task>) -> Unit) {
+    fun configure(project: Project, target: QualityTarget, wire: (TaskProvider<out Task>) -> Unit) {
         val warnOnly = warnOnly(project)
         configureErrorProne(project, target, warnOnly)
         configureJavac(project, target, warnOnly)
+        val code = registerCode(project, warnOnly)
+        wire(code)
+        project.tasks.named("check") { dependsOn(code) }
         project.pluginManager.withPlugin(KOTLIN_JVM) {
             configureKotlin(project, target, warnOnly)
             val detekt = configureDetekt(project, target, warnOnly)
-            wireDetekt(detekt)
+            wire(detekt)
             project.tasks.named("check") { dependsOn(detekt) }
         }
     }
@@ -177,6 +182,24 @@ object QualityFeature : Feature {
         this.warnOnly.set(warnOnly)
         summary.set(project.layout.buildDirectory.file("polyfrost/inline-stonecutter.txt"))
         problems.set(PolyCheck.problemsFile(project, INLINE_STONECUTTER))
+    }
+
+    private fun registerCode(project: Project, warnOnly: Provider<Boolean>): TaskProvider<CodeCheckTask> {
+        val sourceSets = project.extensions.getByType(SourceSetContainer::class.java)
+            .matching { !it.name.contains("test", ignoreCase = true) && it.name != TestFeature.SMOKE_SOURCE_SET }
+        return project.tasks.register(CODE, CodeCheckTask::class.java) {
+            group = PolyCheck.GROUP
+            description = "Checks the compiled code for raw OpenGL and Vulkan calls, raw input constants, and threads that are not daemons."
+            sourceSets.forEach { sourceSet ->
+                classes.from(sourceSet.output.classesDirs)
+                sources.from(sourceSet.java, sourceSet.extensions.findByName("kotlin") as? SourceDirectorySet ?: emptyList<Any>())
+                libraries.from(sourceSet.compileClasspath)
+            }
+            rootDir.set(project.rootDirectory)
+            this.warnOnly.set(warnOnly)
+            summary.set(project.layout.buildDirectory.file("reports/polyfrost/code.txt"))
+            problems.set(PolyCheck.problemsFile(project, CODE))
+        }
     }
 
     fun warnOnly(project: Project): Provider<Boolean> =

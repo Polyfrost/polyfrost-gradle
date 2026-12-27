@@ -61,7 +61,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
         )
         CheckLifecycleFeature.configureDetektSarif(project)
         project.pluginManager.withPlugin(JAVA) {
-            QualityFeature.configure(project, target) { detekt -> PolyCheck.check(project, detekt, tier) }
+            QualityFeature.configure(project, target) { check -> PolyCheck.check(project, check, tier) }
         }
         if (sc == null) {
             val controller = project.extensions.findByType(StonecutterControllerExtension::class.java)
