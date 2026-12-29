@@ -18,6 +18,7 @@ object KtlintSettings {
         "type-parameter-comment",
         "value-argument-comment",
         "value-parameter-comment",
+        "spacing-between-declarations-with-comments",
         "filename",
         "package-name",
         "function-naming",

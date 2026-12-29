@@ -131,7 +131,7 @@ class KotlinFormatTest {
     }
 
     @Test
-    fun `blank lines between declarations are demanded, but not at the edges of a stonecutter condition`() {
+    fun `blank lines around annotated declarations are demanded, but not above comments or at the edges of a stonecutter condition`() {
         val before = """
             object A {
                 val one = 1
@@ -142,6 +142,8 @@ class KotlinFormatTest {
                 val three = 3
                 //?}
                 val four = 4
+                // half of nine
+                val half = 4.5
 
                 //? if < 1.21.8 {
 
@@ -179,6 +181,8 @@ class KotlinFormatTest {
                 val three = 3
                 //?}
                 val four = 4
+                // half of nine
+                val half = 4.5
 
                 //? if < 1.21.8 {
                 /*/** Five. */
