@@ -63,6 +63,7 @@ class PolyfrostQualityPlugin : Plugin<Project> {
         project.pluginManager.withPlugin(JAVA) {
             QualityFeature.configure(project, target) { check -> PolyCheck.check(project, check, tier) }
         }
+        if (root) FormatFeature.configureEditorconfig(project)
         if (sc == null) {
             val controller = project.extensions.findByType(StonecutterControllerExtension::class.java)
             FormatFeature.configureProjectSpotless(project, tier, ratchetFrom(project, ext), imports = controller == null)
@@ -71,7 +72,6 @@ class PolyfrostQualityPlugin : Plugin<Project> {
             PolyCheck.check(project, QualityFeature.registerSuppressionReasons(project, sources), tier)
             if (controller != null) PolyCheck.check(project, QualityFeature.registerInlineStonecutter(project, sources), tier)
         }
-        if (root) FormatFeature.configureEditorconfig(project)
     }
 
     private fun ratchetFrom(project: Project, ext: PolyfrostStandaloneExtension): Provider<String> {

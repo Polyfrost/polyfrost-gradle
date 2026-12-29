@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.polyfrost.gradle.PolyCheck
 import org.polyfrost.gradle.features.ForgePackages
+import org.polyfrost.gradle.features.QualityFeature
+import org.polyfrost.gradle.features.format.Editorconfig
 
 class LifecycleFunctionalTest {
     @TempDir
@@ -67,6 +69,11 @@ class LifecycleFunctionalTest {
         .withEnvironment(System.getenv().filterKeys { it != "CI" && it != "GITHUB_ACTIONS" })
         .withArguments(*args, "--configuration-cache", "--isolated-projects", "--stacktrace")
 
+    private fun wildcardImport() {
+        dir.resolve("src/main/kotlin").mkdirs()
+        dir.resolve("src/main/kotlin/A.kt").writeText("import java.util.*\n")
+    }
+
     private fun nodeChecks(tasks: List<String>, name: String) = tasks.filter { it.endsWith(":$name") && it.count { c -> c == ':' } == 2 }
 
     @Test
@@ -76,7 +83,6 @@ class LifecycleFunctionalTest {
         assertEquals(listOf(":26.1-fabric:polyCheckNode"), nodeChecks(tasks, "polyCheckNode"))
         assertTrue(":polyCheckSource" in tasks, tasks.toString())
         assertTrue(":spotlessKotlinCheck" in tasks, tasks.toString())
-        assertTrue(":editorconfigCheck" in tasks, tasks.toString())
         assertTrue(":polyCheckReport" in tasks, tasks.toString())
         assertTrue(":polyCheck" in tasks, tasks.toString())
     }
@@ -97,7 +103,6 @@ class LifecycleFunctionalTest {
         val tasks = dryRun("polyFix")
         assertEquals(listOf(":26.1-fabric:polyFixNode"), nodeChecks(tasks, "polyFixNode"))
         assertTrue(":spotlessKotlinApply" in tasks, tasks.toString())
-        assertTrue(":syncEditorconfig" in tasks, tasks.toString())
         assertFalse(":spotlessKotlinCheck" in tasks, tasks.toString())
     }
 
@@ -134,8 +139,9 @@ class LifecycleFunctionalTest {
     @Test
     fun `the report counts only the checks of this build and is up to date when they found nothing`() {
         project()
-        // without an .editorconfig this fails and leaves its problem in build/polyfrost
-        run("editorconfigCheck").buildAndFail()
+        wildcardImport()
+        // leaves its problem in build/polyfrost
+        run(QualityFeature.WILDCARD_IMPORTS).buildAndFail()
         val output = run(ForgePackages.TASK).build().output
         assertTrue("No problems found." in output, output)
         assertEquals(TaskOutcome.UP_TO_DATE, run(ForgePackages.TASK).build().task(":${PolyCheck.REPORT}")?.outcome)
@@ -144,9 +150,22 @@ class LifecycleFunctionalTest {
     @Test
     fun `the report skips the problems of a disabled check`() {
         project()
-        run("editorconfigCheck").buildAndFail()
-        dir.resolve("stonecutter.gradle.kts").appendText("\ntasks.named(\"editorconfigCheck\") { enabled = false }\n")
-        val output = run("editorconfigCheck").build().output
+        wildcardImport()
+        run(QualityFeature.WILDCARD_IMPORTS).buildAndFail()
+        dir.resolve("stonecutter.gradle.kts").appendText("\ntasks.named(\"${QualityFeature.WILDCARD_IMPORTS}\") { enabled = false }\n")
+        val output = run(QualityFeature.WILDCARD_IMPORTS).build().output
         assertTrue("No problems found." in output, output)
+    }
+
+    @Test
+    fun `every build writes the editorconfig, also with a reused configuration cache`() {
+        project()
+        val file = dir.resolve(Editorconfig.FILE)
+        run("help").build()
+        assertEquals(Editorconfig.render(), file.readText())
+        file.writeText("root = false\n")
+        val output = run("help").build().output
+        assertEquals(Editorconfig.render(), file.readText())
+        assertTrue("Reusing configuration cache." in output, output)
     }
 }

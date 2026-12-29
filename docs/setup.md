@@ -146,6 +146,6 @@ org.gradle.mirror.maven.settings=true
 - Remove `loomx.loom_version`. The settings plugin fails the build when it is set.
 - Remove catalog keys whose value matches the catalog, and keep the ones that differ.
 - Delete the mod's own `MixinTest` and test `log4j2.xml`. The plugin generates `MixinTest` on Fabric and Ornithe, and the test `log4j2.xml` on Ornithe.
-- Run `./gradlew syncEditorconfig` and commit `.editorconfig`.
+- Add `/.editorconfig` to `.gitignore` and run `git rm --cached .editorconfig` if it is tracked. The plugin generates it, and a release fails while git lists it as changed.
 - Replace `gradle.properties` with the block above, keeping any extra lines the mod needs.
 - Run `./gradlew polyCheck` and fix what it reports.

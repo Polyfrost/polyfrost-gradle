@@ -16,13 +16,12 @@ import org.polyfrost.gradle.features.format.AnnotationLines
 import org.polyfrost.gradle.features.format.ArgumentLines
 import org.polyfrost.gradle.features.format.ConditionEdges
 import org.polyfrost.gradle.features.format.Editorconfig
-import org.polyfrost.gradle.features.format.EditorconfigCheckTask
+import org.polyfrost.gradle.features.format.EditorconfigSync
 import org.polyfrost.gradle.features.format.Gitattributes
 import org.polyfrost.gradle.features.format.JavaFormat
 import org.polyfrost.gradle.features.format.KtlintSettings
 import org.polyfrost.gradle.features.format.OperatorBreaks
 import org.polyfrost.gradle.features.format.StonecutterIndent
-import org.polyfrost.gradle.features.format.SyncEditorconfigTask
 import org.polyfrost.gradle.features.format.SyncGitattributesTask
 import org.polyfrost.gradle.features.lifecycle.RootRepositories
 import org.polyfrost.gradle.features.quality.SourceLanguage
@@ -38,8 +37,6 @@ object FormatFeature : Feature {
     const val SPOTLESS_JAVA_CHECK = "spotlessJavaCheck"
     const val SPOTLESS_JAVA_APPLY = "spotlessJavaApply"
     const val JAVA_RULE = "format.java"
-    const val SYNC_EDITORCONFIG = "syncEditorconfig"
-    const val EDITORCONFIG_CHECK = "editorconfigCheck"
     const val SYNC_GITATTRIBUTES = "syncGitattributes"
 
     override val rules: List<Rule> = listOf(
@@ -58,13 +55,6 @@ object FormatFeature : Feature {
             "Run ./gradlew spotlessApply.",
         ),
         Rule(
-            EditorconfigCheckTask.STALE_RULE,
-            "polyfrost",
-            Severity.ERROR,
-            ".editorconfig is missing or out of date.",
-            "Run ./gradlew syncEditorconfig.",
-        ),
-        Rule(
             "format.gitattributes",
             "polyfrost",
             Severity.WARNING,
@@ -75,8 +65,8 @@ object FormatFeature : Feature {
 
     override fun applyRoot(project: Project, ext: PolyfrostRootExtension) {
         RootRepositories.configure(project)
-        configureSpotless(project, ext)
         configureEditorconfig(project)
+        configureSpotless(project, ext)
         configureGitattributes(project)
     }
 
@@ -98,8 +88,6 @@ object FormatFeature : Feature {
             addKotlinSteps(KtlintSettings.overrides)
         }
         JavaFormat.configure(spotless, if (staged == null) JavaFormat.GLOB else project.files(stagedFiles(staged, ".java")))
-        project.tasks.named("spotlessKotlin") { mustRunAfter(SYNC_EDITORCONFIG) }
-        project.tasks.named("spotlessJava") { mustRunAfter(SYNC_EDITORCONFIG) }
         wireSpotless(project, CheckTier.SOURCE)
     }
 
@@ -146,22 +134,9 @@ object FormatFeature : Feature {
     }
 
     fun configureEditorconfig(project: Project) {
-        val file = project.layout.projectDirectory.file(Editorconfig.FILE)
-        val sync = project.tasks.register(SYNC_EDITORCONFIG, SyncEditorconfigTask::class.java) {
-            group = PolyCheck.GROUP
-            description = "Writes the .editorconfig that polyfrost-gradle owns."
-            target.set(file)
-        }
-        val check = project.tasks.register(EDITORCONFIG_CHECK, EditorconfigCheckTask::class.java) {
-            group = PolyCheck.GROUP
-            description = "Fails when .editorconfig is missing or differs from the one polyfrost-gradle ships."
-            target.set(project.layout.file(project.provider { file.asFile.takeIf { it.isFile } }))
-            targetPath.set(file)
-            problems.set(PolyCheck.problemsFile(project, EDITORCONFIG_CHECK))
-            mustRunAfter(sync)
-        }
-        PolyCheck.check(project, check, CheckTier.SOURCE)
-        PolyCheck.fix(project, sync, CheckTier.SOURCE)
+        project.providers.of(EditorconfigSync::class.java) {
+            parameters.file.set(project.layout.projectDirectory.file(Editorconfig.FILE))
+        }.get()
     }
 
     private fun configureGitattributes(project: Project) {

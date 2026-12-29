@@ -11,7 +11,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 | `polyCheck` | root | Runs `polyCheckSource` and `polyCheckNode` for the active node, or for every node on CI or with `-Ppolyfrost.allNodes=true`. Then prints the report. |
 | `polyFix` | root | Runs `polyFixSource` and `polyFixNode` for the same nodes. |
 | `polyCheckSource` | root | Source-tier checks. See [Check tiers](checks.md#check-tiers). |
-| `polyFixSource` | root | `spotlessKotlinApply`, `spotlessJavaApply`, `syncEditorconfig`, `syncGitattributes`. |
+| `polyFixSource` | root | `spotlessKotlinApply`, `spotlessJavaApply`, `syncGitattributes`. |
 | `polyCheckNode` | node | Node-tier checks for that node. |
 | `polyFixNode` | node | Node-tier fixes. A mod node has none. |
 | `polyCheckReport` | root | Prints one line per problem, writes the summary. Runs automatically after every check task. |
@@ -29,8 +29,6 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 |---|---|---|
 | `spotlessKotlinCheck` / `spotlessKotlinApply` | root | ktlint over `src/**/*.kt`. With `org.polyfrost.quality` outside Stonecutter, also over the project's `*.kts` files, with import ordering and unused-import removal on. |
 | `spotlessJavaCheck` / `spotlessJavaApply` | root | The Eclipse formatter over `src/**/*.java`, with Stonecutter comment lines left alone. With `org.polyfrost.quality` outside Stonecutter, unused imports are removed and imports sorted first. |
-| `syncEditorconfig` | root | Writes the `.editorconfig` the plugin owns. |
-| `editorconfigCheck` | root | Fails when `.editorconfig` is missing or stale. |
 | `syncGitattributes` | root | Writes `.gitattributes` when that changes no tracked file's line endings. |
 | `installGitHooks` | root | Adds `polyPreCommit` to the git `pre-commit` hook and keeps any hook already there. Opt-in, once per clone. |
 | `polyPreCommit` | root | `spotlessKotlinCheck` and `spotlessJavaCheck` on staged Kotlin and Java files, plus `changelogLint`. |

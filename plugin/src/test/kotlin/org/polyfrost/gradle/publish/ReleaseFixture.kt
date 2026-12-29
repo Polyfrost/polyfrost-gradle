@@ -112,7 +112,7 @@ class ReleaseFixture(root: File) {
     }
 
     private fun push() {
-        dir.resolve(".gitignore").writeText("build/\n.gradle/\n.kotlin/\n")
+        dir.resolve(".gitignore").writeText("build/\n.gradle/\n.kotlin/\n.editorconfig\n")
         git("init", "-q")
         commitAll("Initial")
         gitIn(remote.parentFile, "init", "-q", "--bare", remote.name)
