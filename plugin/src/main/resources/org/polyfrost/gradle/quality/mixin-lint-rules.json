@@ -72,6 +72,12 @@
     "fix": "Declare the mixin as `abstract class`, without public or final. Interface mixins (accessors and invokers) stay public. If a mixin in another package extends this one, keep it public with @SuppressWarnings(\"MixinClassModifiers\") and a comment that says so."
   },
   {
+    "id": "OwnCodeMixin",
+    "severity": "ERROR",
+    "summary": "Mixins do not target our own code (org.polyfrost, or the packages in lint.noMixinPackages).",
+    "fix": "Add an API, event, or setting to the targeted mod or library and use that. If that is not possible, add @SuppressWarnings(\"OwnCodeMixin\") with a comment that says why."
+  },
+  {
     "id": "InlineWrap",
     "severity": "ERROR",
     "summary": "A <modid>$inline$<name> handler cannot be inlined by Polydium's OperationInliner.",

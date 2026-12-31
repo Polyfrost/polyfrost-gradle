@@ -1,11 +1,13 @@
 package org.polyfrost.gradle.quality
 
 import org.gradle.api.GradleException
+import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.polyfrost.gradle.LintSpec
 import org.polyfrost.gradle.features.quality.ErrorProneSettings
 
 class ErrorProneSettingsTest {
@@ -15,10 +17,22 @@ class ErrorProneSettingsTest {
         disabled: Set<String> = emptySet(),
         modId: String? = "polysprint",
         javaPackages: Set<String> = emptySet(),
+        noMixinPackages: Set<String> = emptySet(),
         warnOnly: Boolean = false,
         nullSafePackages: Set<String> = setOf("org.polyfrost", "dev.example"),
     ): List<String> =
-        ErrorProneSettings.args(modId, "1.21.11", "fabric", errors, warnings, disabled, nullSafePackages, javaPackages, warnOnly)
+        ErrorProneSettings.args(
+            modId,
+            "1.21.11",
+            "fabric",
+            errors,
+            warnings,
+            disabled,
+            nullSafePackages,
+            javaPackages,
+            noMixinPackages,
+            warnOnly,
+        )
 
     private fun severityFlags(args: List<String>): List<String> = args.filter { it.startsWith("-Xep:") }
 
@@ -122,6 +136,14 @@ class ErrorProneSettingsTest {
     fun `listed java packages go to mixin lint`() {
         assertFalse(args().any { it.startsWith("-XepOpt:Polyfrost:JavaPackages") })
         assertTrue("-XepOpt:Polyfrost:JavaPackages=net.minecraftforge,cc.api" in args(javaPackages = setOf("net.minecraftforge", "cc.api")))
+    }
+
+    @Test
+    fun `packages without mixins go to mixin lint and keep the default when more are added`() {
+        assertFalse(args().any { it.startsWith("-XepOpt:Polyfrost:NoMixinPackages") })
+        val lint = ProjectBuilder.builder().build().objects.newInstance(LintSpec::class.java)
+        lint.noMixinPackages.add("cc.api")
+        assertTrue("-XepOpt:Polyfrost:NoMixinPackages=org.polyfrost,cc.api" in args(noMixinPackages = lint.noMixinPackages.get()))
     }
 
     @Test

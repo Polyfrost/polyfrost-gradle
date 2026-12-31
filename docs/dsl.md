@@ -127,6 +127,7 @@ When the Compose compiler plugin is applied, the Gradle property `publish.modrin
 | `disable(vararg checks)` | none | Turns them OFF. |
 | `ignoreLangKeys(vararg keys)` | none | Strings that start with `<modid>.` but are not translation keys, such as system property names kept in a list. `validateLang` skips them. |
 | `javaPackages(vararg packages)` | none | Packages, with their subpackages, whose Java classes `PreferKotlin` allows. |
+| `noMixinPackages` | `org.polyfrost` | Packages, with their subpackages, that mixins may not target (`OwnCodeMixin`). `noMixinPackages.add("...")` adds to the default, `noMixinPackages = setOf(...)` replaces it. |
 | `javaWarningsAsErrors` | `true` | Adds `-Werror` to every `JavaCompile`. |
 | `kotlinWarningsAsErrors` | `true` | Sets `allWarningsAsErrors` on every Kotlin compilation. |
 

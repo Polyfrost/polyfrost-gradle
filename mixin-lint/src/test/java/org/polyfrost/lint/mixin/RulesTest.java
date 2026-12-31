@@ -60,6 +60,7 @@ class RulesTest {
             VanillaAccessor.class,
             DuckInterface.class,
             MixinClassModifiers.class,
+            OwnCodeMixin.class,
             InlineWrap.class,
             LocalArgument.class,
             AllowInjectorReason.class,
