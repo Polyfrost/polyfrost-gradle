@@ -69,10 +69,11 @@ object QualityFeature : Feature {
 
     private const val ERRORPRONE_PLUGIN = "net.ltgt.errorprone"
     private val DIAGNOSTIC_LIMITS = listOf("-Xmaxerrs", "100000", "-Xmaxwarns", "100000")
-    private const val DETEKT_PLUGIN = "dev.detekt"
+    private const val DETEKT_PLUGIN = "me.daecole.daetekt"
     private const val KOTLIN_JVM = "org.jetbrains.kotlin.jvm"
     private const val COMPOSE_COMPILER = "org.jetbrains.kotlin.plugin.compose"
     private const val DETEKT_TASK = "detekt"
+    private const val DETEKT_PLUGINS = "detektPlugins"
     private const val KSP_OUTPUT = "/build/generated/ksp/"
     private const val SMOKE_DETEKT_SUFFIX = "PolyfrostSmoke"
     private const val STONECUTTER_GENERATE = "stonecutterGenerate"
@@ -295,9 +296,12 @@ object QualityFeature : Feature {
             if (baseline.exists()) this.baseline.set(baseline)
             basePath.set(project.rootDirectory)
             ignoreFailures.set(warnOnly)
+            analysisSessions.convention(DetektWorker.threads)
         }
+        // rules built for upstream Detekt bring its engine along, whose classes clash with the fork's
+        project.configurations.named(DETEKT_PLUGINS) { exclude(mapOf("group" to "dev.detekt")) }
         project.pluginManager.withPlugin(COMPOSE_COMPILER) {
-            project.dependencies.add("detektPlugins", "io.nlopez.compose.rules:detekt:${target.prop("deps.compose_rules")}")
+            project.dependencies.add(DETEKT_PLUGINS, "io.nlopez.compose.rules:detekt:${target.prop("deps.compose_rules")}")
         }
 
         DetektWorker.configure(project)

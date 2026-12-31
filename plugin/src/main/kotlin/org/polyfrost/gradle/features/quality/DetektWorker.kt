@@ -1,9 +1,11 @@
 package org.polyfrost.gradle.features.quality
 
 import dev.detekt.gradle.Detekt
+import org.gradle.api.Action
 import org.gradle.api.Project
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.workers.ProcessWorkerSpec
 import org.gradle.workers.WorkQueue
 import org.gradle.workers.WorkerExecutor
 import org.polyfrost.gradle.DaemonArgs
@@ -17,6 +19,13 @@ import org.polyfrost.gradle.DaemonArgs
 object DetektWorker {
     const val HEAP = "2g"
 
+    /**
+     * How many threads analyze files at once. They share one analysis session, so more of them barely need more memory.
+     */
+    val threads: Int get() = Runtime.getRuntime().availableProcessors().coerceAtMost(MAX_THREADS)
+
+    private const val MAX_THREADS = 8
+
     // shortcut: Detekt can't set its worker's heap, use its maxHeapSize once https://github.com/detekt/detekt/pull/9926 is released
     const val EXECUTOR_FIELD = "workerExecutor"
 
@@ -29,8 +38,6 @@ object DetektWorker {
             maxParallelUsages.set(1)
         }
         project.tasks.withType(Detekt::class.java).configureEach {
-            // crashes at random, since Kotlin's class lookup isn't thread-safe: https://github.com/detekt/detekt/issues/9121
-            parallel.set(false)
             usesService(limit)
             doFirst {
                 val field = Detekt::class.java.getDeclaredField(EXECUTOR_FIELD)
@@ -44,5 +51,8 @@ object DetektWorker {
 abstract class DetektLimit : BuildService<BuildServiceParameters.None>
 
 private class RoomyWorkerExecutor(private val delegate: WorkerExecutor) : WorkerExecutor by delegate {
-    override fun processIsolation(): WorkQueue = delegate.processIsolation { forkOptions { maxHeapSize = DetektWorker.HEAP } }
+    override fun processIsolation(action: Action<in ProcessWorkerSpec>): WorkQueue = delegate.processIsolation {
+        action.execute(this)
+        forkOptions { maxHeapSize = DetektWorker.HEAP }
+    }
 }

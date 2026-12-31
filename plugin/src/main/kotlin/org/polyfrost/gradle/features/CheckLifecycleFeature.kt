@@ -22,7 +22,7 @@ object CheckLifecycleFeature : Feature {
     const val PROBLEM_MATCHER = "writeProblemMatcher"
     const val INSTALL_HOOKS = "installGitHooks"
     const val CHANGELOG_LINT = "changelogLint"
-    const val DETEKT_PLUGIN = "dev.detekt"
+    const val DETEKT_PLUGIN = "me.daecole.daetekt"
 
     override fun apply(project: Project, ext: PolyfrostExtension, ctx: ModContext) = configureDetektSarif(project)
 
