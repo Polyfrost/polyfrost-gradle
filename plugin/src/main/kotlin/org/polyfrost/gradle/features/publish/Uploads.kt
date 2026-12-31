@@ -89,7 +89,8 @@ object Uploads {
             is Github -> "GitHub" to PublishTargets.GITHUB_TOKEN
             else -> return null
         }
-        return "$platform is skipped because the Gradle property ${PolyProperties.key(project, property)} is not set."
+        val login = if (task.platform is Github) " and gh isn't logged in" else ""
+        return "$platform is skipped because the Gradle property ${PolyProperties.key(project, property)} is not set$login."
     }
 
     // the platforms would take the same file twice, or fail a release that is run again to finish it

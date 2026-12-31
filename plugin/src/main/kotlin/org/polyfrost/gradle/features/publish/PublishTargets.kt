@@ -33,19 +33,25 @@ data class PublishTargets(
             gradle: (String) -> String?,
             forceDryRun: Boolean,
             propertyKey: (String) -> String = { it },
+            githubCli: () -> String? = { null },
         ): PublishTargets {
             val reasons = mutableListOf<String>()
             val missingTokens = mutableListOf<String>()
             if (forceDryRun) reasons += "-P${propertyKey(DRY_RUN_PROPERTY)}=true is set"
             val modrinth = target("modrinth", MODRINTH_TOKEN, local, gradle, propertyKey, reasons, missingTokens)
             val curseforge = target("curseforge", CURSEFORGE_TOKEN, local, gradle, propertyKey, reasons, missingTokens)
-            val github = if (local("publish.github") == null) {
+            val others = listOf(modrinth, curseforge).filter { it.enabled }
+            var github = if (local("publish.github") == null) {
                 DISABLED
             } else {
                 target("github", GITHUB_TOKEN, local, gradle, propertyKey, reasons, missingTokens)
             }
+            // many people have gh logged in, so its login alone doesn't turn the dry run of a build without tokens into a release
+            if (github.enabled && github.token == null && reasons.isEmpty() && (others.isEmpty() || others.any { it.token != null })) {
+                github = github.copy(token = githubCli())
+            }
             // a platform without a token is skipped, unless that leaves nothing to upload
-            val nothingToUpload = missingTokens.isNotEmpty() && listOf(modrinth, curseforge, github).none { it.token != null }
+            val nothingToUpload = missingTokens.isNotEmpty() && (others + github).none { it.token != null }
             if (reasons.isNotEmpty() || nothingToUpload) reasons += missingTokens
             return PublishTargets(modrinth, curseforge, github, reasons.isNotEmpty(), reasons)
         }

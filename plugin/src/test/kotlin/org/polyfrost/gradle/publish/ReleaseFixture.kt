@@ -17,6 +17,11 @@ class ReleaseFixture(root: File) {
         "GIT_CONFIG_NOSYSTEM" to "1",
         "GITHUB_BASE_REF" to "",
         "CI" to "",
+        // hides the gh login of whoever runs the tests
+        "GH_TOKEN" to "",
+        "GITHUB_TOKEN" to "",
+        "GH_CONFIG_DIR" to root.resolve("gh").absolutePath,
+        "DBUS_SESSION_BUS_ADDRESS" to "unix:path=/nonexistent",
     )
 
     fun setUp(

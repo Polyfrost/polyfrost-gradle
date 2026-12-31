@@ -110,7 +110,7 @@ object PublishFeature : Feature {
             TOOL,
             Severity.WARNING,
             "A release skips the platforms whose token or Maven login is missing.",
-            "Set the missing properties in the user gradle.properties and run the same command again from the same commit; it uploads only what is missing.",
+            "Set the missing properties in the user gradle.properties, or run gh auth login for GitHub, and run the same command again from the same commit; it uploads only what is missing.",
         ),
         Rule(
             Release.MISSING_SECTION,
