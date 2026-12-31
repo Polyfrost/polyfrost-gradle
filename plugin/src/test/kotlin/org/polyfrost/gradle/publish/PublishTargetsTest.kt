@@ -12,8 +12,10 @@ import org.polyfrost.gradle.features.publish.PublishTargets
 class PublishTargetsTest {
     private val tokens = mapOf("polyfrost.modrinth.token" to "mr", "polyfrost.curseforge.token" to "cf", "polyfrost.github.token" to "gh")
 
-    private fun resolve(toml: Map<String, String>, gradle: Map<String, String> = tokens, force: Boolean = false) =
-        PublishTargets.resolve(toml::get, gradle::get, force)
+    private var cliCalls = 0
+
+    private fun resolve(toml: Map<String, String>, gradle: Map<String, String> = tokens, force: Boolean = false, cli: String? = null) =
+        PublishTargets.resolve(toml::get, gradle::get, force, githubCli = { cli.also { cliCalls++ } })
 
     @Test
     fun `ids and tokens present means a real publish`() {
@@ -78,6 +80,29 @@ class PublishTargetsTest {
         val on = resolve(toml + ("publish.github" to "Polyfrost/Example"))
         assertEquals("Polyfrost/Example", on.github.projectId)
         assertFalse(on.dryRun, on.reasons.joinToString())
+    }
+
+    @Test
+    fun `the gh login stands in for a missing github token`() {
+        val toml = mapOf("publish.modrinth" to "abc", "publish.curseforge" to "", "publish.github" to "Polyfrost/Example")
+        val withoutToken = tokens - "polyfrost.github.token"
+        assertEquals("cli", resolve(toml, withoutToken, cli = "cli").github.token)
+        assertNull(resolve(toml, withoutToken).github.token)
+        val githubOnly = resolve(toml + ("publish.modrinth" to ""), emptyMap(), cli = "cli")
+        assertFalse(githubOnly.dryRun, githubOnly.reasons.joinToString())
+        assertEquals(3, cliCalls)
+
+        assertEquals("gh", resolve(toml, cli = "cli").github.token)
+        assertNull(resolve(toml - "publish.github", withoutToken, cli = "cli").github.token)
+        assertTrue(resolve(toml, withoutToken, force = true, cli = "cli").dryRun)
+        assertEquals(3, cliCalls)
+    }
+
+    @Test
+    fun `the gh login alone never makes a build without tokens live`() {
+        val toml = mapOf("publish.modrinth" to "abc", "publish.curseforge" to "", "publish.github" to "Polyfrost/Example")
+        assertTrue(resolve(toml, emptyMap(), cli = "cli").dryRun)
+        assertEquals(0, cliCalls)
     }
 
     @Test

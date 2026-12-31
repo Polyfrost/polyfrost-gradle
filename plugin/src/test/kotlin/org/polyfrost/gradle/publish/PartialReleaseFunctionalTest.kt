@@ -5,6 +5,7 @@ import kotlin.random.Random
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.polyfrost.gradle.publish.ReleaseFixture.Companion.TOKEN
@@ -38,7 +39,7 @@ class PartialReleaseFunctionalTest {
         val first = release()
         assertTrue(first.contains("warning: Could not check whether example-1.0.0+26.1.jar is already on Modrinth"), first)
         assertTrue(first.contains("warning: [polyfrost:publish.missing-token] CurseForge is skipped because the Gradle property polyfrost.curseforge.token is not set."), first)
-        assertTrue(first.contains("warning: [polyfrost:publish.missing-token] GitHub is skipped because the Gradle property polyfrost.github.token is not set."), first)
+        assertTrue(first.contains("warning: [polyfrost:publish.missing-token] GitHub is skipped because the Gradle property polyfrost.github.token is not set and gh isn't logged in."), first)
         assertTrue(first.contains("> Task :minecraft:26.1:publishCurseforge SKIPPED"), first)
         assertEquals(jars, platforms.modrinth.sorted(), first)
         assertEquals("v1.0.0", fixture.remoteGit("tag", "--list"))
@@ -79,6 +80,31 @@ class PartialReleaseFunctionalTest {
         platforms.githubBroken = true
         val fifth = release(curseforgeToken, githubToken)
         assertEquals(jars.size * 2, platforms.github.size, fifth)
+    }
+
+    @Test
+    fun `the gh login publishes the GitHub release, and a refused one fails after every other upload`(@TempDir root: File) = FakePlatforms().use { platforms ->
+        assumeTrue(runCatching { ProcessBuilder("gh", "--version").start().waitFor() }.getOrNull() == 0, "needs gh")
+        val fixture = ReleaseFixture(root)
+        fixture.setUpStandalone(
+            github = "Polyfrost/Example",
+            rootScript = platforms.script,
+            libraryScript = mavenNode("${platforms.url}/maven/releases"),
+            nodeScript = "$nodeScript\n${platforms.script}",
+        )
+        fun release() = fixture.runner("publishMods", "publish", TOKEN).withEnvironment(fixture.env + ("GH_TOKEN" to "fake-token"))
+
+        platforms.githubWritable = false
+        val refused = release().buildAndFail().output
+        assertTrue(refused.contains("> Task :publishGithub FAILED"), refused)
+        assertEquals(jars, platforms.modrinth.sorted(), refused)
+        assertTrue(platforms.maven.isNotEmpty(), refused)
+
+        platforms.githubWritable = true
+        val finished = release().build().output
+        assertEquals(jars, platforms.github.sorted(), finished)
+        assertEquals(jars, platforms.modrinth.sorted(), finished)
+        assertFalse((refused + finished).contains("fake-token"), finished)
     }
 
     @Test

@@ -117,7 +117,7 @@ Pass these with `-P<name>=<value>` or put them in `gradle.properties`.
 | `polyfrost.group` | `org.polyfrost`, none in a namespaced build | Maven group for a mod without `mod.group`, and for `integration(...)` without a `group`. |
 | `polyfrost.smoke.force` | `false` | `true` launches `prodSmokeTest` even when another game client is running. |
 | `autoWorld` | unset | Dev runs join this singleplayer world. |
-| `polyfrost.modrinth.token` / `polyfrost.curseforge.token` / `polyfrost.github.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. |
+| `polyfrost.modrinth.token` / `polyfrost.curseforge.token` / `polyfrost.github.token` | unset | Upload tokens. Keep them in the user `gradle.properties`, never in a repo. Without the GitHub token, a release uses the login of the GitHub CLI (`gh auth login`). |
 | `polyfrost.maven.username` / `polyfrost.maven.token` | unset | Maven credentials. |
 | `publish.modrinth.compose-bundle` / `publish.curseforge.compose-bundle.slug` | unset | Compose bundle slug to require, when the Compose compiler plugin is applied. |
 | `kotlin.daemon.jvmargs` | the Gradle daemon's `-Xmx`, or `-Xmx4G` | JVM arguments for the Kotlin daemon. The plugin swaps any garbage collector flag in it for its own G1 flags. |

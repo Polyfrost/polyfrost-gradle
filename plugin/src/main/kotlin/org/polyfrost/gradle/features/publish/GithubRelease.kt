@@ -1,5 +1,6 @@
 package org.polyfrost.gradle.features.publish
 
+import java.util.concurrent.Callable
 import me.modmuss50.mpp.ModPublishExtension
 import me.modmuss50.mpp.MppPlugin
 import me.modmuss50.mpp.PublishModTask
@@ -74,9 +75,12 @@ object GithubRelease {
             allowEmptyFiles.set(true)
             BuildState.of(root).githubParent = GithubParent(this, root.layout.buildDirectory.file("publishMods/$TASK.json"))
         }
+        val state = BuildState.of(root)
         root.tasks.named(TASK) {
             dependsOn(":${Release.PREFLIGHT_TASK}")
             mustRunAfter(root.tasks.matching { it.name == Release.TAG_TASK })
+            // last, so a GitHub release that fails can't stop another upload
+            mustRunAfter(Callable { state.tagAfter.toList() })
         }
     }
 }

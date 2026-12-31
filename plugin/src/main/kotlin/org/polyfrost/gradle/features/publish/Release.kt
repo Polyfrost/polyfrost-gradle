@@ -74,6 +74,9 @@ object Release {
         .map { it.substringAfterLast(':') }
         .any { it.startsWith("publish") && !it.endsWith("ToMavenLocal") }
 
+    private fun tagRequested(project: Project): Boolean =
+        project.gradle.startParameter.taskNames.any { it.substringAfterLast(':') == TAG_TASK }
+
     fun standaloneVersion(root: Project): String {
         val declared = releaseLookup(root)("mod.version")?.trim()
         val project = root.version.toString().takeIf { it.isNotBlank() && it != Project.DEFAULT_VERSION }
@@ -97,6 +100,8 @@ object Release {
             properties::get,
             flag(project, PublishTargets.DRY_RUN_PROPERTY),
             properties::key,
+            // the login is only looked up for a release, not for every build
+            { if (requested(project) || tagRequested(project)) GithubCli.token(project) else null },
         )
     }
 
@@ -105,7 +110,7 @@ object Release {
             val problem = ReleaseProblem(
                 MISSING_TOKEN,
                 reason,
-                "To finish the release, set it, for example in the user gradle.properties, and run the same command again. It uploads only what is missing.",
+                "To finish the release, set it, for example in the user gradle.properties, or run gh auth login for GitHub, and run the same command again. It uploads only what is missing.",
             )
             task.logger.warn("warning: ${problem.format()}")
         }

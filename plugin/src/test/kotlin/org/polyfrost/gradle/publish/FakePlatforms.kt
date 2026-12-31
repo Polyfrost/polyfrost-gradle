@@ -19,6 +19,10 @@ class FakePlatforms : AutoCloseable {
     @Volatile
     var githubReleases = 0
 
+    // GitHub answers a token that can't write to a repository as if there were none
+    @Volatile
+    var githubWritable = true
+
     // Modrinth hides a draft project from a token that can't read it
     @Volatile
     var modrinthReadable = true
@@ -96,6 +100,7 @@ class FakePlatforms : AutoCloseable {
         }
         path == "/repos/Polyfrost/Example" -> """{"full_name":"Polyfrost/Example"}"""
         path.contains("/git/ref/") -> "{}"
+        method == "POST" && !githubWritable -> null
         method == "POST" -> {
             githubReleases++
             release()
