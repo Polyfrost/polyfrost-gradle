@@ -94,6 +94,15 @@ class MixinTestFunctionalTest {
     }
 
     @Test
+    fun `the tests do not wait for the mod jar`() {
+        copyMod()
+        val output = GradleRunner.create().withProjectDir(dir).withPluginClasspath()
+            .withArguments(":$node:test", "-m", "--console=plain", "--configuration-cache").build().output
+        assertTrue(":$node:compileTestKotlin SKIPPED" in output, output)
+        assertTrue(":$node:jar SKIPPED" !in output, output)
+    }
+
+    @Test
     fun `the generated mixin test fails on a mixin whose target method does not exist`() {
         breakMixins(copyMod())
         val output = runner().buildAndFail().output
