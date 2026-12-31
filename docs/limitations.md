@@ -28,3 +28,11 @@ Mods turn on Gradle's [isolated projects](https://docs.gradle.org/current/usergu
 `org.polyfrost.release` needs [one line in `settings.gradle.kts`](standalone.md#isolated-projects) with isolated projects on.
 
 `org.polyfrost.quality` still fails with isolated projects on when it is on subprojects of a root without a Polyfrost plugin, because the first of them adds `polyCheck` and the other root tasks to the root project. Apply `org.polyfrost.quality`, `org.polyfrost.release` or `org.polyfrost.mod.root` to the root as well.
+
+### Configure on demand
+
+With isolated projects on, Gradle configures every node for every command and ignores `org.gradle.configureondemand`. `org.gradle.internal.isolated-projects.configure-on-demand=tasks` changes that for tasks. IDE imports still configure everything.
+
+- It is an internal Gradle property, off by default, so a Gradle update can drop or rename it. Builds then configure every node again and still work.
+- Only task names with a path benefit, such as `:26.4-fabric:build` or `:printVersions`. For a name without a path, such as `build` or `polyCheck`, Gradle looks for the task in every project.
+- `:polyCheck`, `:polyFix` and `:polyCheckSource` fail with it, because they need every node. Leave out the colon.

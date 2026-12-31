@@ -68,7 +68,10 @@ object PolyCheck {
             selectNodes(nodes.get(), active.orNull, allNodesRequested(root))
         }
         val state = BuildState.of(root)
-        val others = root.provider { state.checkedProjects.sorted() }
+        val others = root.provider {
+            state.requireEveryProject(root)
+            state.checkedProjects.sorted()
+        }
         val sourceCheck = root.tasks.register(SOURCE_CHECK) {
             group = GROUP
             description = "Runs the Polyfrost checks that read the shared sources once."

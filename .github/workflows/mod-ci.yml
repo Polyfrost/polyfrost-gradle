@@ -59,6 +59,8 @@ jobs:
       - run: |
           chmod +x ./gradlew
           echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
+          # isolated projects otherwise configure every node in every job, and each job then caches Minecraft for all of them
+          echo 'org.gradle.internal.isolated-projects.configure-on-demand=tasks' >> gradle.properties
           # without this, a restored cache hides new polyfrost-gradle releases for up to a day
           mkdir -p ~/.gradle/init.d
           echo 'beforeSettings { it.buildscript.configurations.configureEach { resolutionStrategy.cacheDynamicVersionsFor(0, "seconds") } }' > ~/.gradle/init.d/dynamic-versions.gradle
@@ -67,7 +69,7 @@ jobs:
         id: versions
         run: |
           # not piped, so a failed build stops the step with its own error
-          output="$(./gradlew printVersions -q --console=plain)"
+          output="$(./gradlew :printVersions -q --console=plain)"
           nodes="$(tail -n 1 <<< "$output")"
           if ! echo "$nodes" | jq -e 'type == "array" and length > 0' > /dev/null; then
             echo "::error::printVersions did not print a JSON array of nodes. It printed: $nodes"
@@ -128,12 +130,14 @@ jobs:
       - run: |
           chmod +x ./gradlew
           echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
+          # isolated projects otherwise configure every node in every job, and each job then caches Minecraft for all of them
+          echo 'org.gradle.internal.isolated-projects.configure-on-demand=tasks' >> gradle.properties
           # without this, a restored cache hides new polyfrost-gradle releases for up to a day
           mkdir -p ~/.gradle/init.d
           echo 'beforeSettings { it.buildscript.configurations.configureEach { resolutionStrategy.cacheDynamicVersionsFor(0, "seconds") } }' > ~/.gradle/init.d/dynamic-versions.gradle
 
       - name: Register problem matcher
-        run: ./gradlew writeProblemMatcher --console=plain
+        run: ./gradlew :writeProblemMatcher --console=plain
 
       - name: Check and build
         run: ./gradlew --continue ":$NODE:polyCheckNode" ":$NODE:build"
@@ -240,12 +244,14 @@ jobs:
       - run: |
           chmod +x ./gradlew
           echo 'org.gradle.mirror.maven.settings=true' >> gradle.properties
+          # isolated projects otherwise configure every node in every job, and each job then caches Minecraft for all of them
+          echo 'org.gradle.internal.isolated-projects.configure-on-demand=tasks' >> gradle.properties
           # without this, a restored cache hides new polyfrost-gradle releases for up to a day
           mkdir -p ~/.gradle/init.d
           echo 'beforeSettings { it.buildscript.configurations.configureEach { resolutionStrategy.cacheDynamicVersionsFor(0, "seconds") } }' > ~/.gradle/init.d/dynamic-versions.gradle
 
       - name: Register problem matcher
-        run: ./gradlew writeProblemMatcher --console=plain
+        run: ./gradlew :writeProblemMatcher --console=plain
 
       - name: Read the pull request description
         if: github.event.pull_request

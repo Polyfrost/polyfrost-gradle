@@ -21,6 +21,7 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.language.jvm.tasks.ProcessResources
 import org.gradle.process.CommandLineArgumentProvider
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.polyfrost.gradle.Feature
 import org.polyfrost.gradle.ModContext
 import org.polyfrost.gradle.ModLoader
@@ -100,7 +101,8 @@ object TestFeature : Feature {
             javaDir.set(generated.map { it.dir("java") })
             resourcesDir.set(generated.map { it.dir("resources") })
         }
-        val test = project.extensions.getByType(SourceSetContainer::class.java).getByName("test")
+        val sourceSets = project.extensions.getByType(SourceSetContainer::class.java)
+        val test = sourceSets.getByName("test")
         test.java.srcDir(generate.flatMap { it.javaDir })
         test.resources.srcDir(generate.flatMap { it.resourcesDir })
         project.tasks.named(test.compileJavaTaskName, JavaCompile::class.java) {
@@ -110,7 +112,11 @@ object TestFeature : Feature {
             filesMatching(TestSources.LOG4J_CONFIG) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
         }
         project.pluginManager.withPlugin(KOTLIN_JVM) {
-            project.tasks.matching { it.name == "compileTestKotlin" }.configureEach { dependsOn(generate) }
+            project.tasks.withType(KotlinJvmCompile::class.java).matching { it.name == "compileTestKotlin" }.configureEach {
+                dependsOn(generate)
+                // Kotlin adds the mod jar too, which would make the tests wait until it is packed
+                friendPaths.setFrom(sourceSets.getByName("main").output.classesDirs)
+            }
         }
     }
 

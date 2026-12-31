@@ -48,7 +48,7 @@ Jobs:
 | `bundle` | Merges every node's jars into one artifact named after the repository, with `-beta` for beta builds. It runs even when some nodes failed. 10 minute limit. |
 | `source` | `writeProblemMatcher`, then `./gradlew --continue polyCheckSource` with full git history, so `changelogLint` sees the tags and `changelogRequireEntry` sees the base branch. It gets the current pull request description in `PULL_REQUEST_DESCRIPTION`, for a `Changelog skipped: <reason>` line; a workflow of your own has to set that itself. Uploads the summary and the import reports as `polyfrost-report-source`. 30 minute limit. |
 
-All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations.
+All jobs that run Gradle install JDK 21 and 25 (Temurin) and use `gradle/actions/setup-gradle`, which validates the Gradle wrapper and only writes its cache from the default branch. The `node` and `source` jobs set the beta variable (`POLYFROST_BETA`, or the namespaced one) from the `beta` input. They also turn on [configure on demand](limitations.md#configure-on-demand), so a job sets up and caches Minecraft only for its own node. GitHub sets `CI=true`, so `polyCheckReport` covers every node, and `GITHUB_ACTIONS=true`, so it prints annotations.
 
 ### Mods with a property namespace
 

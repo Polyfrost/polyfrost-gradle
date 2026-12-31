@@ -126,6 +126,7 @@ org.gradle.parallel=true
 org.gradle.caching=true
 org.gradle.configuration-cache=true
 org.gradle.isolated-projects=true
+org.gradle.internal.isolated-projects.configure-on-demand=tasks
 org.gradle.kotlin.dsl.allWarningsAsErrors=true
 detekt.use.worker.api=true
 org.gradle.mirror.maven.settings=true
@@ -136,7 +137,7 @@ org.gradle.mirror.maven.settings=true
 - `detekt.use.worker.api=true` runs Detekt in its own process. Inside the daemon it keeps its memory and holds jars open, so `clean` fails on Windows. That process gets a 2 GB heap, and only one runs at a time. Detekt's own parallel mode is off, because it [crashes at random](https://github.com/detekt/detekt/issues/9121).
 - `org.gradle.mirror.maven.settings=true` makes Gradle use the Maven mirrors in `~/.m2/settings.xml`. The CI workflows set up a Maven Central mirror there.
 - `org.gradle.caching=true` lets a clean build, or another worktree of the same mod, reuse compile and test outputs.
-- `org.gradle.configuration-cache=true` skips configuration when nothing changed, `org.gradle.isolated-projects=true` configures the nodes in parallel and only when a task needs them (see [Known limitations](limitations.md#isolated-projects)), and `org.gradle.kotlin.dsl.allWarningsAsErrors=true` fails on build script warnings, as the sources already do.
+- `org.gradle.configuration-cache=true` skips configuration when nothing changed, `org.gradle.isolated-projects=true` configures the nodes in parallel (see [Known limitations](limitations.md#isolated-projects)), `org.gradle.internal.isolated-projects.configure-on-demand=tasks` makes `./gradlew :<node>:build` configure only that node instead of all of them (see [Configure on demand](limitations.md#configure-on-demand)), and `org.gradle.kotlin.dsl.allWarningsAsErrors=true` fails on build script warnings, as the sources already do.
 - `org.polyfrost.mod.root` warns (rule `core.daemon-args`) when the flags, the Detekt line or the mirror line are missing, and prints the lines to add. Run `./gradlew --stop` once after changing `org.gradle.jvmargs`.
 - Each node's `test` boots Minecraft in its own JVM. At most two test JVMs run at once, so a full build doesn't start one per node.
 
