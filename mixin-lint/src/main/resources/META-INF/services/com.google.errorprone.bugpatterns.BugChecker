@@ -11,6 +11,7 @@ org.polyfrost.lint.mixin.VanillaAccessor
 org.polyfrost.lint.mixin.DuckInterface
 org.polyfrost.lint.mixin.MixinClassModifiers
 org.polyfrost.lint.mixin.OwnCodeMixin
+org.polyfrost.lint.mixin.BrittleInjectionPoint
 org.polyfrost.lint.mixin.InlineWrap
 org.polyfrost.lint.mixin.LocalArgument
 org.polyfrost.lint.mixin.AllowInjectorReason

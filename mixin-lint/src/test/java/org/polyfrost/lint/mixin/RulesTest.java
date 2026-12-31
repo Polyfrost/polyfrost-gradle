@@ -61,6 +61,7 @@ class RulesTest {
             DuckInterface.class,
             MixinClassModifiers.class,
             OwnCodeMixin.class,
+            BrittleInjectionPoint.class,
             InlineWrap.class,
             LocalArgument.class,
             AllowInjectorReason.class,
