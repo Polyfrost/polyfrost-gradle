@@ -241,6 +241,7 @@ object QualityFeature : Feature {
                 target.nullSafePackages.get(),
                 target.lint.javaPackages.get(),
                 target.lint.noMixinPackages.get(),
+                target.lint.allowMixinPackages.get(),
                 warnOnly.get(),
             )
         }

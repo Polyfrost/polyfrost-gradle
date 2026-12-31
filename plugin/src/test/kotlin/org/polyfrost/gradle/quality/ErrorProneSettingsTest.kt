@@ -18,6 +18,7 @@ class ErrorProneSettingsTest {
         modId: String? = "polysprint",
         javaPackages: Set<String> = emptySet(),
         noMixinPackages: Set<String> = emptySet(),
+        allowMixinPackages: Set<String> = emptySet(),
         warnOnly: Boolean = false,
         nullSafePackages: Set<String> = setOf("org.polyfrost", "dev.example"),
     ): List<String> =
@@ -31,6 +32,7 @@ class ErrorProneSettingsTest {
             nullSafePackages,
             javaPackages,
             noMixinPackages,
+            allowMixinPackages,
             warnOnly,
         )
 
@@ -144,6 +146,8 @@ class ErrorProneSettingsTest {
         val lint = ProjectBuilder.builder().build().objects.newInstance(LintSpec::class.java)
         lint.noMixinPackages.add("cc.api")
         assertTrue("-XepOpt:Polyfrost:NoMixinPackages=org.polyfrost,cc.api" in args(noMixinPackages = lint.noMixinPackages.get()))
+        assertFalse(args().any { it.startsWith("-XepOpt:Polyfrost:AllowMixinPackages") })
+        assertTrue("-XepOpt:Polyfrost:AllowMixinPackages=org.polyfrost.bundled" in args(allowMixinPackages = setOf("org.polyfrost.bundled")))
     }
 
     @Test

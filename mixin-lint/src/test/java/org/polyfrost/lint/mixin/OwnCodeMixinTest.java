@@ -44,6 +44,22 @@ class OwnCodeMixinTest {
     }
 
     @Test
+    void allowsExcludedPackages() {
+        helper.setArgs(
+                        "-XepOpt:Polyfrost:NoMixinPackages=org.polyfrost",
+                        "-XepOpt:Polyfrost:AllowMixinPackages=org.polyfrost.other")
+                .addSourceLines("test/Mixins.java", Sources.mixin("""
+                        import org.polyfrost.other.Other;
+                        @Mixin(Other.class)
+                        abstract class OtherMixin {}
+                        @Mixin(targets = "org.polyfrost.otherwise.Lookalike")
+                        // BUG: Diagnostic contains: org.polyfrost.otherwise.Lookalike
+                        abstract class LookalikeMixin {}
+                        """))
+                .doTest();
+    }
+
+    @Test
     void allowsEverythingWithoutAList() {
         helper.addSourceLines("test/OtherMixin.java", Sources.mixin("""
                         import org.polyfrost.other.Other;

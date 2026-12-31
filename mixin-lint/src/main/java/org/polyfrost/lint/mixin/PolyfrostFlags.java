@@ -10,6 +10,7 @@ public final class PolyfrostFlags {
     public static final String LOADER = "Polyfrost:Loader";
     public static final String JAVA_PACKAGES = "Polyfrost:JavaPackages";
     public static final String NO_MIXIN_PACKAGES = "Polyfrost:NoMixinPackages";
+    public static final String ALLOW_MIXIN_PACKAGES = "Polyfrost:AllowMixinPackages";
 
     private PolyfrostFlags() {}
 
@@ -27,6 +28,10 @@ public final class PolyfrostFlags {
 
     public static Set<String> noMixinPackages(ErrorProneFlags flags) {
         return flags.getSetOrEmpty(NO_MIXIN_PACKAGES);
+    }
+
+    public static Set<String> allowMixinPackages(ErrorProneFlags flags) {
+        return flags.getSetOrEmpty(ALLOW_MIXIN_PACKAGES);
     }
 
     public static Optional<McVersion> mcVersion(ErrorProneFlags flags) {

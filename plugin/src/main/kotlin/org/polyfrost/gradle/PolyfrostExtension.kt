@@ -183,6 +183,7 @@ abstract class LintSpec @Inject constructor(objects: ObjectFactory) {
 
     // a value instead of a convention, because addAll would drop a convention
     val noMixinPackages: SetProperty<String> = objects.setProperty(String::class.java).value(setOf("org.polyfrost"))
+    val allowMixinPackages: SetProperty<String> = objects.setProperty(String::class.java)
 
     fun error(vararg checks: String) {
         errors.addAll(*checks)

@@ -78,6 +78,7 @@ object ErrorProneSettings {
         nullSafePackages: Set<String>,
         javaPackages: Set<String>,
         noMixinPackages: Set<String>,
+        allowMixinPackages: Set<String>,
         warnOnly: Boolean,
     ): List<String> = buildList {
         severities(errors, warnings, disabled).forEach { (check, severity) ->
@@ -97,6 +98,7 @@ object ErrorProneSettings {
         if (loader != null) add("-XepOpt:Polyfrost:Loader=$loader")
         if (javaPackages.isNotEmpty()) add("-XepOpt:Polyfrost:JavaPackages=${javaPackages.joinToString(",")}")
         if (noMixinPackages.isNotEmpty()) add("-XepOpt:Polyfrost:NoMixinPackages=${noMixinPackages.joinToString(",")}")
+        if (allowMixinPackages.isNotEmpty()) add("-XepOpt:Polyfrost:AllowMixinPackages=${allowMixinPackages.joinToString(",")}")
         // NullAway refuses to start without either of these
         if (nullSafePackages.isEmpty()) {
             add("-XepOpt:NullAway:OnlyNullMarked=true")

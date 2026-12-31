@@ -23,6 +23,7 @@ public final class OwnCodeMixin extends BugChecker implements ClassTreeMatcher {
             + " use that, because a mixin breaks as soon as the class changes.";
 
     private final Set<String> packages;
+    private final Set<String> allowed;
 
     public OwnCodeMixin() {
         this(ErrorProneFlags.empty());
@@ -30,6 +31,7 @@ public final class OwnCodeMixin extends BugChecker implements ClassTreeMatcher {
 
     public OwnCodeMixin(ErrorProneFlags flags) {
         this.packages = PolyfrostFlags.noMixinPackages(flags);
+        this.allowed = PolyfrostFlags.allowMixinPackages(flags);
     }
 
     @Override
@@ -40,9 +42,13 @@ public final class OwnCodeMixin extends BugChecker implements ClassTreeMatcher {
         }
         return MixinTrees.targets(mixin, state).stream()
                 .map(MixinTarget::name)
-                .filter(name -> packages.stream().anyMatch(own -> name.startsWith(own + ".")))
+                .filter(name -> isIn(packages, name) && !isIn(allowed, name))
                 .findFirst()
                 .map(name -> buildDescription(tree).setMessage(String.format(MESSAGE, name)).build())
                 .orElse(Description.NO_MATCH);
+    }
+
+    private static boolean isIn(Set<String> packages, String name) {
+        return packages.stream().anyMatch(parent -> name.startsWith(parent + "."));
     }
 }
