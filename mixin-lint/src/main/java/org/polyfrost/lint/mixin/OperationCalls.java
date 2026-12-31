@@ -84,6 +84,10 @@ final class OperationCalls extends TreeScanner<Void, Void> {
         return (returns & ZERO) != 0;
     }
 
+    List<MethodInvocationTree> calls() {
+        return calls;
+    }
+
     int callCount() {
         return calls.size();
     }

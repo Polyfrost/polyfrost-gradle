@@ -12,6 +12,10 @@ import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.VariableTree;
 import com.sun.tools.javac.code.Symbol.VarSymbol;
+import com.sun.tools.javac.code.Type;
+import com.sun.tools.javac.code.Types;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.polyfrost.lint.annotations.AllowInjector;
 
 @BugPattern(
@@ -37,6 +41,11 @@ public final class OriginalCall extends BugChecker implements MethodTreeMatcher 
     static final String LOOP_MESSAGE = "original.call(...) is inside a loop, so the wrapped code and other mods'"
             + " wrappers can run many times. Call it once outside the loop if you can, and reuse the result.";
 
+    static final String ARGUMENT_COUNT_MESSAGE = "The wrapped code takes %d argument%s (%s), but this passes %d."
+            + " MixinExtras throws when the call runs. Pass every parameter in front of the Operation, in order.";
+    static final String ARGUMENT_TYPE_MESSAGE = "This passes %s where the wrapped code takes %s. original.call(...)"
+            + " does not convert its arguments, so it throws a ClassCastException when it runs.";
+
     @Override
     public Description matchMethod(MethodTree tree, VisitorState state) {
         if (tree.getBody() == null
@@ -56,6 +65,7 @@ public final class OriginalCall extends BugChecker implements MethodTreeMatcher 
             return Description.NO_MATCH;
         }
         OperationCalls calls = OperationCalls.analyze(ASTHelpers.getSymbol(operationParameter), tree.getBody());
+        checkArguments(tree, operationParameter, calls, state);
         if (calls.escaped()) {
             return Description.NO_MATCH;
         }
@@ -78,5 +88,55 @@ public final class OriginalCall extends BugChecker implements MethodTreeMatcher 
             }
         }
         return Description.NO_MATCH;
+    }
+
+    // call(...) takes Object..., so javac accepts anything, and MixinExtras only casts the arguments when the call runs
+    private void checkArguments(
+            MethodTree tree, VariableTree operationParameter, OperationCalls calls, VisitorState state) {
+        List<Type> expected = tree.getParameters().stream()
+                .takeWhile(parameter -> parameter != operationParameter)
+                .map(parameter -> ASTHelpers.getSymbol(parameter).type)
+                .toList();
+        for (MethodInvocationTree call : calls.calls()) {
+            List<Type> passed = call.getArguments().stream().map(ASTHelpers::getType).toList();
+            if (passed.contains(null) || (passed.size() == 1 && state.getTypes().isArray(passed.get(0)))) {
+                continue;
+            }
+            if (passed.size() != expected.size()) {
+                String types = expected.stream().map(OriginalCall::simpleName).collect(Collectors.joining(", "));
+                state.reportMatch(buildDescription(call)
+                        .setMessage(String.format(
+                                ARGUMENT_COUNT_MESSAGE,
+                                expected.size(),
+                                expected.size() == 1 ? "" : "s",
+                                types,
+                                passed.size()))
+                        .build());
+                continue;
+            }
+            for (int i = 0; i < expected.size(); i++) {
+                if (!canPass(passed.get(i), expected.get(i), state)) {
+                    state.reportMatch(buildDescription(call.getArguments().get(i))
+                            .setMessage(String.format(
+                                    ARGUMENT_TYPE_MESSAGE, simpleName(passed.get(i)), simpleName(expected.get(i))))
+                            .build());
+                }
+            }
+        }
+    }
+
+    private static boolean canPass(Type passed, Type expected, VisitorState state) {
+        Types types = state.getTypes();
+        if (!expected.isPrimitive()) {
+            return types.isCastable(types.boxedTypeOrType(passed), types.erasure(expected));
+        }
+        Type unboxed = types.unboxedTypeOrType(passed);
+        return unboxed.isPrimitive()
+                ? unboxed.hasTag(expected.getTag())
+                : types.isCastable(passed, types.boxedClass(expected).type);
+    }
+
+    private static String simpleName(Type type) {
+        return type.isPrimitive() || type.tsym == null ? type.baseType().toString() : type.tsym.getSimpleName().toString();
     }
 }

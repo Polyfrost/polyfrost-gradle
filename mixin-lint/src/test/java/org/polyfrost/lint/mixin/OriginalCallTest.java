@@ -291,4 +291,54 @@ class OriginalCallTest {
                 .expectResult(Result.OK)
                 .doTest();
     }
+
+    @Test
+    void flagsArgumentsTheOperationCannotTake() {
+        helper.addSourceLines("test/TargetMixin.java", mixin(WRAP + """
+                  private int testmod$missing(Target self, int x, Operation<Integer> original) {
+                    // BUG: Diagnostic contains: takes 2 arguments (Target, int), but this passes 1
+                    return original.call(x);
+                  }
+                """ + WRAP + """
+                  private float testmod$widened(Target self, float x, Operation<Float> original, @Local int y) {
+                    // BUG: Diagnostic contains: passes int where the wrapped code takes float
+                    return original.call(self, y);
+                  }
+                """ + WRAP + """
+                  private int testmod$swapped(Target self, String name, Operation<Integer> original) {
+                    // BUG: Diagnostic contains: passes String where the wrapped code takes Target
+                    return original.call(name, self);
+                  }
+                  @WrapMethod(method = "compute")
+                  private int testmod$method(int x, Operation<Integer> original) {
+                    // BUG: Diagnostic contains: takes 1 argument (int), but this passes 0
+                    return original.call();
+                  }
+                """))
+                .expectResult(Result.ERROR)
+                .doTest();
+    }
+
+    @Test
+    void allowsArgumentsTheOperationCanTake() {
+        helper.addSourceLines("test/TargetMixin.java", mixin(WRAP + """
+                  private int testmod$boxed(Target self, int x, Operation<Integer> original, @Local Integer boxed) {
+                    return original.call(self, boxed);
+                  }
+                """ + WRAP + """
+                  private int testmod$object(Target self, int x, Operation<Integer> original) {
+                    return original.call((Object) this, 3);
+                  }
+                """ + WRAP + """
+                  private int testmod$nothing(Target self, String name, Operation<Integer> original) {
+                    return original.call(self, null);
+                  }
+                """ + WRAP + """
+                  private int testmod$array(Target self, int x, Operation<Integer> original) {
+                    return original.call(new Object[] {self, x});
+                  }
+                """))
+                .expectNoDiagnostics()
+                .doTest();
+    }
 }
