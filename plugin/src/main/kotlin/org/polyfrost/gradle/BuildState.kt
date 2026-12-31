@@ -1,6 +1,7 @@
 package org.polyfrost.gradle
 
 import java.util.concurrent.ConcurrentHashMap
+import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
@@ -17,6 +18,9 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
     var settingsPlugin: Boolean = false
 
     val rootPlugins: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // every project the settings plugin saw being configured; with configure on demand that isn't all of them
+    val configuredProjects: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     @Volatile
     var rootRatchetFrom: Provider<String>? = null
@@ -62,6 +66,14 @@ abstract class BuildState : BuildService<BuildServiceParameters.None> {
 
     // the publish tasks that succeeded, by path; filled while tasks run, so it is never read from the configuration cache
     val finishedUploads: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /**
+     * Fails when Gradle skipped a project of [root], because what the projects leave here is then incomplete.
+     */
+    fun requireEveryProject(root: Project) {
+        if (!settingsPlugin || configuredProjects.containsAll(root.subprojects.map { it.path })) return
+        throw GradleException("polyCheck, polyCheckSource and polyFix need every project, but Gradle configured only some. Run them without a leading colon.")
+    }
 
     companion object {
         fun provider(project: Project): Provider<BuildState> =

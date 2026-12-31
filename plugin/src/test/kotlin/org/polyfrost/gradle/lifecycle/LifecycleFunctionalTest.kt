@@ -92,6 +92,20 @@ class LifecycleFunctionalTest {
     }
 
     @Test
+    fun `configure on demand never leaves out a node's checks`() {
+        project()
+        dir.resolve("gradle.properties").appendText("org.gradle.internal.isolated-projects.configure-on-demand=tasks\n")
+        dir.resolve("settings.gradle.kts").appendText("\ninclude(\":lib\")\n")
+        dir.resolve("lib").mkdirs()
+        dir.resolve("lib/build.gradle.kts").writeText("plugins { id(\"org.polyfrost.quality\") }\n")
+        assertTrue(":lib:polyCheckNode" in dryRun("polyCheck"))
+        for (task in listOf(":polyCheck", ":polyCheckSource", ":polyFix")) {
+            val output = run(task, "-m").buildAndFail().output
+            assertTrue("Run them without a leading colon." in output, output)
+        }
+    }
+
+    @Test
     fun `polyFix covers the active node and the source fixes by default`() {
         project()
         val tasks = dryRun("polyFix")

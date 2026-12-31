@@ -107,8 +107,13 @@ object QualityFeature : Feature {
             this.warnOnly.set(warnOnly)
             summary.set(project.layout.buildDirectory.file("polyfrost/unused-imports.txt"))
             problems.set(PolyCheck.problemsFile(project, UNUSED_IMPORTS))
-            val reporting = BuildState.of(project).unusedImportNodes
-            dependsOn(nodes.map { list -> list.filter(reporting::contains).map { node -> ":$node:$UNUSED_IMPORT_REPORT" } })
+            val state = BuildState.of(project)
+            dependsOn(
+                nodes.map { list ->
+                    state.requireEveryProject(project)
+                    list.filter(state.unusedImportNodes::contains).map { node -> ":$node:$UNUSED_IMPORT_REPORT" }
+                },
+            )
         }
         PolyCheck.check(project, unused, CheckTier.SOURCE)
     }
