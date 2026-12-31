@@ -81,7 +81,7 @@
     "id": "BrittleInjectionPoint",
     "severity": "ERROR",
     "summary": "An injection point depends on the instructions around its target, so it breaks or moves when the target method changes.",
-    "fix": "Replace INVOKE_ASSIGN with @ModifyExpressionValue or an @Expression, remove Shift.BEFORE, target the instruction directly instead of using Shift.BY, and use @Local instead of LocalCapture."
+    "fix": "Replace INVOKE_ASSIGN with @ModifyExpressionValue or an @Expression, remove Shift.BEFORE, target the instruction directly instead of using Shift.BY, give FIELD an opcode, and use @Local instead of LocalCapture."
   },
   {
     "id": "InlineWrap",

@@ -26,6 +26,8 @@ public final class BrittleInjectionPoint extends BugChecker implements Annotatio
             + " instruction too early, usually between the target's arguments. Remove the shift.";
     static final String BY_MESSAGE = "Shift.BY counts instructions, so it silently lands somewhere else when the target"
             + " method changes. Target the instruction you need, or match it with an @Expression.";
+    static final String OPCODE_MESSAGE = "FIELD without an opcode matches both reads and writes of the field, so it can"
+            + " silently gain a target. Add opcode = Opcodes.GETFIELD, PUTFIELD, GETSTATIC, or PUTSTATIC.";
     static final String LOCALS_MESSAGE = "LocalCapture needs the exact list of local variables, so any new one breaks it."
             + " Use @Local for the ones you need.";
 
@@ -47,8 +49,12 @@ public final class BrittleInjectionPoint extends BugChecker implements Annotatio
         if (!MixinNames.AT.equals(name)) {
             return null;
         }
-        if ("INVOKE_ASSIGN".equals(ASTHelpers.constValue(arguments.get("value"), String.class))) {
+        String point = ASTHelpers.constValue(arguments.get("value"), String.class);
+        if ("INVOKE_ASSIGN".equals(point)) {
             return INVOKE_ASSIGN_MESSAGE;
+        }
+        if ("FIELD".equals(point) && !arguments.containsKey("opcode")) {
+            return OPCODE_MESSAGE;
         }
         String shift = constant(arguments.get("shift"));
         if ("BEFORE".equals(shift)) {
