@@ -18,7 +18,7 @@ class ClassIndex(
     val classes: Set<String>,
     val mixins: Map<String, String>,
     val strings: List<StringConstant>,
-    val droppedInitialisers: List<DroppedInitialiser>,
+    val mixinNodes: List<ClassNode>,
 ) {
     fun hasClass(binaryName: String): Boolean = binaryName.replace('.', '/') in classes
 }
@@ -42,7 +42,7 @@ object ClassScanner {
         val classes = linkedSetOf<String>()
         val mixins = linkedMapOf<String, String>()
         val strings = mutableListOf<StringConstant>()
-        val dropped = mutableListOf<DroppedInitialiser>()
+        val nodes = mutableListOf<ClassNode>()
         for (root in roots) {
             if (!root.isDirectory) continue
             root.walkTopDown().filter { it.isFile && it.extension == "class" }.sortedBy { it.path }.forEach { file ->
@@ -53,11 +53,10 @@ object ClassScanner {
                 classes += name
                 if (!visitor.mixin) return@forEach
                 mixins[name] = visitor.source()
-                val node = ClassNode().also { reader.accept(it, ClassReader.SKIP_FRAMES) }
-                MixinInitialiserChecks.dropped(node).forEach { (field, line) -> dropped += DroppedInitialiser(visitor.source(), field, line) }
+                nodes += ClassNode().also { reader.accept(it, ClassReader.SKIP_FRAMES) }
             }
         }
-        return ClassIndex(classes, mixins, strings, dropped)
+        return ClassIndex(classes, mixins, strings, nodes)
     }
 
     private class Visitor(private val strings: MutableList<StringConstant>) : ClassVisitor(API) {

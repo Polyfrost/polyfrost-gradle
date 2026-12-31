@@ -13,8 +13,8 @@ object Fixtures {
 
     fun text(path: String): String = file(path).readText(Charsets.UTF_8)
 
-    fun compileClasses(output: File): File {
-        val sources = file("classes").walkTopDown().filter { it.extension == "java" }.toList()
+    fun compileClasses(output: File, vararg roots: String = arrayOf("classes")): File {
+        val sources = roots.flatMap { file(it).walkTopDown() }.filter { it.extension == "java" }
         val compiler = requireNotNull(ToolProvider.getSystemJavaCompiler()) { "tests need a JDK" }
         val args = listOf("-d", output.absolutePath, "-g") + sources.map { it.absolutePath }
         val result = compiler.run(null, null, null, *args.toTypedArray())

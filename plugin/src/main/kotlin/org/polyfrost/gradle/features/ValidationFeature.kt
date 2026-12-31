@@ -143,8 +143,9 @@ object ValidationFeature : Feature {
             ownConfigs.set(MixinsFeature.configs(project))
             sourceConfigs.from(project.fileTree(project.rootDir.resolve("src/main/resources")) { include("*.json") })
         }
-        register("validateMixins", ValidateMixins::class.java, "Checks that every @Mixin class is listed in a mixin config and every listed class exists.") {
+        register("validateMixins", ValidateMixins::class.java, "Checks that every mixin is listed in a config and that its injectors match something in the classes it compiles against.") {
             this.classes.from(classes)
+            compileClasspath.from(project.configurations.named(COMPILE_CLASSPATH))
         }
         register("validateModJson", ValidateModJson::class.java, "Checks fabric.mod.json fields, entrypoints, referenced files and dependency bounds.") {
             this.classes.from(classes)

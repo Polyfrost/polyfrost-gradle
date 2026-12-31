@@ -1,6 +1,7 @@
 package org.polyfrost.gradle.features.validation
 
 import java.io.File
+import java.net.URLClassLoader
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
@@ -10,6 +11,7 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
@@ -164,6 +166,9 @@ abstract class ValidateMixins : ValidationTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val classes: ConfigurableFileCollection
 
+    @get:Classpath
+    abstract val compileClasspath: ConfigurableFileCollection
+
     override fun problems(): List<Problem> {
         val doc = modJsonDocument() ?: return emptyList()
         val index = ClassScanner.scan(classes.files)
@@ -178,9 +183,9 @@ abstract class ValidateMixins : ValidationTask() {
             }
             LoadedMixinConfig(resourcePath(name), parsed)
         }
-        val sourced = setOf(ValidationRules.mixinUnlisted, ValidationRules.mixinInitialiser)
-        return (MixinListingChecks.check(configs, index) + MixinInitialiserChecks.check(index)).map {
-            if (it.rule in sourced) it.copy(file = sourcePath(it.file)) else it
+        val targets = URLClassLoader((classes + compileClasspath).map { it.toURI().toURL() }.toTypedArray(), null).use { MixinTargetChecks.check(index, it::getResourceAsStream) }
+        return (MixinListingChecks.check(configs, index) + MixinInitialiserChecks.check(index) + targets).map {
+            if (it.rule == ValidationRules.mixinMissingClass) it else it.copy(file = sourcePath(it.file))
         }
     }
 }

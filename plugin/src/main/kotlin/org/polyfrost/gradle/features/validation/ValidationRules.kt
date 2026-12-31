@@ -77,6 +77,22 @@ object ValidationRules {
         "Assign the field in an @Inject at the TAIL of <init>, or declare last an initialised field whose initialiser calls no method on a later line than its first.",
     )
 
+    val mixinTarget = Rule(
+        "validation.mixin-target",
+        TOOL,
+        Severity.ERROR,
+        "An injector matches nothing in the classes this Minecraft version compiles against.",
+        "Fix the target, or set expect = 0 on the injector if it may match nothing here.",
+    )
+
+    val mixinAmbiguousTarget = Rule(
+        "validation.mixin-ambiguous-target",
+        TOOL,
+        Severity.ERROR,
+        "An injector names an overloaded method without its descriptor, so Mixin takes whichever comes first in the class file.",
+        "Add the descriptor to \"method\", or * after the name to inject into all of them.",
+    )
+
     val mixinMissingClass = Rule(
         "validation.mixin-missing-class",
         TOOL,
@@ -222,6 +238,8 @@ object ValidationRules {
         mixinListed,
         mixinMissingClass,
         mixinInitialiser,
+        mixinTarget,
+        mixinAmbiguousTarget,
         accessWidener,
         modJsonFields,
         modJsonKotlin,

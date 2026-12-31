@@ -7,8 +7,6 @@ import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.LineNumberNode
 import org.objectweb.asm.tree.MethodInsnNode
 
-data class DroppedInitialiser(val source: String, val field: String, val line: Int?)
-
 object MixinInitialiserChecks {
     /**
      * Returns the field assignments in the constructor of [mixin] that Mixin does not copy into the target class.
@@ -65,12 +63,14 @@ object MixinInitialiserChecks {
         return dropped
     }
 
-    fun check(index: ClassIndex): List<Problem> = index.droppedInitialisers.map {
-        Problem(
-            ValidationRules.mixinInitialiser,
-            it.source,
-            it.line,
-            "Mixin does not copy the initialiser of ${it.field} into the target class, because its line numbers make it look like constructor code.",
-        )
+    fun check(index: ClassIndex): List<Problem> = index.mixinNodes.flatMap { mixin ->
+        dropped(mixin).map { (field, line) ->
+            Problem(
+                ValidationRules.mixinInitialiser,
+                index.mixins.getValue(mixin.name),
+                line,
+                "Mixin does not copy the initialiser of $field into the target class, because its line numbers make it look like constructor code.",
+            )
+        }
     }
 }
