@@ -66,6 +66,12 @@
     "fix": "Add `inject-interface <target> <interface>` (internal names) to the class tweaker. The mixin keeps implementing the interface, so give each interface method a default body (for example one that throws) and the casts go away."
   },
   {
+    "id": "MixinClassModifiers",
+    "severity": "ERROR",
+    "summary": "Mixin classes are package-private and abstract, because Mixin merges them into their target and no other code can use or create them.",
+    "fix": "Declare the mixin as `abstract class`, without public or final. Interface mixins (accessors and invokers) stay public. If a mixin in another package extends this one, keep it public with @SuppressWarnings(\"MixinClassModifiers\") and a comment that says so."
+  },
+  {
     "id": "InlineWrap",
     "severity": "ERROR",
     "summary": "A <modid>$inline$<name> handler cannot be inlined by Polydium's OperationInliner.",

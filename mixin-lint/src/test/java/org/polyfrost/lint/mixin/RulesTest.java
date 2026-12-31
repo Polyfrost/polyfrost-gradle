@@ -59,6 +59,7 @@ class RulesTest {
             MixinOverride.class,
             VanillaAccessor.class,
             DuckInterface.class,
+            MixinClassModifiers.class,
             InlineWrap.class,
             LocalArgument.class,
             AllowInjectorReason.class,
