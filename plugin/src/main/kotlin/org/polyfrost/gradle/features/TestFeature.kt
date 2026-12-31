@@ -328,6 +328,8 @@ object TestFeature : Feature {
         project.tasks.register(name, OrnitheProductionRunTask::class.java) {
             configure(this)
             this.intermediary.from(intermediary)
+            // what Ornithe's launcher profile sets: intermediary names move classes out of the one package they shared
+            jvmArgs.addAll("-Dfabric.fixPackageAccess=true", "-Dfabric.gameVersion=${ctx.mcVersion}")
             programArgs.addAll("--accessToken", "0", "--version", ctx.mcVersion)
         }
     }
