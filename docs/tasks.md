@@ -54,7 +54,7 @@ Root tasks run on the Stonecutter root, e.g. `./gradlew polyCheck`. Node tasks r
 |---|---|---|
 | `validateJsonResources` | node | Every processed `.json` and `.mcmeta` is strict JSON. |
 | `validateMixinConfigs` | node | Settings of every mixin config `fabric.mod.json` loads. |
-| `validateMixins` | node | Every `@Mixin` class is listed, and every listed class exists. |
+| `validateMixins` | node | Every `@Mixin` class is listed, every listed class exists, and every injector matches something it compiles against. |
 | `validateModJson` | node | `fabric.mod.json` fields, entrypoints, referenced files and dependency bounds. NeoForge and Forge skip the entrypoint check. |
 | `validateModEntry` | node | NeoForge and Forge only. A class is annotated `@Mod("<modid>")`. |
 | `validateShaders` | node | Shaders start with their `#version` line, and on 26.3 and newer their inputs and outputs have locations. |

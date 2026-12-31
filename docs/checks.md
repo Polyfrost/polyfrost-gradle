@@ -131,6 +131,8 @@ Forge packages:
 | `validation.mixin-listed` | No mixin config in the root `src/main/resources` lists classes under `mixins`, `client` or `server`, since Fletching Table fills them in. |
 | `validation.mixin-missing-class` | Every listed class exists on that node. |
 | `validation.mixin-initialiser` | Mixin copies every field initialiser of a mixin into the target. Replays Mixin's line-number search on the compiled constructor, which leaves out every initialiser but the last when the last one calls a method on a later line than its first (usually its annotation's line). |
+| `validation.mixin-target` | Every injector finds its `method`, and at least one of its `@At` targets with that `ordinal` and `opcode`, in the classes the node compiles against. This covers what `MixinTest` can't: injectors with `require = 0`, mixins into mods that are only `modCompileOnly`, and NeoForge and Forge nodes. Set `expect = 0` on an injector that may match nothing. See [Mixin targets](#mixin-targets) for what it skips. |
+| `validation.mixin-ambiguous-target` | An injector that names a method without a descriptor means the only method with that name. Mixin injects into the first one in the class file and says nothing about the rest. Overloads that call that first one are fine. Add the descriptor, or `*` after the name for all of them. |
 | `validation.access-widener` | Loom's `validateAccessWidener`. Fabric and Ornithe only. |
 | `validation.mod-json-fields` | `schemaVersion` 1, `id`, `version`, `name`, `environment`, and `depends` on `minecraft` and `fabricloader`. |
 | `validation.mod-json-kotlin` | With the Kotlin plugin on Fabric or Ornithe, `depends` has `fabric-language-kotlin` or OneConfig, which brings it. Without one, players have no Kotlin library and the game crashes. |
@@ -157,6 +159,15 @@ NeoForge and Forge nodes add three rules of their own. They are reported in the 
 | `loader.mods-toml` | `fabric.mod.json` has an `id`, `version` and `license`, and every `depends` range has a Maven form. ERROR. |
 | `loader.kotlin-for-forge` | A Kotlin mod has a Kotlin for Forge version for the node. ERROR. |
 | `loader.access-transformer` | Class tweaker entries with no access transformer form, such as interface injection. WARNING. |
+
+### Mixin targets
+
+`validateMixins` reads the target classes from the compile classpath without starting the game. It skips what it can't tell:
+
+- Targets that are not on the classpath. Add the mod as `modCompileOnly` to have its mixins checked.
+- A mixin with several targets, unless the injector misses in all of them.
+- Methods that another mod's mixin adds, going by a `$` or `_` in the name, and a missing method in Minecraft when the injector is required, since `MixinTest` fails on that. An optional injector into an added method with a plain name needs `expect = 0`.
+- Regular expressions, dynamic selectors, lambda selectors (`->`), `@Expression`, slices, `@Local` and handler signatures.
 
 ## Formatting
 
