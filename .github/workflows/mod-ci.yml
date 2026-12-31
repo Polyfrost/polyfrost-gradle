@@ -126,6 +126,9 @@ jobs:
             central-mirror:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # a job otherwise starts from whichever job saved last, and passes that node's Minecraft on in its own cache
+          gradle-home-cache-strict-match: true
 
       - run: |
           chmod +x ./gradlew
@@ -240,6 +243,9 @@ jobs:
             central-mirror:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # a job otherwise starts from whichever job saved last, and passes that node's Minecraft on in its own cache
+          gradle-home-cache-strict-match: true
 
       - run: |
           chmod +x ./gradlew
