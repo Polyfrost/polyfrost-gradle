@@ -31,7 +31,7 @@ object ModRepositories {
             includeGroup("de.oceanlabs.mcp")
         }
         strict(exclusive, "https://maven.kikugie.dev/snapshots", "KikuGieSnapshots") { includeGroup("dev.kikugie.fletching-table") }
-        // the Polyfrost Maven has copies of the versions our mods use, because TauMC's server can be down for hours
+        // the Polyfrost Maven has copies of the versions our mods use, because the original servers can be down for hours
         val argentum = listOf(
             maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostTauMCMirror"),
             maven(url = "https://maven.taumc.org/releases", name = "TauMC"),
@@ -49,7 +49,12 @@ object ModRepositories {
         scoped(exclusive, terraformers) { includeGroup("com.terraformersmc") }
         strict(exclusive, "https://maven.cloverclient.com/releases", "CloverClient") { includeGroup("pl.tomgirl") }
         strict(exclusive, "https://repo.hypixel.net/repository/Hypixel/", "Hypixel") { includeGroup("net.hypixel") }
-        strict(exclusive, "https://maven.bawnorton.com/releases", "Bawnorton") { includeGroupAndSubgroups("com.github.bawnorton") }
+        // the Polyfrost Maven has copies of these too
+        val mixinSquared = listOf(
+            maven(url = "https://repo.polyfrost.org/releases", name = "PolyfrostBawnortonMirror"),
+            maven(url = "https://maven.bawnorton.com/releases", name = "Bawnorton"),
+        )
+        scoped(exclusive, mixinSquared) { includeGroupAndSubgroups("com.github.bawnorton") }
         strict(exclusive, "https://maven.parchmentmc.org", "ParchmentMC") { includeGroup("org.parchmentmc.data") }
         strict(exclusive, "https://maven.gegy.dev/releases", "Gegy") { includeGroup("dev.lambdaurora") }
         strict(exclusive, "https://www.cursemaven.com", "CurseForge") { includeGroup("curse.maven") }
