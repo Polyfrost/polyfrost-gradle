@@ -64,4 +64,22 @@ class InlineWrapTest {
                 .expectResult(Result.ERROR)
                 .doTest();
     }
+
+    @Test
+    void flagsWrapsOfAnythingButMethodCalls() {
+        helper.addSourceLines("test/TargetMixin.java", mixin("""
+                  @WrapOperation(method = "twice", at = @At(value = "FIELD", target = "Ltest/Target;count:I"))
+                  // BUG: Diagnostic contains: only inlines wrapped method calls
+                  private int testmod$inline$field(Target self, Operation<Integer> original) {
+                    return original.call(self);
+                  }
+                  @WrapOperation(method = "twice", at = {@At(value = "NEW", target = "test/Target")})
+                  // BUG: Diagnostic contains: only inlines wrapped method calls
+                  private Target testmod$inline$constructor(Operation<Target> original) {
+                    return original.call();
+                  }
+                """))
+                .expectResult(Result.ERROR)
+                .doTest();
+    }
 }
