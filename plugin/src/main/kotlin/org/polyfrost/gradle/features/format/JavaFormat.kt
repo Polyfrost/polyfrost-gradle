@@ -104,6 +104,7 @@ object JavaFormat {
             eclipse().configProperties(eclipseProperties())
             custom("stonecutterUnprotect", Unprotect())
             custom("stonecutterCommentIndent", CommentIndent())
+            custom("memberSpacing", MemberSpacing.Step())
             trimTrailingWhitespace()
             endWithNewline()
         }
